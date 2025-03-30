@@ -253,16 +253,20 @@ namespace {
         return accumulator_current;
     }
 
-    float DistanceBetweenObjects(int obj1_id, int obj2_id, const ObjectMap& objects) {
+    constexpr auto UOIP = UniverseObject::INVALID_POSITION;
+    constexpr double UOIP_LIMIT = (UOIP < 0) ? -UOIP : UOIP;
+
+    uint32_t DistanceBetweenObjects(int obj1_id, int obj2_id, const ObjectMap& objects) {
         auto const obj1 = objects.getRaw<const System>(obj1_id);
         if (!obj1)
-            return 0.0f;
+            return 0;
         auto const obj2 = objects.getRaw<const System>(obj2_id);
         if (!obj2)
-            return 0.0f;
-        const double dx = obj2->X() - obj1->X();
-        const double dy = obj2->Y() - obj1->Y();
-        return static_cast<float>(std::sqrt(dx*dx + dy*dy));
+            return 0;
+        const auto dx = static_cast<int64_t>(obj2->X()) - obj1->X();
+        const auto dy = static_cast<int64_t>(obj2->Y()) - obj1->Y();
+        const auto dist = std::ceil(std::sqrt(dx*dx + dy*dy));
+        return (dist <= UOIP_LIMIT) ? static_cast<uint32_t>(dist) : UOIP_LIMIT;
     }
 }
 

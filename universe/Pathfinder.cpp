@@ -681,7 +681,7 @@ public:
         const Condition::ObjectSet& others,
         std::size_t ii, distance_matrix_storage<int16_t>::row_ref row) const;
 
-    int NearestSystemTo(double x, double y, const ObjectMap& objects) const;
+    int NearestSystemTo(int32_t x, int32_t y, const ObjectMap& objects) const;
 
     void InitializeSystemGraph(const ObjectMap& objects, const EmpireManager& empires);
 
@@ -1419,18 +1419,18 @@ bool Pathfinder::PathfinderImpl::WithinJumpsOfOthers(
     return within_jumps;
 }
 
-int Pathfinder::NearestSystemTo(double x, double y, const ObjectMap& objects) const
+int Pathfinder::NearestSystemTo(int32_t x, int32_t y, const ObjectMap& objects) const
 { return pimpl->NearestSystemTo(x, y, objects); }
 
-int Pathfinder::PathfinderImpl::NearestSystemTo(double x, double y, const ObjectMap& objects) const {
-    double min_dist2 = std::numeric_limits<double>::max();
+int Pathfinder::PathfinderImpl::NearestSystemTo(int32_t x, int32_t y, const ObjectMap& objects) const {
+    int64_t min_dist2 = std::numeric_limits<int64_t>::max();
     int min_dist2_sys_id = INVALID_OBJECT_ID;
 
-    for (auto const& system : objects.allRaw<System>()) {
-        double xs = system->X();
-        double ys = system->Y();
-        double dist2 = (xs-x)*(xs-x) + (ys-y)*(ys-y);
-        if (dist2 == 0.0) {
+    for (auto const* system : objects.allRaw<System>()) {
+        int64_t xs = system->X();
+        int64_t ys = system->Y();
+        int64_t dist2 = (xs-x)*(xs-x) + (ys-y)*(ys-y);
+        if (dist2 == 0) {
             return system->ID();
         } else if (dist2 < min_dist2) {
             min_dist2 = dist2;

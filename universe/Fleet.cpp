@@ -6,6 +6,7 @@
 #include "Ship.h"
 #include "System.h"
 #include "Universe.h"
+#include "ValueRefs.h"
 #include "../Empire/EmpireManager.h"
 #include "../Empire/Empire.h"
 #include "../Empire/Supply.h"
@@ -275,13 +276,13 @@ std::vector<MovePathNode> Fleet::MovePath(const std::vector<int>& route, bool fl
 
 
     static constexpr int TOO_LONG = 100; // limit on turns to simulate.  99 turns max keeps ETA to two digits, making UI work better
-    int    turns_taken =         1;
-    double turn_dist_remaining = this->Speed(context.ContextObjects()); // additional distance that can be travelled in current turn of fleet movement being simulated
-    double cur_x =               this->X();
-    double cur_y =               this->Y();
-    double next_x =              next_system->X();
-    double next_y =              next_system->Y();
-    bool   past_blockade =       blockaded_at_current_location;
+    int     turns_taken =         1;
+    float   turn_dist_remaining = this->Speed(context.ContextObjects()); // additional distance that can be travelled in current turn of fleet movement being simulated
+    int32_t cur_x =               this->X();
+    int32_t cur_y =               this->Y();
+    int32_t next_x =              next_system->X();
+    int32_t next_y =              next_system->Y();
+    bool    past_blockade =       blockaded_at_current_location;
 
     // simulate fleet movement given known speed, starting position, fuel limit and systems on route
     // need to populate retval with MovePathNodes that indicate the position, whether this fleet
@@ -338,25 +339,26 @@ std::vector<MovePathNode> Fleet::MovePath(const std::vector<int>& route, bool fl
         }
 
         // find distance to next system along path from current position
-        double dist_to_next_system = std::sqrt((next_x - cur_x)*(next_x - cur_x) + (next_y - cur_y)*(next_y - cur_y));
+        float dist_to_next_system = static_cast<float>(std::sqrt(
+            (next_x - cur_x)*(next_x - cur_x) + (next_y - cur_y)*(next_y - cur_y)));
         //DebugLogger() << " ... dist to next system: " << dist_to_next_system;
 
 
         // move ship as far as it can go this turn, or to next system, whichever is closer, and deduct
         // distance travelled from distance travellable this turn
         if (turn_dist_remaining >= FLEET_MOVEMENT_EPSILON) {
-            double dist_travelled_this_step = std::min(turn_dist_remaining, dist_to_next_system);
+            const float dist_travelled_this_step = std::min(turn_dist_remaining, dist_to_next_system);
 
             //DebugLogger() << " ... fleet moving " << dist_travelled_this_step << " this iteration.  dist to next system: " << dist_to_next_system << " and turn_dist_remaining: " << turn_dist_remaining;
 
-            double x_dist = next_x - cur_x;
-            double y_dist = next_y - cur_y;
+            const float x_dist = static_cast<float>(next_x - cur_x);
+            const float y_dist = static_cast<float>(next_y - cur_y);
             // dist_to_next_system = std::sqrt(x_dist * x_dist + y_dist * y_dist);  // should already equal this distance, so don't need to recalculate
-            double unit_vec_x = x_dist / dist_to_next_system;
-            double unit_vec_y = y_dist / dist_to_next_system;
+            const float unit_vec_x = x_dist / dist_to_next_system;
+            const float unit_vec_y = y_dist / dist_to_next_system;
 
-            cur_x += unit_vec_x*dist_travelled_this_step;
-            cur_y += unit_vec_y*dist_travelled_this_step;
+            cur_x += static_cast<int32_t>(ValueRef::round(unit_vec_x*dist_travelled_this_step));
+            cur_y += static_cast<int32_t>(ValueRef::round(unit_vec_y*dist_travelled_this_step));
 
             turn_dist_remaining -= dist_travelled_this_step;
             dist_to_next_system -= dist_travelled_this_step;
@@ -1075,6 +1077,9 @@ void Fleet::CalculateRouteTo(int target_system_id, const Universe& universe) {
 
     const int dest_system_id = target_system_id;
 
+    const int64_t thisX = this->X();
+    const int64_t thisY = this->Y();
+
     // if we're between systems, the shortest route may be through either one
     if (this->CanChangeDirectionEnRoute()) {
         std::pair<std::vector<int>, double> path1;
@@ -1084,7 +1089,7 @@ void Fleet::CalculateRouteTo(int target_system_id, const Universe& universe) {
             DebugLogger() << "Fleet::CalculateRoute couldn't find route to system(s):"
                           << " fleet's next: " << m_next_system << " or destination: " << dest_system_id;
         }
-        auto& sys_list1 = path1.first;
+        const auto& sys_list1 = path1.first;
         if (sys_list1.empty()) {
             ErrorLogger() << "Fleet::CalculateRoute got empty route from ShortestPath";
             return;
@@ -1094,8 +1099,8 @@ void Fleet::CalculateRouteTo(int target_system_id, const Universe& universe) {
             ErrorLogger() << "Fleet::CalculateRoute couldn't get path start object with id " << path1.first.front();
             return;
         }
-        double dist_x = obj->X() - this->X();
-        double dist_y = obj->Y() - this->Y();
+        int64_t dist_x = obj->X() - thisX;
+        int64_t dist_y = obj->Y() - thisY;
         const double dist1 = std::sqrt(dist_x*dist_x + dist_y*dist_y);
 
         std::pair<std::vector<int>, double> path2;
@@ -1105,7 +1110,7 @@ void Fleet::CalculateRouteTo(int target_system_id, const Universe& universe) {
             DebugLogger() << "Fleet::CalculateRoute couldn't find route to system(s):"
                           << " fleet's previous: " << m_prev_system << " or destination: " << dest_system_id;
         }
-        auto& sys_list2 = path2.first;
+        const auto& sys_list2 = path2.first;
         if (sys_list2.empty()) {
             ErrorLogger() << "Fleet::CalculateRoute got empty route from ShortestPath";
             return;
@@ -1115,8 +1120,8 @@ void Fleet::CalculateRouteTo(int target_system_id, const Universe& universe) {
             ErrorLogger() << "Fleet::CalculateRoute couldn't get path start object with id " << path2.first.front();
             return;
         }
-        dist_x = obj->X() - this->X();
-        dist_y = obj->Y() - this->Y();
+        dist_x = obj->X() - thisX;
+        dist_y = obj->Y() - thisY;
         const double dist2 = std::sqrt(dist_x*dist_x + dist_y*dist_y);
 
         try {

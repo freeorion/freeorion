@@ -18,7 +18,7 @@
 
 
 UniverseObject::UniverseObject(UniverseObjectType type, std::string name,
-                               double x, double y, int owner_id, int creation_turn) :
+                               int32_t x, int32_t y, int owner_id, int creation_turn) :
     UniverseObjectCXBase(type, owner_id, creation_turn, x, y),
     m_name(std::move(name))
 {}
@@ -187,10 +187,10 @@ void UniverseObject::Rename(std::string name) {
     StateChangedSignal();
 }
 
-void UniverseObject::Move(double x, double y)
+void UniverseObject::Move(int32_t x, int32_t y)
 { MoveTo(m_x + x, m_y + y); }
 
-void UniverseObject::MoveTo(double x, double y) {
+void UniverseObject::MoveTo(int32_t x, int32_t y) {
     if (m_x == x && m_y == y)
         return;
 

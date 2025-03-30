@@ -146,7 +146,7 @@ namespace Delauney {
         std::vector<Delauney::DTPoint> points_vec;
         points_vec.reserve(systems_vec.size() + 3);
         for (auto& system : systems_vec)
-            points_vec.push_back({system->X(), system->Y()});
+            points_vec.emplace_back(system->X(), system->Y());
 
         // entries in points_vec correspond to entries in \a systems_vec
         // so that the index of an item in systems_vec will have a
@@ -156,9 +156,9 @@ namespace Delauney {
         // add points for covering triangle. the point positions should be big
         // enough to form a triangle that encloses all the points in points_vec
         // (or at least one whose circumcircle covers all points)
-        points_vec.push_back({-1.0, -1.0});
-        points_vec.push_back({2.0 * (universe_width + 1.0), -1.0});
-        points_vec.push_back({-1.0, 2.0 * (universe_width + 1.0)});
+        points_vec.emplace_back(-1.0, -1.0);
+        points_vec.emplace_back(2.0 * (universe_width + 1.0), -1.0);
+        points_vec.emplace_back(-1.0, 2.0 * (universe_width + 1.0));
 
 
         // initialize triangle_list.
@@ -252,8 +252,8 @@ namespace Delauney {
 
 
             // add triangle for last and first points and n
-            triangle_list.push_front(
-                {static_cast<int>(n), (point_idx_list.front()).num, (point_idx_list.back()).num, points_vec});
+            triangle_list.emplace_front(static_cast<int>(n), (point_idx_list.front()).num,
+                                        (point_idx_list.back()).num, points_vec);
 
 
             // go through list of points, making new triangles out of them
@@ -264,7 +264,7 @@ namespace Delauney {
                 int num2 = num;
                 num = idx_list_it->num;
 
-                triangle_list.push_front({static_cast<int>(n), num2, num, points_vec});
+                triangle_list.emplace_front(static_cast<int>(n), num2, num, points_vec);
 
                 ++idx_list_it;
             } // end while
@@ -494,7 +494,7 @@ namespace {
     }
 
     /** Removes lanes from passed graph that are too long. */
-    void CullTooLongLanes(double max_lane_length,
+    void CullTooLongLanes(uint32_t max_lane_length,
                           std::map<int, std::set<int>>& system_lanes,
                           const std::map<int, std::shared_ptr<const System>>& systems)
     {
@@ -505,7 +505,7 @@ namespace {
         ScopedTimer timer("CullTooLongLanes", std::chrono::milliseconds{1});
 
         // map, indexed by lane length, of start and end stars of lanes to be removed
-        std::multimap<double, std::pair<int, int>, std::greater<double>> lanes_to_remove;
+        std::multimap<uint64_t, std::pair<int, int>, std::greater<>> lanes_to_remove;
 
         // make sure data is consistent
         if (system_lanes.size() != systems.size())
@@ -515,14 +515,14 @@ namespace {
             return;
 
         // get squared max lane lenth, so as to eliminate the need to take square roots of lane lenths...
-        const double max_lane_length2 = max_lane_length*max_lane_length;
+        const uint64_t max_lane_length2 = max_lane_length*max_lane_length;
         std::size_t total_lanes_count = 0;
 
         // loop through systems and lanes to find long lanes
         for (const auto& [cur_sys_id, cur_system] : systems) {
             // get position of current system (for use in calculating vector)
-            double startX = cur_system->X();
-            double startY = cur_system->Y();
+            const int64_t startX = cur_system->X(); // use larger type to prevent overflows below when squaring
+            const int64_t startY = cur_system->Y();
 
             // iterate through all lanes in system, checking lengths and
             // marking to be removed if necessary
@@ -538,11 +538,11 @@ namespace {
 
                 // get vector to this lane destination
                 const auto& dest_system = systems.at(dest_sys_id);
-                auto vectX = dest_system->X() - startX;
-                auto vectY = dest_system->Y() - startY;
+                const int64_t vectX = dest_system->X() - startX;
+                const int64_t vectY = dest_system->Y() - startY;
 
                 // compare magnitude of vector to max allowed
-                double lane_length2 = vectX*vectX + vectY*vectY;
+                uint64_t lane_length2 = static_cast<uint64_t>(vectX*vectX) + static_cast<uint64_t>(vectY*vectY);
                 if (lane_length2 > max_lane_length2) {
                     // lane is too long!  mark it to be removed
                     TraceLogger() << "CullTooLongLanes wants to remove lane of length "

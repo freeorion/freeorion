@@ -118,7 +118,7 @@ private:
 class FO_COMMON_API CreateSystem final : public ModeratorAction {
 public:
     CreateSystem() = default;
-    CreateSystem(double x, double y, StarType star_type) :
+    CreateSystem(int32_t x, int32_t y, StarType star_type) :
         m_x(x),
         m_y(y),
         m_star_type(star_type)
@@ -128,8 +128,8 @@ public:
     [[nodiscard]] std::string Dump() const override;
 
 private:
-    double   m_x = UniverseObject::INVALID_POSITION;
-    double   m_y = UniverseObject::INVALID_POSITION;
+    int32_t  m_x = UniverseObject::INVALID_POSITION;
+    int32_t  m_y = UniverseObject::INVALID_POSITION;
     StarType m_star_type = StarType::STAR_NONE;
 
     friend class boost::serialization::access;

@@ -126,7 +126,7 @@ public:
 
     /** Returns the id of the System object that is closest to the specified
       * (\a x, \a y) location on the map, by direct-line distance. */
-    int NearestSystemTo(double x, double y, const ObjectMap& objects) const;
+    int NearestSystemTo(int32_t x, int32_t y, const ObjectMap& objects) const;
 
     /** Fills pathfinding data structure and determines least jumps distances
       * between systems. */
