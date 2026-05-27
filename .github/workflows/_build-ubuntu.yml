@@ -135,7 +135,7 @@ jobs:
           cd build
           cmake --build . --config $BUILD_TYPE --target unittest
       - name: Run Godot unit tests
-        if: matrix.client-godot == 'ON'
+        if: matrix.client-godot == 'ON' && matrix.build-parsers == 'ON'
         env:
           ASAN_OPTIONS: ${{ matrix.asan && 'detect_leaks=0:abort_on_error=1' || ''}}
         run: |
