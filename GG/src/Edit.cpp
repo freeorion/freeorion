@@ -167,15 +167,22 @@ void Edit::AcceptPastedText(const std::string& text)
         m_cursor_pos.second = m_cursor_pos.first;
     }
 
+    std::cout << "accept pasted " << text << " into " << Text() << std::endl;
+
     if (!text.empty()) {
         Insert(m_cursor_pos.first, text);
         modified_text = true;
     }
 
     if (modified_text) {
+        std::cout << "accept pasted initial cursor: " << Value(m_cursor_pos.first) << ", " << Value(m_cursor_pos.second) << std::endl;
+        std::cout << "..................... pasted text length: " << text.length();
         // moves cursor to end of pasted text
         const CPSize text_span{static_cast<std::size_t>(utf8::distance(text.begin(), text.end()))}; // TODO: this looks wrong... CPSize should be code points or glyphs, not char (byte) index in string
+        std::cout << "  utf8 span: " << Value(text_span);
         m_cursor_pos.second = std::max(CP0, std::min(Length(), m_cursor_pos.second + text_span));
+        std::cout << "  new cursor end: " << Value(m_cursor_pos.second) << std::endl;
+        std::cout << "new text: " << Text() << std::endl << std::endl;
 
         // ensure nothing is selected after pasting
         m_cursor_pos.first = m_cursor_pos.second;
@@ -483,8 +490,15 @@ void Edit::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_keys)
         break;
     }
 
+
     if (emit_signal)
         EditedSignal(Text());
+
+
+    std::cout << "KeyPress: key: " << key
+        << "   code point: " << key_code_point
+        << "   post-press cursor: " << Value(m_cursor_pos.first) << ", " << Value(m_cursor_pos.second)
+        << std::endl;
 }
 
 void Edit::TextInput(const std::string& text) {

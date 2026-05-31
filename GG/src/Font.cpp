@@ -1447,7 +1447,7 @@ namespace {
         for (std::size_t loop_line_idx = 0; loop_line_idx < line_data.size(); ++loop_line_idx) {
             const auto& cd = line_data.at(loop_line_idx).char_data;
             const auto num_line_glyphs = cd.size();
-            const auto& target_glyph_idx_in_line = target_glyph_index - glyph_count;
+            const auto target_glyph_idx_in_line = target_glyph_index - glyph_count;
 
             if (target_glyph_idx_in_line >= num_line_glyphs) {
                 // target glyph is on a later line, if any
@@ -1464,6 +1464,38 @@ namespace {
         }
         return {std::numeric_limits<std::size_t>::max(), INVALID_CP_SIZE};
     }
+
+#if defined(__cpp_lib_constexpr_string) && (__cpp_lib_constexpr_string >= 201907L) && defined(__cpp_lib_constexpr_vector)
+    constexpr std::string_view a_space_b = "a b";
+
+    CONSTEXPR_FONT std::vector<Font::TextElement> ElementsForASpaceB(const std::string& text)
+    {
+        std::vector<Font::TextElement> elems;
+        elems.emplace_back(Font::Substring{text, 0u, 3u});
+        SetTextElementWidths(text, elems,  dummy_glyph_map, X{4}, X{8*4}, false, u8next_fn);
+        return elems;
+    }
+
+    // tests getting line and cp index for text with 
+    constexpr auto test_line_and_cp_idx_in_a_space_b = [](std::size_t glyph_idx) {
+        const std::string text(a_space_b);
+        const auto elems = ElementsForASpaceB(text);
+
+        const auto fmt = FORMAT_LEFT | FORMAT_TOP;
+        const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
+        return LineIndexAndCPIndexFromGlyphInLines(glyph_idx, line_data);
+    };
+
+    static_assert(test_line_and_cp_idx_in_a_space_b(0).first == 0);
+    static_assert(test_line_and_cp_idx_in_a_space_b(0).second == CP0);
+    static_assert(test_line_and_cp_idx_in_a_space_b(1).first == 0);
+    static_assert(test_line_and_cp_idx_in_a_space_b(1).second == CP1);
+    static_assert(test_line_and_cp_idx_in_a_space_b(2).first == 0);
+    static_assert(test_line_and_cp_idx_in_a_space_b(2).second == CPSize{2});
+    static_assert(test_line_and_cp_idx_in_a_space_b(3).first == std::numeric_limits<std::size_t>::max());
+    static_assert(test_line_and_cp_idx_in_a_space_b(3).second == INVALID_CP_SIZE);
+#endif
+
 }
 
 
@@ -1536,11 +1568,11 @@ namespace {
 }
 
 
-std::pair<std::size_t, CPSize> GG::LinePositionOfGlyph(CPSize index, const Font::LineVec& line_data)
-{ return LineIndexAndCPIndexFromGlyphInLines(Value(index), line_data); }
+std::pair<std::size_t, CPSize> GG::LineIndexAndCPIndexOfGlyph(CPSize glyph_index, const Font::LineVec& line_data)
+{ return LineIndexAndCPIndexFromGlyphInLines(Value(glyph_index), line_data); }
 
-std::pair<std::size_t, CPSize> GG::LinePositionOfCodePoint(CPSize index, const Font::LineVec& line_data)
-{ return LineIndexAndCPIndexFromCodePointInLines(index, line_data); }
+std::pair<std::size_t, CPSize> GG::LineIndexAndCPIndexOfCodePoint(CPSize cp_index, const Font::LineVec& line_data)
+{ return LineIndexAndCPIndexFromCodePointInLines(cp_index, line_data); }
 
 
 
@@ -3274,6 +3306,20 @@ namespace {
 
 StrSize GG::StringIndexOfCodePoint(CPSize index, const Font::LineVec& line_data)
 { return StringIndexOfCodePointInLines(index, line_data); }
+
+namespace {
+    StrSize StringIndexOfLineAndCodePointInLines(std::size_t line, CPSize cp_index, const Font::LineVec& line_data)
+    { return S0; } // TODO!
+}
+
+StrSize GG::StringIndexOfLineAndCodePoint(std::size_t line, CPSize cp_index, const Font::LineVec& line_data)
+{ return StringIndexOfLineAndCodePointInLines(line, cp_index, line_data); }
+
+FT_Error Font::GetFace(FT_Face& face)
+{
+    std::scoped_lock ft_lock{freetype_mutex};
+    return FT_New_Face(GetFreeTypeLibrary(), m_font_filename.c_str(), 0, std::addressof(face));
+}
 
 FT_Error Font::GetFace(const uint8_t* file_contents, const std::size_t file_sz, FT_Face& face)
 {

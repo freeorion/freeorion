@@ -475,7 +475,7 @@ std::pair<std::size_t, CPSize> MultiEdit::GlyphAt(CPSize idx) const
     if (lines.empty() || Value(idx) > Text().size())
         return retval;
 
-    retval = LinePositionOfGlyph(idx, lines);
+    retval = LineIndexAndCPIndexOfGlyph(idx, lines); // TODO: FIX ME!!!
 
     if (retval.second == INVALID_CP_SIZE) {
         retval.first = lines.size() - 1;

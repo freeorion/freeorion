@@ -298,29 +298,29 @@ public:
     void operator+=(char c);               ///< Appends \a c to text.
     void Clear();                          ///< Sets text to the empty string.
 
-    /** Inserts \a c at position \a pos within the text.  \note Just as with
+    /** Inserts \a c at position \a cp_index within the text.  \note Just as with
         most string parameters throughout GG, \a c must be a valid UTF-8
         sequence. */
-    void Insert(CPSize pos, char c);
+    void Insert(CPSize pos_cp_index, char c);
 
-    /** Inserts \a s at position \a pos within the text. */
-    void Insert(CPSize pos, const std::string& s);
+    /** Inserts \a s at position \a cp_index within the text. */
+    void Insert(CPSize pos_cp_index, const std::string& s);
 
     /** Erases \a num code points from the text starting at position \a
-        pos up to the end of the line that pos is on. */
-    void Erase(CPSize pos, CPSize num = CP1);
+        cp_index up to the end of the line that cp_index is on. */
+    void Erase(CPSize cp_index, CPSize num = CP1);
 
-    /** Inserts \a c at text position \a pos within line \a line.  \note Just
-        as with most string parameters throughout GG, \a c must be a valid
-        UTF-8 sequence. */
-    void Insert(std::size_t line, CPSize pos, char c);
+    /** Inserts \a c at text position \a cp_index within line \a line.
+        \note Just as with most string parameters throughout GG, \a c 
+        must be a valid UTF-8 sequence (ie. a single byte code point). */
+    void Insert(std::size_t line, CPSize cp_index, char c);
 
-    /** Inserts \a s at text position \a pos within line \a line. */
-    void Insert(std::size_t line, CPSize pos, const std::string& s);
+    ///** Inserts \a s at text position \a pos within line \a line. */
+    //void Insert(std::size_t line, CPSize cp_index, const std::string& s);
 
     /** Erases \a num code points from the text starting at position \a
         pos within line \a line up to the end of the line \a line. */
-    void Erase(std::size_t line, CPSize pos, CPSize num = CP1);
+    void Erase(std::size_t line, CPSize cp_index, CPSize num = CP1);
 
     /** Erases code points from the text between the specified starting and
       * ending line and character positions. */

@@ -1048,7 +1048,7 @@ void CensoredCUIEdit::AcceptPastedText(const std::string& text) {
     }
 
     if (!text.empty()) {
-        const auto [line, pos] = LinePositionOfGlyph(m_cursor_pos.first, GetLineData()); // TODO: should look up code point, not glyph index
+        const auto [line, pos] = LineIndexAndCPIndexOfGlyph(m_cursor_pos.first, GetLineData());
 
         std::string new_raw_text = m_raw_text;
         new_raw_text.insert(Value(StringIndexOfLineAndGlyph(line, pos, GetLineData())), text);

@@ -1015,21 +1015,23 @@ GG_API CPSize CodePointIndexAfterPreviousGlyph(std::size_t line_index, CPSize gl
     within the text represented by \a line_data.  Returns the index of the
     character one past the end of the text if \a line or \a index are out of
     bounds. */
-GG_API StrSize StringIndexOfLineAndGlyph(std::size_t line, CPSize index,
-                                         const Font::LineVec& line_data);
+GG_API StrSize StringIndexOfLineAndGlyph(std::size_t line, CPSize index, const Font::LineVec& line_data);
 
 /** Returns the string indiex of the <i>index</i>-th code point in \a line_data */
 GG_API StrSize StringIndexOfCodePoint(CPSize index, const Font::LineVec& line_data);
 
-/** Returns the line L and the code point index within L of the
+/** Returns the string indiex of the <i>index</i>-th code point in \a line_data */
+GG_API StrSize StringIndexOfLineAndCodePoint(std::size_t line, CPSize cp_index, const Font::LineVec& line_data);
+
+/** Returns the line index L and the code point index within line L of the
     <i>index</i>-th glyph within the text represented by \a line_data.
     Returns (std::numeric_limits<std::size_t>::max(), INVALID_CP_SIZE) if \a
     index is out of bounds. */
 GG_API std::pair<std::size_t, CPSize>
-LinePositionOfGlyph(CPSize index, const Font::LineVec& line_data);
+LineIndexAndCPIndexOfGlyph(CPSize glyph_index, const Font::LineVec& line_data);
 
 GG_API std::pair<std::size_t, CPSize>
-LinePositionOfCodePoint(CPSize index, const Font::LineVec& line_data);
+LineIndexAndCPIndexOfCodePoint(CPSize cp_index, const Font::LineVec& line_data);
 
 GG_API std::pair<StrSize, StrSize> GlyphIndicesRangeToStringSizeIndices(
     CPSize start_idx, CPSize end_idx, const Font::LineVec& line_data);

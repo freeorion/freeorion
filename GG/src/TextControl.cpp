@@ -220,52 +220,64 @@ void TextControl::operator+=(char c)
 void TextControl::Clear()
 { SetText(""); }
 
-void TextControl::Insert(CPSize pos, char c)
-{
-    std::size_t line;
-    std::tie(line, pos) = LinePositionOfGlyph(pos, m_line_data);
-    Insert(line, pos, c);
-}
-
-void TextControl::Insert(CPSize pos, const std::string& s)
-{
-    std::size_t line;
-    std::tie(line, pos) = LinePositionOfGlyph(pos, m_line_data);
-    Insert(line, pos, s);
-}
-
-void TextControl::Erase(CPSize pos, CPSize num)
-{
-    std::size_t line;
-    std::tie(line, pos) = LinePositionOfGlyph(pos, m_line_data);
-    Erase(line, pos, num);
-}
-
-void TextControl::Insert(std::size_t line, CPSize pos, char c)
+void TextControl::Insert(CPSize pos_cp_index, char c)
 {
     if (!IsValidUTFChar(c))
         return;
-    m_text.insert(Value(StringIndexOfLineAndGlyph(line, pos, m_line_data)), 1, c);
+    m_text.insert(Value(StringIndexOfCodePoint(pos_cp_index, m_line_data)), 1, c);
     SetText(std::move(m_text));
 }
 
-void TextControl::Insert(std::size_t line, CPSize pos, const std::string& s)
+void TextControl::Insert(CPSize pos_cp_index, const std::string& s)
 {
-    if (!utf8::is_valid(s.begin(), s.end()))
+    if (s.empty() || !utf8::is_valid(s.begin(), s.end()))
         return;
-    m_text.insert(Value(StringIndexOfLineAndGlyph(line, pos, m_line_data)), s);
+
+    m_text.insert(Value(StringIndexOfCodePoint(pos_cp_index, m_line_data)), s);
     SetText(std::move(m_text));
 }
 
-void TextControl::Erase(std::size_t line, CPSize pos, CPSize num)
+void TextControl::Erase(CPSize cp_idx, CPSize num)
 {
-    auto it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos, m_line_data));
-    auto end_it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos + num, m_line_data));
+    if (num == CP0 || m_text.empty() || m_line_data.empty())
+        return;
+
+    auto it = m_text.begin() + Value(StringIndexOfCodePoint(cp_idx, m_line_data));
+    auto end_it = m_text.begin() + Value(StringIndexOfCodePoint(cp_idx + num, m_line_data));
     if (it == end_it)
         return;
     m_text.erase(it, end_it);
     SetText(std::move(m_text));
 }
+
+//void TextControl::Insert(std::size_t line, CPSize cp_index, char c)
+//{
+//    if (!IsValidUTFChar(c))
+//        return;
+//    m_text.insert(Value(StringIndexOfLineAndGlyph(line, cp_index, m_line_data)), 1, c);
+//    SetText(std::move(m_text));
+//}
+//
+//void TextControl::Insert(std::size_t line, CPSize cp_index, const std::string& s)
+//{
+//    if (!utf8::is_valid(s.begin(), s.end()))
+//        return;
+//    std::cout << "TextControl Insert at line " << line << " cp index " << Value(cp_index) << " text: " << s << std::endl;
+//    //std::cout << " ... translates to string index: " << Value(StringIndexOfLineAndGlyph(line, glyph_index, m_line_data)) << std::endl;
+//    
+//    m_text.insert(Value(StringIndexOfLineAndGlyph(line, glyph_index, m_line_data)), s);
+//    SetText(std::move(m_text));
+//}
+
+//void TextControl::Erase(std::size_t line, CPSize pos, CPSize num)
+//{
+//    auto it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos, m_line_data));
+//    auto end_it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos + num, m_line_data));
+//    if (it == end_it)
+//        return;
+//    m_text.erase(it, end_it);
+//    SetText(std::move(m_text));
+//}
 
 void TextControl::Erase(std::size_t line1, CPSize pos1, std::size_t line2, CPSize pos2)
 {
