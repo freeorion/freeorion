@@ -250,14 +250,14 @@ void TextControl::Erase(CPSize cp_idx, CPSize num)
     SetText(std::move(m_text));
 }
 
-//void TextControl::Insert(std::size_t line, CPSize cp_index, char c)
-//{
-//    if (!IsValidUTFChar(c))
-//        return;
-//    m_text.insert(Value(StringIndexOfLineAndGlyph(line, cp_index, m_line_data)), 1, c);
-//    SetText(std::move(m_text));
-//}
-//
+void TextControl::Insert(std::size_t line, CPSize cp_index, char c)
+{
+    if (!IsValidUTFChar(c))
+        return;
+    m_text.insert(Value(StringIndexOfLineAndGlyph(line, cp_index, m_line_data)), 1, c);
+    SetText(std::move(m_text));
+}
+
 //void TextControl::Insert(std::size_t line, CPSize cp_index, const std::string& s)
 //{
 //    if (!utf8::is_valid(s.begin(), s.end()))
@@ -265,19 +265,19 @@ void TextControl::Erase(CPSize cp_idx, CPSize num)
 //    std::cout << "TextControl Insert at line " << line << " cp index " << Value(cp_index) << " text: " << s << std::endl;
 //    //std::cout << " ... translates to string index: " << Value(StringIndexOfLineAndGlyph(line, glyph_index, m_line_data)) << std::endl;
 //    
-//    m_text.insert(Value(StringIndexOfLineAndGlyph(line, glyph_index, m_line_data)), s);
+//    m_text.insert(Value(StringIndexOfLineAndCodePoint(line, cp_index, m_line_data)), s);
 //    SetText(std::move(m_text));
 //}
 
-//void TextControl::Erase(std::size_t line, CPSize pos, CPSize num)
-//{
-//    auto it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos, m_line_data));
-//    auto end_it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos + num, m_line_data));
-//    if (it == end_it)
-//        return;
-//    m_text.erase(it, end_it);
-//    SetText(std::move(m_text));
-//}
+void TextControl::Erase(std::size_t line, CPSize pos, CPSize num)
+{
+    auto it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos, m_line_data));
+    auto end_it = m_text.begin() + Value(StringIndexOfLineAndGlyph(line, pos + num, m_line_data));
+    if (it == end_it)
+        return;
+    m_text.erase(it, end_it);
+    SetText(std::move(m_text));
+}
 
 void TextControl::Erase(std::size_t line1, CPSize pos1, std::size_t line2, CPSize pos2)
 {
