@@ -1184,6 +1184,37 @@ namespace {
     static_assert(test_multibyte_cpidx_to_line_and_cp == test_multibyte_line_and_cp_expected);
 #  endif
 
+
+    // text with multi-byte chars and combining and non-combing accents
+#  if defined(__cpp_lib_char8_t)
+    constexpr std::u8string_view accute_2_ways = u8"a\u0301á";
+    constexpr auto accute_2_ways_arr = []() {
+        std::array<std::string_view::value_type, accute_2_ways.size()> retval{};
+        for (std::size_t idx = 0; idx < retval.size(); ++idx)
+            retval[idx] = accute_2_ways[idx];
+        return retval;
+    }();
+    constexpr std::string_view accute_2_ways_sv(accute_2_ways_arr.data(), accute_2_ways_arr.size());
+#  else
+    constexpr std::string_view accute_2_ways_sv = u8"a\u0301á";
+    constexpr auto accute_2_ways_arr = []() {
+        std::array<std::string_view::value_type, accute_2_ways_sv.size()> retval{};
+        for (std::size_t idx = 0; idx < retval.size(); ++idx)
+            retval[idx] = accute_2_ways_sv[idx];
+        return retval;
+    }();
+#  endif
+
+    constexpr std::array<uint8_t, 5> accute_2_ways_as_uint8_expected{'a', 0xCC, 0x81, 0xC3, 0xA1};
+
+    static_assert(check_eq(accute_2_ways_arr, accute_2_ways_as_uint8_expected));
+
+    constexpr std::array<cdp, 3> accute_2_ways_as_uint32_t_and_length_expected{{{'a', 1}, {0x301, 2}, {0xE1, 2}}};
+    constexpr std::array<cdp, 3> accute_2_ways_as_uint32_t_and_length_extracted{{
+            u8next_fn(accute_2_ways_sv), u8next_fn(accute_2_ways_sv.substr(1)), u8next_fn(accute_2_ways_sv.substr(3))}};
+    static_assert(check_eq(accute_2_ways_as_uint32_t_and_length_expected, accute_2_ways_as_uint32_t_and_length_extracted));
+
+
     constexpr std::string_view multi_line_text = "ab\ncd\n\nef";
 #  if defined(__cpp_lib_constexpr_vector)
     CONSTEXPR_FONT std::vector<Font::TextElement> ElementsForMultiLineText(const std::string& text)
@@ -1494,6 +1525,9 @@ namespace {
     static_assert(test_line_and_cp_idx_in_a_space_b(2).second == CPSize{2});
     static_assert(test_line_and_cp_idx_in_a_space_b(3).first == std::numeric_limits<std::size_t>::max());
     static_assert(test_line_and_cp_idx_in_a_space_b(3).second == INVALID_CP_SIZE);
+
+
+
 #endif
 
 }
