@@ -1025,10 +1025,10 @@ void CensoredCUIEdit::SetText(std::string str) {
     auto text_elements = font->ExpensiveParseFromTextToTextElements(m_raw_text, format);
     auto line_data = font->DetermineLines(m_raw_text, format, ClientSize().x, text_elements);
 
-    // generate censored text by appending one placeholder char per char in raw text
+    // generate censored text by appending one placeholder char per glyph in text
     std::string censored_text;
     for (const auto& curr_line : line_data)
-        censored_text += std::string(curr_line.char_data.size(), m_placeholder);
+        censored_text += std::string(curr_line.glyph_data.size(), m_placeholder);
 
     CUIEdit::SetText(std::move(censored_text));
 }

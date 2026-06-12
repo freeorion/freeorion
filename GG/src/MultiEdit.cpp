@@ -22,7 +22,7 @@ namespace {
     {
         if (line.Empty())
             return false;
-        const auto str_idx = Value(line.char_data.back().string_index);
+        const auto str_idx = Value(line.glyph_data.back().string_index);
         if (str_idx < original_string.size())
             return original_string[str_idx] == '\n';
         return false;
@@ -162,7 +162,7 @@ void MultiEdit::Render()
         const auto& line = lines.at(row);
 
         if (!line.Empty()) {
-            const auto& line_char_data = line.char_data;
+            const auto& line_char_data = line.glyph_data;
             const CPSize cd_size{line_char_data.size()};
 
             const Pt line_text_lr = line_text_ul + Pt{line_char_data.back().extent, HEIGHT};
@@ -209,7 +209,7 @@ void MultiEdit::Render()
             X caret_x = line_text_ul.x;
             if (!line.Empty() && m_cursor_begin.second > CP0) {
                 const auto caret_char_idx = Value(m_cursor_begin.second - CP1);
-                caret_x += line.char_data.at(caret_char_idx).extent;
+                caret_x += line.glyph_data.at(caret_char_idx).extent;
             }
             glColor(text_color_to_use);
             Line(caret_x, row_y_pos, caret_x, row_y_pos + LINESKIP);
@@ -246,7 +246,7 @@ void MultiEdit::SelectAll()
     m_cursor_begin = std::pair<std::size_t, CPSize>(0, CP0);
     m_cursor_end = ld.empty() ? m_cursor_begin :                            // if empty, null range with begin = end
         std::pair<std::size_t, CPSize>(ld.size() - 1,                       // otherwise, end is past last glyph
-                                       CPSize(ld.back().char_data.size()));
+                                       CPSize(ld.back().glyph_data.size()));
 
     CPSize begin_cursor_cp_idx = CodePointIndexOfLineAndGlyph(m_cursor_begin.first, m_cursor_begin.second, ld);
     CPSize end_cursor_cp_idx = CodePointIndexOfLineAndGlyph(m_cursor_end.first, m_cursor_end.second, ld);
@@ -321,7 +321,7 @@ void MultiEdit::SetText(std::string str)
                 const auto& ldi{line_data.at(i)};
                 if (ldi.Empty())
                     continue;
-                const auto char_back_cp{ldi.char_data.back().code_point_index};
+                const auto char_back_cp{ldi.glyph_data.back().code_point_index};
 
                 if (!found_cursor_begin && cursor_begin_idx <= char_back_cp) {
                     m_cursor_begin.first = i;
@@ -343,9 +343,9 @@ void MultiEdit::SetText(std::string str)
         m_cursor_end.second = CP0;
     } else if (line_data.size() <= m_cursor_end.first) {
         m_cursor_end.first = line_data.size() - 1;
-        m_cursor_end.second = CPSize(line_data.at(m_cursor_end.first).char_data.size());
-    } else if (line_data.at(m_cursor_end.first).char_data.size() < Value(m_cursor_end.second)) {
-        m_cursor_end.second = CPSize(line_data.at(m_cursor_end.first).char_data.size());
+        m_cursor_end.second = CPSize(line_data.at(m_cursor_end.first).glyph_data.size());
+    } else if (line_data.at(m_cursor_end.first).glyph_data.size() < Value(m_cursor_end.second)) {
+        m_cursor_end.second = CPSize(line_data.at(m_cursor_end.first).glyph_data.size());
     }
     m_cursor_begin = m_cursor_end; // eliminate any hiliting
 
@@ -458,7 +458,7 @@ std::pair<std::size_t, CPSize> MultiEdit::GlyphAt(Pt pt) const
 
     const auto row = RowAt(pt.y);
     const auto constrained_row = std::min(row, line_data.size() - 1u);
-    const CPSize line_sz{line_data.at(constrained_row).char_data.size()};
+    const CPSize line_sz{line_data.at(constrained_row).glyph_data.size()};
 
     const auto char_idx = (row > constrained_row) ? line_sz : std::min(GlyphAt(row, pt.x), line_sz);
 
@@ -479,7 +479,7 @@ std::pair<std::size_t, CPSize> MultiEdit::GlyphAt(CPSize idx) const
 
     if (retval.second == INVALID_CP_SIZE) {
         retval.first = lines.size() - 1;
-        retval.second = CPSize(lines.back().char_data.size());
+        retval.second = CPSize(lines.back().glyph_data.size());
     }
 
     return retval;
@@ -508,7 +508,7 @@ X MultiEdit::RowStartX(std::size_t row) const
     const auto& row_data = line_data.at(row);
     if (row_data.Empty())
         return retval;
-    const X line_width = row_data.char_data.back().extent;
+    const X line_width = row_data.glyph_data.back().extent;
     const X right_margin = m_vscroll && m_hscroll ? RightMargin() : X0;
 
     if (row_data.justification == ALIGN_LEFT)
@@ -528,7 +528,7 @@ X MultiEdit::CharXOffset(std::size_t row, CPSize idx) const
     const auto& ld{GetLineData()};
     if (ld.empty() || row >= ld.size())
         return X0;
-    const auto& cd = ld.at(row).char_data;
+    const auto& cd = ld.at(row).glyph_data;
     if (cd.empty())
         return X0;
     if (Value(idx) >= cd.size())
@@ -559,38 +559,38 @@ CPSize MultiEdit::GlyphAt(std::size_t row, X x) const
         return CP0;
     // out of range of rows?
     if (row >= line_data.size())
-        return CPSize(line_data.back().char_data.size());
+        return CPSize(line_data.back().glyph_data.size());
 
     //std::cout << "GlyphAt row: " << row << " X: " << x << std::endl;
     const auto& line = line_data.at(row);
     // empty line?
-    if (line.char_data.empty())
+    if (line.glyph_data.empty())
         return CP0;
 
     x -= RowStartX(row);
 
     // past end of line?
-    if (x > line.char_data.back().extent) {
-        //std::cout << "past line right edge at: " << line.char_data.back().extent << "\n";
+    if (x > line.glyph_data.back().extent) {
+        //std::cout << "past line right edge at: " << line.glyph_data.back().extent << "\n";
         //std::cout << "row: " << "  last row: " << line_data.size() - 1 << std::endl;
         if (row < line_data.size() - 1) {
             // know this row is not empty due to above check
-            return CPSize(line.char_data.size()-1); // last glyph should be a newline if this is not the last row
+            return CPSize(line.glyph_data.size()-1); // last glyph should be a newline if this is not the last row
         } else {
-            return CPSize(line.char_data.size());   // one past the last glyph
+            return CPSize(line.glyph_data.size());   // one past the last glyph
         }
     }
 
     // in middle of line. advance characters until within or left of position x
     CPSize retval(CP0);
-    while (Value(retval) < line.char_data.size() &&
-           line.char_data.at(Value(retval)).extent < x)
+    while (Value(retval) < line.glyph_data.size() &&
+           line.glyph_data.at(Value(retval)).extent < x)
     { ++retval; }
 
     // pick between previous and partially-past character
-    if (Value(retval) < line.char_data.size()) {
-        X prev_extent = (retval != CP0) ? line.char_data.at(Value(retval - CP1)).extent : X0;
-        X half_way = (prev_extent + line.char_data.at(Value(retval)).extent) / 2;
+    if (Value(retval) < line.glyph_data.size()) {
+        X prev_extent = (retval != CP0) ? line.glyph_data.at(Value(retval - CP1)).extent : X0;
+        X half_way = (prev_extent + line.glyph_data.at(Value(retval)).extent) / 2;
         if (half_way < x) // if the point is more than halfway across the character, put the cursor *after* the character
             ++retval;
     }
@@ -629,7 +629,7 @@ CPSize MultiEdit::FirstVisibleChar(std::size_t row) const
     if (line.Empty())
         return GlyphAt(row, X0);
     else
-        return std::min(GlyphAt(row, X0), CPSize(line.char_data.size()) - CP1);
+        return std::min(GlyphAt(row, X0), CPSize(line.glyph_data.size()) - CP1);
 }
 
 CPSize MultiEdit::LastVisibleChar(std::size_t row) const
@@ -641,7 +641,7 @@ CPSize MultiEdit::LastVisibleChar(std::size_t row) const
     if (line.Empty())
         return GlyphAt(row, ClientSize().x);
     else
-        return std::min(GlyphAt(row, ClientSize().x), CPSize(line.char_data.size()) - CP1);
+        return std::min(GlyphAt(row, ClientSize().x), CPSize(line.glyph_data.size()) - CP1);
 }
 
 std::pair<std::size_t, CPSize> MultiEdit::HighCursorPos() const
@@ -825,9 +825,9 @@ void MultiEdit::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_key
 
     const auto& linedata{GetLineData()};
     const CPSize cd_cursor_first_sz = (linedata.size() > m_cursor_begin.first) ?
-        CPSize{linedata.at(m_cursor_begin.first).char_data.size()} : CP0;
+        CPSize{linedata.at(m_cursor_begin.first).glyph_data.size()} : CP0;
     const CPSize cd_cursor_end_sz = (linedata.size() > m_cursor_end.first) ?
-        CPSize{linedata.at(m_cursor_end.first).char_data.size()} : CP0;
+        CPSize{linedata.at(m_cursor_end.first).glyph_data.size()} : CP0;
 
     switch (key) {
     case Key::GGK_RETURN:
@@ -866,7 +866,7 @@ void MultiEdit::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_key
             } else {
                 --m_cursor_end.first;
                 const auto& line = linedata.at(m_cursor_end.first);
-                m_cursor_end.second = CPSize(line.char_data.size());
+                m_cursor_end.second = CPSize(line.glyph_data.size());
                 //std::cout << "put cursor end at " << m_cursor_end.first
                 //          << " : " << Value(m_cursor_end.second) << std::endl;
                 
@@ -986,7 +986,7 @@ void MultiEdit::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_key
             emit_signal = true;
         } else if (!linedata.empty() && 0 < m_cursor_begin.first) {
             m_cursor_end.first = --m_cursor_begin.first;
-            m_cursor_begin.second = CPSize(linedata.at(m_cursor_begin.first).char_data.size());
+            m_cursor_begin.second = CPSize(linedata.at(m_cursor_begin.first).glyph_data.size());
             if (LineEndsWithEndlineCharacter(linedata, m_cursor_begin.first, Text()))
                 --m_cursor_begin.second;
             m_cursor_end.second = m_cursor_begin.second;
@@ -1001,7 +1001,7 @@ void MultiEdit::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_key
             ClearSelected();
             emit_signal = true;
         } else if (!linedata.empty() &&
-                   Value(m_cursor_begin.second) < linedata.at(m_cursor_begin.first).char_data.size())
+                   Value(m_cursor_begin.second) < linedata.at(m_cursor_begin.first).glyph_data.size())
         {
             // cursor is not at the end of its current line
             Erase(m_cursor_begin.first, m_cursor_begin.second, CP1);
@@ -1398,7 +1398,7 @@ void MultiEdit::AcceptPastedText(const std::string& text)
             m_cursor_begin.second = CP0;
         } else if (line_data.size() - 1 < m_cursor_begin.first) {
             m_cursor_begin.first = line_data.size() - 1;
-            m_cursor_begin.second = CPSize(line_data.at(m_cursor_begin.first).char_data.size());
+            m_cursor_begin.second = CPSize(line_data.at(m_cursor_begin.first).glyph_data.size());
         }
         m_cursor_end = m_cursor_begin;
 

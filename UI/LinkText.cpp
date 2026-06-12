@@ -452,14 +452,14 @@ void TextLinker::FindLinks() {
     };
 
     for (const auto& curr_line : GetLineData()) {
-        for (const auto& curr_char : curr_line.char_data) {
-            for (const auto& tag : curr_char.tags) {
+        for (const auto& curr_glyph : curr_line.glyph_data) {
+            for (const auto& tag : curr_glyph.tags) {
                 if (!is_link_tag(tag.tag_name))
                     continue;
 
                 link.type = tag.tag_name;
                 if (tag.IsCloseTag()) {
-                    link.text_posn.second = Value(curr_char.string_index);
+                    link.text_posn.second = Value(curr_glyph.string_index);
                     m_links.emplace_back(std::move(link));
                     link = Link();
                 } else {
@@ -479,8 +479,8 @@ void TextLinker::FindLinks() {
                     } else {
                         link.data.clear();
                     }
-                    link.text_posn.first = Value(curr_char.string_index);
-                    for (auto& itag : curr_char.tags)
+                    link.text_posn.first = Value(curr_glyph.string_index);
+                    for (auto& itag : curr_glyph.tags)
                         link.text_posn.first -= Value(itag.StringSize());
                 }
                 // Before decoration, the real positions are the same as the raw ones
@@ -509,11 +509,11 @@ void TextLinker::LocateLinks() {
         if (inside_link)
             current_link->rects.emplace_back(GG::X0, y_posn, GG::X0, y_posn + font->Height());
 
-        for (unsigned int i = 0; i < curr_line.char_data.size(); ++i) {
-            const GG::X x_posn = (i > 0) ? curr_line.char_data.at(static_cast<std::size_t>(i - 1)).extent : GG::X0;
+        for (unsigned int i = 0; i < curr_line.glyph_data.size(); ++i) {
+            const GG::X x_posn = (i > 0) ? curr_line.glyph_data.at(static_cast<std::size_t>(i - 1)).extent : GG::X0;
             // The link text_posn is at the beginning of the tag, whereas
-            // char_data jumps over tags. That is why we cannot test for precise equality
-            const auto cdsi = Value(curr_line.char_data.at(i).string_index);
+            // glyph_data jumps over tags. That is why we cannot test for precise equality
+            const auto cdsi = Value(curr_line.glyph_data.at(i).string_index);
             const auto [first, lastplusone] = current_link->real_text_posn;
 
             if (!inside_link &&
@@ -536,7 +536,7 @@ void TextLinker::LocateLinks() {
 
         // if a line is ending without the current tag ending
         if (inside_link)
-            current_link->rects.back().lr.x = curr_line.char_data.empty() ? GG::X0 : curr_line.char_data.back().extent;
+            current_link->rects.back().lr.x = curr_line.glyph_data.empty() ? GG::X0 : curr_line.glyph_data.back().extent;
 
         y_posn += font->Lineskip();
     }

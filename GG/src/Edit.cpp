@@ -82,15 +82,15 @@ void Edit::Render()
     const Pt font_render_lr{client_lr.x - first_char_offset, text_y_pos + font->Height()};
 
     if (!line_data.empty() && MultiSelected()) {
-        const auto& char_data = line_data.front().char_data;
+        const auto& glyph_data = line_data.front().glyph_data;
 
         // if one or more chars are selected, draw hilite background
-        CPSize low_cursor_pos  = std::min(CPSize(char_data.size()), std::min(m_cursor_pos.first, m_cursor_pos.second));
-        CPSize high_cursor_pos = std::min(CPSize(char_data.size()), std::max(m_cursor_pos.first, m_cursor_pos.second));
+        CPSize low_cursor_pos  = std::min(CPSize(glyph_data.size()), std::min(m_cursor_pos.first, m_cursor_pos.second));
+        CPSize high_cursor_pos = std::min(CPSize(glyph_data.size()), std::max(m_cursor_pos.first, m_cursor_pos.second));
 
         // draw hilighting background box
-        Pt hilite_ul(client_ul.x + ((low_cursor_pos < CP1) ? X0 : char_data.at(Value(low_cursor_pos - CP1)).extent) - first_char_offset, client_ul.y);
-        Pt hilite_lr(client_ul.x + ((high_cursor_pos < CP1) ? X0 : char_data.at(Value(high_cursor_pos - CP1)).extent) - first_char_offset, client_lr.y);
+        Pt hilite_ul(client_ul.x + ((low_cursor_pos < CP1) ? X0 : glyph_data.at(Value(low_cursor_pos - CP1)).extent) - first_char_offset, client_ul.y);
+        Pt hilite_lr(client_ul.x + ((high_cursor_pos < CP1) ? X0 : glyph_data.at(Value(high_cursor_pos - CP1)).extent) - first_char_offset, client_lr.y);
         FlatRectangle(hilite_ul, hilite_lr, hilite_color_to_use, CLR_ZERO, 0);
     }
 
@@ -141,7 +141,7 @@ void Edit::SetText(std::string str)
 
     // make sure the change in text did not make the cursor or view position invalid
     if (Text().empty() || GetLineData().empty() ||
-        CPSize{GetLineData().front().char_data.size()} < m_cursor_pos.first)
+        CPSize{GetLineData().front().glyph_data.size()} < m_cursor_pos.first)
     {
         m_first_char_shown = CP0;
         m_cursor_pos = {CP0, CP0};
@@ -204,13 +204,13 @@ X Edit::FirstCharOffset() const
     if (line_data.empty() || m_first_char_shown == CP0)
         return X0;
 
-    const auto& char_data{line_data.front().char_data};
-    if (char_data.empty())
+    const auto& glyph_data{line_data.front().glyph_data};
+    if (glyph_data.empty())
         return X0;
 
     const auto first_char_shown = (m_first_char_shown > CP0) ? (m_first_char_shown - CP1) : CP0;
-    const auto char_idx = std::min(char_data.size() - 1, Value(first_char_shown));
-    return char_data.at(char_idx).extent;
+    const auto char_idx = std::min(glyph_data.size() - 1, Value(first_char_shown));
+    return glyph_data.at(char_idx).extent;
 }
 
 X Edit::ScreenPosOfChar(CPSize idx) const
@@ -223,14 +223,14 @@ X Edit::ScreenPosOfChar(CPSize idx) const
     if (idx == CP0)
         return line_first_char_x;
 
-    const auto& char_data = line_data.front().char_data;
-    if (char_data.empty())
+    const auto& glyph_data = line_data.front().glyph_data;
+    if (glyph_data.empty())
         return line_first_char_x;
 
     // get index of previous character to the location of the requested char
     // get the extent to the right of that char to get the left position of the requested char
-    auto char_idx = std::min(char_data.size() - 1, Value(idx - CP1));
-    X line_extent_to_right_of_idx_char = char_data.at(char_idx).extent;
+    auto char_idx = std::min(glyph_data.size() - 1, Value(idx - CP1));
+    X line_extent_to_right_of_idx_char = glyph_data.at(char_idx).extent;
 
     return line_first_char_x + line_extent_to_right_of_idx_char;
 }
@@ -240,9 +240,9 @@ CPSize Edit::LastVisibleChar() const
     const auto& line_data = GetLineData();
     if (line_data.empty())
         return CP0;
-    const auto& char_data = line_data.front().char_data;
+    const auto& glyph_data = line_data.front().glyph_data;
 
-    const CPSize line_limit = std::min(Length(), CPSize(char_data.size()));
+    const CPSize line_limit = std::min(Length(), CPSize(glyph_data.size()));
     const X client_size_x = ClientSize().x;
     const X first_char_offset = FirstCharOffset();
 
@@ -253,7 +253,7 @@ CPSize Edit::LastVisibleChar() const
                 break;
         } else {
             const std::size_t retval_minus_1 = Value(retval - CP1);
-            const auto retval_minus_1_char_data{char_data.at(retval_minus_1)};
+            const auto retval_minus_1_char_data{glyph_data.at(retval_minus_1)};
             if (client_size_x <= retval_minus_1_char_data.extent - first_char_offset)
                 break;
         }
@@ -385,7 +385,7 @@ void Edit::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_keys)
                 if (ld.empty()) {
                     m_cursor_pos.second = CP0;
                 } else  {
-                    const auto& ld0cd{ld.front().char_data};
+                    const auto& ld0cd{ld.front().glyph_data};
 
                     m_cursor_pos.second = std::min(m_cursor_pos.second - CP1, CPSize(ld0cd.size()));
 
@@ -425,7 +425,7 @@ void Edit::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_keys)
             if (!ctrl_down) {
                 const auto& ld{GetLineData()};
                 if (!ld.empty()) {
-                    const auto& ld0cd{ld.front().char_data};
+                    const auto& ld0cd{ld.front().glyph_data};
 
                     const X extent = ld0cd.empty() ? X0 :
                         (Value(m_cursor_pos.second) < ld0cd.size()) ? ld0cd.at(Value(m_cursor_pos.second)).extent :
@@ -557,9 +557,9 @@ void Edit::ClearSelected()
     const auto& line_data = GetLineData();
 
     // make sure deletion has not left m_first_char_shown in an out-of-bounds position
-    if (line_data.empty() || line_data.front().char_data.empty())
+    if (line_data.empty() || line_data.front().glyph_data.empty())
         m_first_char_shown = CP0;
-    else if (line_data.front().char_data.size() <= Value(m_first_char_shown))
+    else if (line_data.front().glyph_data.size() <= Value(m_first_char_shown))
         m_first_char_shown = CodePointIndexOfLineAndGlyph(0, INVALID_CP_SIZE, line_data);
 }
 
@@ -584,10 +584,10 @@ void Edit::AdjustView()
     if (ld.empty())
         return;
 
-    const auto& char_data{ld.front().char_data};
-    const auto cursor_char_rel_extent = (m_cursor_pos.second == CP0 || char_data.empty()) ? X0 :
-        (Value(m_cursor_pos.second) < char_data.size()) ? char_data.at(Value(m_cursor_pos.second - CP1)).extent :
-        char_data.back().extent;
+    const auto& glyph_data{ld.front().glyph_data};
+    const auto cursor_char_rel_extent = (m_cursor_pos.second == CP0 || glyph_data.empty()) ? X0 :
+        (Value(m_cursor_pos.second) < glyph_data.size()) ? glyph_data.at(Value(m_cursor_pos.second - CP1)).extent :
+        glyph_data.back().extent;
     const auto char_data_extent = cursor_char_rel_extent - first_char_offset;
 
     if (text_horizontal_space > char_data_extent)
@@ -597,19 +597,19 @@ void Edit::AdjustView()
 
     // try to move the text by five characters, or to the end if caret is at a location before the end - 5th character
     const auto last_shown_idx = std::min(m_cursor_pos.second + CP5,
-                                         char_data.empty() ? CP0 : CPSize(char_data.size() - 1u));
-    const auto last_shown_extent = (Value(last_shown_idx) >= char_data.size()) ?
-        X0 : char_data.at(Value(last_shown_idx)).extent;
+                                         glyph_data.empty() ? CP0 : CPSize(glyph_data.size() - 1u));
+    const auto last_shown_extent = (Value(last_shown_idx) >= glyph_data.size()) ?
+        X0 : glyph_data.at(Value(last_shown_idx)).extent;
     auto pixels_to_move = last_shown_extent - first_char_offset - text_horizontal_space;
-    if (Value(last_shown_idx + CP1) >= char_data.size()) {
+    if (Value(last_shown_idx + CP1) >= glyph_data.size()) {
         const auto space_width = GetFont()->SpaceWidth();
-        const auto extra_spaces = static_cast<int>(Value(m_cursor_pos.second + CP5 - CP1)) - static_cast<int>(char_data.size());
+        const auto extra_spaces = static_cast<int>(Value(m_cursor_pos.second + CP5 - CP1)) - static_cast<int>(glyph_data.size());
         pixels_to_move += space_width * extra_spaces;
     }
 
     CPSize move_to = m_first_char_shown;
-    while (move_to < CPSize{char_data.size()} &&
-           char_data.at(Value(move_to)).extent - first_char_offset < pixels_to_move)
+    while (move_to < CPSize{glyph_data.size()} &&
+           glyph_data.at(Value(move_to)).extent - first_char_offset < pixels_to_move)
     { ++move_to; }
 
     m_first_char_shown = move_to;

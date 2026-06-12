@@ -449,7 +449,7 @@ public:
     /** \brief Holds the essential data on each line that a string occupies when
         rendered with given format flags.
 
-        \a char_data contains the visible glyphs for each line, plus any text
+        \a glyph_data contains the visible glyphs for each line, plus any text
         formatting tags present on that line as well. */
     struct GG_API LineData
     {
@@ -458,14 +458,13 @@ public:
             justification(justification_)
         {}
 
-        /** \brief Contains the extent, the index into the original string,
-            and the text formatting tags that should be applied before
-            rendering of a visible glyph. */
-        struct GG_API CharData
+        /** Contains the extent, the index into the original string and code point index,
+          * and the text formatting tags that should be applied before rendering of a visible glyph. */
+        struct GG_API GlyphData
         {
-            CONSTEXPR_FONT CharData() = default;
+            CONSTEXPR_FONT GlyphData() = default;
 
-            CONSTEXPR_FONT CharData(uint32_t code_point_, X extent_, StrSize str_index,
+            CONSTEXPR_FONT GlyphData(uint32_t code_point_, X extent_, StrSize str_index,
                                     StrSize str_size, CPSize cp_index) noexcept :
                 code_point(code_point_),
                 extent(extent_),
@@ -477,7 +476,7 @@ public:
             }
 
             template <typename TagVec>
-            CONSTEXPR_FONT CharData(uint32_t code_point_, X extent_, StrSize str_index,
+            CONSTEXPR_FONT GlyphData(uint32_t code_point_, X extent_, StrSize str_index,
                                     StrSize str_size, CPSize cp_index, TagVec&& tags_) :
                 code_point(code_point_),
                 extent(extent_),
@@ -514,19 +513,19 @@ public:
             /** The size in the original string of the characters that make up this glyph. */
             StrSize string_size = S0;
 
-            /** The code point index of this glyph. */
+            /** The code point index of (the starting code point of this glyph, after any formatting tags. */
             CPSize code_point_index = CP0;
 
             /** The text formatting tags that should be applied before rendering this glyph. */
             std::vector<TextTag> tags;
         };
 
-        CONSTEXPR_FONT X    Width() const noexcept { return char_data.empty() ? X0 : char_data.back().extent; }
-        CONSTEXPR_FONT bool Empty() const noexcept { return char_data.empty(); }
+        CONSTEXPR_FONT X    Width() const noexcept { return glyph_data.empty() ? X0 : glyph_data.back().extent; }
+        CONSTEXPR_FONT bool Empty() const noexcept { return glyph_data.empty(); }
 
+        using GlyphDataVec = std::vector<GlyphData>;
         /** Data on each individual glyph. */
-        using CharVec = std::vector<CharData>;
-        CharVec char_data;
+        GlyphDataVec glyph_data;
 
         /** FORMAT_LEFT, FORMAT_CENTER, or FORMAT_RIGHT; derived from text
             format flags and/or formatting tags in the text. */
@@ -837,10 +836,10 @@ public:
     static void ProcessTags(const LineVec& line_data, RenderState& render_state);
 
     /** Sets \a render_state as if all the text in \a char_aata before \a begin_char had just been rendered. */
-    static void ProcessLineTagsBefore(const LineData::CharVec& char_data,
+    static void ProcessLineTagsBefore(const LineData::GlyphDataVec& glyph_data,
                                       RenderState& render_state, CPSize begin_char);
-    /** Sets \a render_state as if all the text in \a char_data had just been rendered. */
-    static void ProcessLineTags(const LineData::CharVec& char_data, RenderState& render_state);
+    /** Sets \a render_state as if all the text in \a glyph_data had just been rendered. */
+    static void ProcessLineTags(const LineData::GlyphDataVec& glyph_data, RenderState& render_state);
 
     /** \brief This just holds the essential data necessary to render a glyph
         from the OpenGL texture(s) created at GG::Font creation time. */
@@ -1039,10 +1038,10 @@ GG_API std::pair<StrSize, StrSize> GlyphIndicesRangeToStringSizeIndices(
 GG_API std::pair<StrSize, StrSize> CodePointIndicesRangeToStringSizeIndices(
     CPSize start_idx, CPSize end_idx, const Font::LineVec& line_data) noexcept;
 
-GG_API CPSize GlyphIndexOfX(const Font::LineData::CharVec& char_data, X x, X offset = X0);
+GG_API CPSize GlyphIndexOfX(const Font::LineData::GlyphDataVec& glyph_data, X x, X offset = X0);
 GG_API CPSize GlyphIndexOfXOnLine0(const Font::LineVec& line_data, X x, X offset = X0);
 
-GG_API CPSize CodePointIndexOfX(const Font::LineData::CharVec& char_data, X x, X offset = X0);
+GG_API CPSize CodePointIndexOfX(const Font::LineData::GlyphDataVec& glyph_data, X x, X offset = X0);
 GG_API CPSize CodePointIndexOfXOnLine0(const Font::LineVec& line_data, X x, X offset = X0);
 
 /** \brief A singleton that loads and stores fonts for use by GG.

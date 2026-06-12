@@ -539,10 +539,10 @@ namespace {
             if (on_new_line || line_data.empty()) {
                 const auto new_just = (last_line_of_curr_just || line_data.empty()) ?
                     orig_just : line_data.back().justification;
-                line_data.emplace_back(new_just).char_data.reserve(glyphs_per_line_estimate);
+                line_data.emplace_back(new_just).glyph_data.reserve(glyphs_per_line_estimate);
                 last_line_of_curr_just = false;
             }
-            return line_data.back().char_data;
+            return line_data.back().glyph_data;
         };
 
         const auto begin_it = elem_text.begin();
@@ -577,7 +577,7 @@ namespace {
 
             auto& dest_char_data = get_dest_char_data(move_down);
             if (have_tags_to_pass) {
-                // add any passed-in tags to first added CharData
+                // add any passed-in tags to first added GlyphData
                 have_tags_to_pass = false;
                 dest_char_data.emplace_back(c, x, original_string_offset + char_str_index, char_str_size,
                                             code_point_offset, std::move(pending_formatting_tags));
@@ -617,9 +617,9 @@ namespace {
             last_line_of_curr_just = false;
             x = X0;
         }
-        auto& last_char_data = line_data.back().char_data;
-        last_char_data.reserve(element_text.size());
-        const auto first_added_char_idx = last_char_data.size();
+        auto& last_glyph_data = line_data.back().glyph_data;
+        last_glyph_data.reserve(element_text.size());
+        const auto first_added_glyph_idx = last_glyph_data.size();
 
         const auto start_it = element_text.begin();
         auto it = start_it;
@@ -627,23 +627,23 @@ namespace {
 
         std::size_t j = 0;
         while (it != end_it) {
-            const StrSize char_index{static_cast<std::size_t>(std::distance(start_it, it))};
+            const StrSize str_index{static_cast<std::size_t>(std::distance(start_it, it))};
             const uint32_t c = text_next_fn(it, end_it);
-            const StrSize char_size{std::distance(start_it, it) - Value(char_index)};
+            const StrSize str_size{std::distance(start_it, it) - Value(str_index)};
 
             if (j < element_widths.size())
                 x += element_widths[j]; // x is the furthest-right extent of the text element
 
-            last_char_data.emplace_back(c, x, original_string_offset + char_index,
-                                        char_size, code_point_offset);
+            last_glyph_data.emplace_back(c, x, original_string_offset + str_index,
+                                         str_size, code_point_offset);
 
             ++j;
             ++code_point_offset;
         }
 
-        if (!pending_formatting_tags.empty() && first_added_char_idx < last_char_data.size()) {
+        if (!pending_formatting_tags.empty() && first_added_glyph_idx < last_glyph_data.size()) {
             // put passed-in tags onto first added CharData
-            last_char_data[first_added_char_idx].SetTags(std::move(pending_formatting_tags));
+            last_glyph_data[first_added_glyph_idx].SetTags(std::move(pending_formatting_tags));
             pending_formatting_tags.clear();
         }
     }
@@ -666,9 +666,9 @@ namespace {
         }
         // get vector of char data to insert into
         auto& last_line_data = line_data.back();
-        auto& last_char_data = last_line_data.char_data;
-        last_char_data.reserve(element_text.size());
-        const auto first_added_char_idx = last_char_data.size();
+        auto& last_glyph_data = last_line_data.glyph_data;
+        last_glyph_data.reserve(element_text.size());
+        const auto first_added_glyph_idx = last_glyph_data.size();
 
         const auto start_it = element_text.begin();
         auto it = start_it;
@@ -677,9 +677,9 @@ namespace {
         std::size_t j = 0u;
         while (it != end_it) {
             // get string index and size of next text element
-            const StrSize char_index{static_cast<std::size_t>(std::distance(start_it, it))};
+            const StrSize str_index{static_cast<std::size_t>(std::distance(start_it, it))};
             const uint32_t c = text_next_fn(it, end_it);
-            const StrSize char_size{std::distance(start_it, it) - Value(char_index)};
+            const StrSize str_size{std::distance(start_it, it) - Value(str_index)};
 
             // if the char overruns this line, and isn't alone on this
             // line, move it down to the next line
@@ -687,8 +687,8 @@ namespace {
             const bool move_down = (format & FORMAT_LINEWRAP) && (box_width < x + width_j) && (x != X0);
             x = move_down ? X{width_j} : (x + width_j); // x is the furthest-right extent of the text element
 
-            last_char_data.emplace_back(c, x, original_string_offset + char_index,
-                                        char_size, code_point_offset);
+            last_glyph_data.emplace_back(c, x, original_string_offset + str_index,
+                                         str_size, code_point_offset);
 
             if (move_down && last_line_of_curr_just) {
                 last_line_data.justification = orig_just;
@@ -699,9 +699,9 @@ namespace {
             ++code_point_offset;
         }
 
-        if (!pending_formatting_tags.empty() && first_added_char_idx < last_char_data.size()) {
-            // put passed-in tags onto first added CharData
-            last_char_data[first_added_char_idx].SetTags(std::move(pending_formatting_tags));
+        if (!pending_formatting_tags.empty() && first_added_glyph_idx < last_glyph_data.size()) {
+            // put passed-in tags onto first added GlyphData
+            last_glyph_data[first_added_glyph_idx].SetTags(std::move(pending_formatting_tags));
             pending_formatting_tags.clear();
         }
     }
@@ -846,13 +846,13 @@ namespace {
 
         // sum line glyph counts before the target row
         for (std::size_t loop_line_idx = 0u; loop_line_idx < line_idx && loop_line_idx < num_lines; ++loop_line_idx)
-            retval += line_data.at(loop_line_idx).char_data.size();
+            retval += line_data.at(loop_line_idx).glyph_data.size();
 
         if (line_idx >= num_lines)
             return retval; // 
 
         // add glyphs for target row: lesser of number of glyphs in row and requested glyph index
-        const auto& line_chars = line_data.at(line_idx).char_data;
+        const auto& line_chars = line_data.at(line_idx).glyph_data;
         retval += std::min(glyph_index, CPSize(line_chars.size()));
 
         return retval;
@@ -873,14 +873,14 @@ namespace {
             auto it = line_data.rbegin();
             auto end_it = line_data.rend();
             while (it != end_it) {
-                if (!it->char_data.empty())
-                    return it->char_data.back().code_point_index + CP1;
+                if (!it->glyph_data.empty())
+                    return it->glyph_data.back().code_point_index + CP1;
                 ++it;
             }
 
-        } else if (Value(glyph_index) < line_data.at(line_index).char_data.size()) {
+        } else if (Value(glyph_index) < line_data.at(line_index).glyph_data.size()) {
             // requested line and glyph index are valid
-            return line_data.at(line_index).char_data.at(Value(glyph_index)).code_point_index;
+            return line_data.at(line_index).glyph_data.at(Value(glyph_index)).code_point_index;
 
         } else {
             // requested line is OK but requested glyph is not present on that line.
@@ -888,8 +888,8 @@ namespace {
             auto it = line_data.rbegin() + (line_data.size() - 1 - line_index);
             auto end_it = line_data.rend();
             while (it != end_it) {
-                if (!it->char_data.empty())
-                    return it->char_data.back().code_point_index + CP1;
+                if (!it->glyph_data.empty())
+                    return it->glyph_data.back().code_point_index + CP1;
                 ++it;
             }
         }
@@ -923,14 +923,14 @@ namespace {
         if (line_data.size() <= line_index) // requested line is not present; return one past the last code point in the last non-empty line
             return CodePointIndexFromLineAndGlyphInLines(line_index, glyph_index, line_data);
 
-        const auto& cds = line_data.at(line_index).char_data;
+        const auto& cds = line_data.at(line_index).glyph_data;
 
         if (glyph_index == CP0 || cds.empty()) {
             // get glyph at the end of the next previous non-empty line
             auto it = line_data.rbegin() + (line_data.size() - 1 - (line_index-1));
             const auto end_it = line_data.rend();
             while (it != end_it) {
-                const auto& cd = it->char_data;
+                const auto& cd = it->glyph_data;
                 if (cd.empty()) {
                     ++it; // keep searching
                     continue;
@@ -955,15 +955,23 @@ CPSize GG::CodePointIndexAfterPreviousGlyph(
 
 
 namespace {
+    // returns the line and code point index within that line, where
+    // code point index \a cp_index is.
+    // line is selected by comparing \a cp_index to the code point indices
+    // of the first and last glyphs of the line.
+    // the index with the line is determined by subtracting the starting
+    // index of the first glyph of the line.
     CONSTEXPR_FONT std::pair<std::size_t, CPSize>
     LineIndexAndCPIndexFromCodePointInLines(CPSize cp_index, const Font::LineVec& line_data)
     {
         for (std::size_t i = 0; i < line_data.size(); ++i) {
-            const auto& char_data = line_data.at(i).char_data;
-            if (!char_data.empty() &&
-                char_data.front().code_point_index <= cp_index &&
-                cp_index <= char_data.back().code_point_index)
-            { return {i, cp_index - char_data.front().code_point_index}; }
+            const auto& line_glyph_data = line_data.at(i).glyph_data;
+            if (!line_glyph_data.empty() &&
+                line_glyph_data.front().code_point_index <= cp_index &&
+                cp_index <= line_glyph_data.back().code_point_index)
+            {
+                return {i, cp_index - line_glyph_data.front().code_point_index};
+            }
         }
         return {std::numeric_limits<std::size_t>::max(), INVALID_CP_SIZE};
     }
@@ -1047,12 +1055,12 @@ namespace {
     static_assert(test_ascii_whitespace_line_data(X{9999}, FORMAT_LEFT | FORMAT_WORDBREAK).size() == 1u);
     static_assert(test_ascii_whitespace_line_data(X{32}, FORMAT_LEFT | FORMAT_WORDBREAK).size() == 2u);
     static_assert(test_ascii_whitespace_line_data(X1, FORMAT_LEFT | FORMAT_WORDBREAK).size() == 3u);
-    static_assert(test_ascii_whitespace_line_data(X1, FORMAT_LEFT | FORMAT_WORDBREAK)[0].char_data.size() == 7u);
+    static_assert(test_ascii_whitespace_line_data(X1, FORMAT_LEFT | FORMAT_WORDBREAK)[0].glyph_data.size() == 7u);
     // format affects layout
     static_assert(test_ascii_whitespace_line_data(X{9999}, FORMAT_NONE).size() == 1u);
-    static_assert(test_ascii_whitespace_line_data(X{9999}, FORMAT_NONE)[0].char_data.size() == 12u);
-    static_assert(test_ascii_whitespace_line_data(X1, FORMAT_NONE)[0].char_data.size() == 12u);
-    static_assert(test_ascii_whitespace_line_data(X0, FORMAT_NONE)[0].char_data.size() == 12u);
+    static_assert(test_ascii_whitespace_line_data(X{9999}, FORMAT_NONE)[0].glyph_data.size() == 12u);
+    static_assert(test_ascii_whitespace_line_data(X1, FORMAT_NONE)[0].glyph_data.size() == 12u);
+    static_assert(test_ascii_whitespace_line_data(X0, FORMAT_NONE)[0].glyph_data.size() == 12u);
 
 
     // check for tabs being handled with variable element widths
@@ -1060,7 +1068,7 @@ namespace {
     constexpr auto get_ascii_line_widths = [](Flags<TextFormat> fmt) {
         std::array<int32_t, 12> arr{};
         const auto line_data = test_ascii_whitespace_line_data(box_width, fmt);
-        const auto& line0cd = line_data[line_idx].char_data;
+        const auto& line0cd = line_data[line_idx].glyph_data;
         int32_t prev_extent = 0;
         for (std::size_t idx = 0; idx < line0cd.size(); ++idx) {
             int32_t extent = Value(line0cd[idx].extent);
@@ -1078,14 +1086,14 @@ namespace {
     constexpr auto line0_w9999_widths = get_ascii_line_widths<>(FORMAT_NONE);
     static_assert(check_eq(line0_w9999_widths, std::array<int32_t, 12>{4,4,4,4, 4,4,4,4, 4,4,4,4}));
 
-    // extracts char_data string indices from one line stores as chars in an oversized array
+    // extracts glyph_data string indices from one line stores as chars in an oversized array
     template <std::size_t line_idx, X box_width>
     constexpr auto get_ascii_line_arr = []() {
         std::array<std::string_view::value_type, 16u> arr{};
         constexpr auto fmt = FORMAT_LEFT | FORMAT_WORDBREAK;
-        const auto char_data = test_ascii_whitespace_line_data(box_width, fmt)[line_idx].char_data;
-        for (std::size_t i = 0; i < char_data.size(); ++i)
-            arr[i] = all_ascii_sv[Value(char_data[i].string_index)];
+        const auto glyph_data = test_ascii_whitespace_line_data(box_width, fmt)[line_idx].glyph_data;
+        for (std::size_t i = 0; i < glyph_data.size(); ++i)
+            arr[i] = all_ascii_sv[Value(glyph_data[i].string_index)];
         return arr;
     };
 
@@ -1135,10 +1143,11 @@ namespace {
 #  endif
 
 #  if defined(__cpp_lib_constexpr_vector)
-    CONSTEXPR_FONT std::vector<Font::TextElement> ElementsForLongCharsText(const std::string& text)
+    // creates a single 
+    CONSTEXPR_FONT std::vector<Font::TextElement> TextElementForOneSubstring(const std::string& text)
     {
         std::vector<Font::TextElement> elems;
-        elems.emplace_back(Font::Substring(text, 0u, 14u));
+        elems.emplace_back(Font::Substring{text, 0, static_cast<ptrdiff_t>(text.size())});
         SetTextElementWidths(text, elems, dummy_glyph_map, X{4}, X{8*4}, false, u8next_fn);
         return elems;
     }
@@ -1160,7 +1169,7 @@ namespace {
     // tests getting line and code point index in line from overall code point index text with multi-byte chars
     constexpr auto test_multibyte_cpidx_to_line_and_cp = []() {
         const std::string text(long_chars_sv);
-        const auto elems = ElementsForLongCharsText(text);
+        const auto elems = TextElementForOneSubstring(text);
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
 
@@ -1205,6 +1214,7 @@ namespace {
     }();
 #  endif
 
+
     constexpr std::array<uint8_t, 5> accute_2_ways_as_uint8_expected{'a', 0xCC, 0x81, 0xC3, 0xA1};
 
     static_assert(check_eq(accute_2_ways_arr, accute_2_ways_as_uint8_expected));
@@ -1213,6 +1223,32 @@ namespace {
     constexpr std::array<cdp, 3> accute_2_ways_as_uint32_t_and_length_extracted{{
             u8next_fn(accute_2_ways_sv), u8next_fn(accute_2_ways_sv.substr(1)), u8next_fn(accute_2_ways_sv.substr(3))}};
     static_assert(check_eq(accute_2_ways_as_uint32_t_and_length_expected, accute_2_ways_as_uint32_t_and_length_extracted));
+
+ 
+#  if defined(__cpp_lib_constexpr_vector)
+    // tests getting line and code point index in line from overall code point index text
+    // with single point and combining accents
+    constexpr auto test_2_ways_cpidx_to_line_and_cp = []() {
+        const std::string text(accute_2_ways_sv);
+        const auto elems = TextElementForOneSubstring(text);
+        const auto fmt = FORMAT_LEFT | FORMAT_TOP;
+        const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
+
+        const auto c_to_l_and_c = [line_data](CPSize c_idx) { return LineIndexAndCPIndexFromCodePointInLines(c_idx, line_data); };
+
+        return std::array{
+            c_to_l_and_c(CPSize{0}), c_to_l_and_c(CPSize{1}), c_to_l_and_c(CPSize{2}), c_to_l_and_c(CPSize{3})
+        };
+    }();
+
+    constexpr std::array<std::pair<std::size_t, CPSize>, 4> test_2_way_line_and_cp_expected{{
+        {0u, CPSize{0}}, {0u, CPSize{1}}, {0u, CPSize{2}},
+        {std::numeric_limits<std::size_t>::max(), INVALID_CP_SIZE}
+    }};
+
+    static_assert(test_2_ways_cpidx_to_line_and_cp == test_2_way_line_and_cp_expected);
+#  endif
+
 
 
     constexpr std::string_view multi_line_text = "ab\ncd\n\nef";
@@ -1243,31 +1279,31 @@ namespace {
         return AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
     };
     static_assert(test_multline_line_data().size() == 4);
-    static_assert(test_multline_line_data()[0].char_data.size() == 2);
-    static_assert(test_multline_line_data()[0].char_data[0].string_index == S0);
-    static_assert(test_multline_line_data()[0].char_data[0].string_size == S1);
-    static_assert(test_multline_line_data()[0].char_data[0].code_point_index == CP0);
-    static_assert(test_multline_line_data()[0].char_data[0].tags.empty());
-    static_assert(test_multline_line_data()[0].char_data[1].string_index == S1);
-    static_assert(test_multline_line_data()[0].char_data[1].string_size == S1);
-    static_assert(test_multline_line_data()[0].char_data[1].code_point_index == CP1);
-    static_assert(test_multline_line_data()[1].char_data.size() == 2);
-    static_assert(test_multline_line_data()[1].char_data[0].string_index == StrSize{3});    // newlines count for string index
-    static_assert(test_multline_line_data()[1].char_data[0].string_size == S1);
-    static_assert(test_multline_line_data()[1].char_data[0].code_point_index == CPSize{2}); // newlines don't count for code-point indices
-    static_assert(test_multline_line_data()[1].char_data[0].tags.empty());
-    static_assert(test_multline_line_data()[1].char_data[1].string_index == StrSize{4});
-    static_assert(test_multline_line_data()[1].char_data[1].string_size == S1);
-    static_assert(test_multline_line_data()[1].char_data[1].code_point_index == CPSize{3});
-    static_assert(test_multline_line_data()[2].char_data.empty());
-    static_assert(test_multline_line_data()[3].char_data.size() == 2);
-    static_assert(test_multline_line_data()[3].char_data[0].string_index == StrSize{7});
-    static_assert(test_multline_line_data()[3].char_data[0].string_size == S1);
-    static_assert(test_multline_line_data()[3].char_data[0].code_point_index == CPSize{4});
-    static_assert(test_multline_line_data()[3].char_data[0].tags.empty());
-    static_assert(test_multline_line_data()[3].char_data[1].string_index == StrSize{8});
-    static_assert(test_multline_line_data()[3].char_data[1].string_size == S1);
-    static_assert(test_multline_line_data()[3].char_data[1].code_point_index == CPSize{5});
+    static_assert(test_multline_line_data()[0].glyph_data.size() == 2);
+    static_assert(test_multline_line_data()[0].glyph_data[0].string_index == S0);
+    static_assert(test_multline_line_data()[0].glyph_data[0].string_size == S1);
+    static_assert(test_multline_line_data()[0].glyph_data[0].code_point_index == CP0);
+    static_assert(test_multline_line_data()[0].glyph_data[0].tags.empty());
+    static_assert(test_multline_line_data()[0].glyph_data[1].string_index == S1);
+    static_assert(test_multline_line_data()[0].glyph_data[1].string_size == S1);
+    static_assert(test_multline_line_data()[0].glyph_data[1].code_point_index == CP1);
+    static_assert(test_multline_line_data()[1].glyph_data.size() == 2);
+    static_assert(test_multline_line_data()[1].glyph_data[0].string_index == StrSize{3});    // newlines count for string index
+    static_assert(test_multline_line_data()[1].glyph_data[0].string_size == S1);
+    static_assert(test_multline_line_data()[1].glyph_data[0].code_point_index == CPSize{2}); // newlines don't count for code-point indices
+    static_assert(test_multline_line_data()[1].glyph_data[0].tags.empty());
+    static_assert(test_multline_line_data()[1].glyph_data[1].string_index == StrSize{4});
+    static_assert(test_multline_line_data()[1].glyph_data[1].string_size == S1);
+    static_assert(test_multline_line_data()[1].glyph_data[1].code_point_index == CPSize{3});
+    static_assert(test_multline_line_data()[2].glyph_data.empty());
+    static_assert(test_multline_line_data()[3].glyph_data.size() == 2);
+    static_assert(test_multline_line_data()[3].glyph_data[0].string_index == StrSize{7});
+    static_assert(test_multline_line_data()[3].glyph_data[0].string_size == S1);
+    static_assert(test_multline_line_data()[3].glyph_data[0].code_point_index == CPSize{4});
+    static_assert(test_multline_line_data()[3].glyph_data[0].tags.empty());
+    static_assert(test_multline_line_data()[3].glyph_data[1].string_index == StrSize{8});
+    static_assert(test_multline_line_data()[3].glyph_data[1].string_size == S1);
+    static_assert(test_multline_line_data()[3].glyph_data[1].code_point_index == CPSize{5});
 
 
     // tests getting line and code point index in line from overall code point index text with newlines
@@ -1476,7 +1512,7 @@ namespace {
         // find target glyph index, return corresponding line and codepoint index
         std::size_t glyph_count = 0u;
         for (std::size_t loop_line_idx = 0; loop_line_idx < line_data.size(); ++loop_line_idx) {
-            const auto& cd = line_data.at(loop_line_idx).char_data;
+            const auto& cd = line_data.at(loop_line_idx).glyph_data;
             const auto num_line_glyphs = cd.size();
             const auto target_glyph_idx_in_line = target_glyph_index - glyph_count;
 
@@ -1499,18 +1535,10 @@ namespace {
 #if defined(__cpp_lib_constexpr_string) && (__cpp_lib_constexpr_string >= 201907L) && defined(__cpp_lib_constexpr_vector)
     constexpr std::string_view a_space_b = "a b";
 
-    CONSTEXPR_FONT std::vector<Font::TextElement> ElementsForASpaceB(const std::string& text)
-    {
-        std::vector<Font::TextElement> elems;
-        elems.emplace_back(Font::Substring{text, 0u, 3u});
-        SetTextElementWidths(text, elems,  dummy_glyph_map, X{4}, X{8*4}, false, u8next_fn);
-        return elems;
-    }
-
-    // tests getting line and cp index for text with 
+    // tests getting line and cp index for text with a space in it
     constexpr auto test_line_and_cp_idx_in_a_space_b = [](std::size_t glyph_idx) {
         const std::string text(a_space_b);
-        const auto elems = ElementsForASpaceB(text);
+        const auto elems = TextElementForOneSubstring(text);
 
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
@@ -1525,9 +1553,6 @@ namespace {
     static_assert(test_line_and_cp_idx_in_a_space_b(2).second == CPSize{2});
     static_assert(test_line_and_cp_idx_in_a_space_b(3).first == std::numeric_limits<std::size_t>::max());
     static_assert(test_line_and_cp_idx_in_a_space_b(3).second == INVALID_CP_SIZE);
-
-
-
 #endif
 
 }
@@ -1542,7 +1567,7 @@ namespace {
         // seach through lines for the requested glyph
         CPSize glyph_count = CP0;
         for (const auto& line : line_data) {
-            const auto line_sz = CPSize(line.char_data.size());
+            const auto line_sz = CPSize(line.glyph_data.size());
             if (glyph_count + line_sz <= glyph_idx) {
                 // requested glyph is on a later line
                 glyph_count += line_sz;
@@ -1550,7 +1575,7 @@ namespace {
             }
             // glyph should be on this line
             const auto glyph_offset_in_line = Value(glyph_idx - glyph_count);
-            const auto& glyph = line.char_data.at(glyph_offset_in_line);
+            const auto& glyph = line.glyph_data.at(glyph_offset_in_line);
             return {glyph.string_index, glyph.string_size};
         }
 
@@ -1559,7 +1584,7 @@ namespace {
             const auto& line = *line_rit;
             if (line.Empty())
                 continue;
-            const auto& last_glyph = line.char_data.back();
+            const auto& last_glyph = line.glyph_data.back();
             return {last_glyph.string_index + last_glyph.string_size, S0};
         }
 
@@ -1582,12 +1607,12 @@ namespace {
                 const auto& line = *line_rit;
                 if (line.Empty())
                     continue;
-                const auto& last_glyph = line.char_data.back();
+                const auto& last_glyph = line.glyph_data.back();
                 return {last_glyph.string_index + last_glyph.string_size, S0};
             }
             return {S0, S0}; // no glyphs, so just return default 0 position and length
         }
-        const auto& cd = line_data.at(line_idx).char_data;
+        const auto& cd = line_data.at(line_idx).glyph_data;
 
         // get requested glyph
         if (Value(glyph_index) >= cd.size()) {
@@ -1625,9 +1650,9 @@ namespace {
     CONSTEXPR_FONT std::pair<StrSize, StrSize> StringIndexFromLineAndGlyphInLines(
         std::size_t line_idx, CPSize index, const Font::LineVec& line_data)
     {
-        if (line_idx < line_data.size() && Value(index) < line_data.at(line_idx).char_data.size()) {
+        if (line_idx < line_data.size() && Value(index) < line_data.at(line_idx).glyph_data.size()) {
             // line is valid, and requested code point index is within the line
-            const auto& cd = line_data.at(line_idx).char_data.at(Value(index));
+            const auto& cd = line_data.at(line_idx).glyph_data.at(Value(index));
             return std::pair{cd.string_index, cd.string_size};
         }
 
@@ -1641,10 +1666,10 @@ namespace {
             (line_data.size() - 1 - line_idx);  // yes -> search back from requested line
 
         for (auto rit = line_data.rbegin() + roffset; rit != line_data.rend(); ++rit) {
-            if (rit->char_data.empty())
+            if (rit->glyph_data.empty())
                 continue;
             // found a line with at least one glyph on it
-            const auto& cd = rit->char_data.back();
+            const auto& cd = rit->glyph_data.back();
             return std::pair{cd.string_index + cd.string_size, S0}; // return string index to after the last glyph on the line
         }
 
@@ -1712,7 +1737,7 @@ namespace {
     // tests getting string index and code point string length from glyph index in text with multi-byte characters
     constexpr auto test_multibyte_glyph_to_str_idx_len = [](std::size_t glyph_idx) {
         const std::string text(long_chars_sv);
-        const auto elems = ElementsForLongCharsText(text);
+        const auto elems = TextElementForOneSubstring(text);
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
 
@@ -1734,7 +1759,7 @@ namespace {
     // index, up to the limit of characters in string, and one past end otherwise
     constexpr auto test_multibyte_line_glyph_to_cp = [](std::size_t line_idx, CPSize index) {
         const std::string text(long_chars_sv);
-        const auto elems = ElementsForLongCharsText(text);
+        const auto elems = TextElementForOneSubstring(text);
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
 
@@ -1809,7 +1834,7 @@ namespace {
     {
         // index of one past last glyph in line data: search backwards from last line for a glyph
         for (auto rit = line_data.rbegin(); rit != line_data.rend(); ++rit) {
-            const auto& cd = rit->char_data;
+            const auto& cd = rit->glyph_data;
             if (!cd.empty())
                 return CPSize(cd.size()) + CP1;
         }
@@ -1906,13 +1931,13 @@ namespace {
         for (const auto& line : line_data) {
             if (line.Empty())
                 continue;
-            const auto& char_data = line.char_data;
-            if (char_data.front().code_point_index > cp_idx)
+            const auto& glyph_data = line.glyph_data;
+            if (glyph_data.front().code_point_index > cp_idx)
                 break; // no such code point in glyphs
-            if (char_data.back().code_point_index < cp_idx)
+            if (glyph_data.back().code_point_index < cp_idx)
                 continue; // is not yet on this line
             // does a glyph in this line have the requested code point index?
-            for (const auto& glyph : char_data) {
+            for (const auto& glyph : glyph_data) {
                 if (glyph.code_point_index == cp_idx)
                     return glyph.string_index;
             }
@@ -2181,19 +2206,19 @@ namespace {
 }
 
 namespace {
-    CONSTEXPR_FONT std::pair<CPSize, CPSize> GlyphAndCPIndicesOfXInLine(const Font::LineData::CharVec& char_data, X x)
+    CONSTEXPR_FONT std::pair<CPSize, CPSize> GlyphAndCPIndicesOfXInLine(const Font::LineData::GlyphDataVec& glyph_data, X x)
     {
-        if (char_data.empty())
+        if (glyph_data.empty())
             return {CP0, CP0};
-        const CPSize cd_size_cp{char_data.size()}; // must be >= CP1
+        const CPSize cd_size_cp{glyph_data.size()}; // must be >= CP1
 
         CPSize glyph_idx = CP0;
         for (; glyph_idx < cd_size_cp; ++glyph_idx) {
-            const X curr_extent = char_data.at(Value(glyph_idx)).extent;
+            const X curr_extent = glyph_data.at(Value(glyph_idx)).extent;
 
             if (x <= curr_extent) {
                 // the point falls within the character at index retval
-                const X prev_extent = (glyph_idx > CP0) ? char_data.at(Value(glyph_idx - CP1)).extent : X0;
+                const X prev_extent = (glyph_idx > CP0) ? glyph_data.at(Value(glyph_idx - CP1)).extent : X0;
 
                 // if the point is more than halfway across the character, put the cursor *after* the character
                 if ((prev_extent + curr_extent) <= x*2)
@@ -2208,9 +2233,9 @@ namespace {
         if (glyph_idx == CP0) {
             cp_idx = CP0;
         } else if (glyph_idx < cd_size_cp) {
-            cp_idx = char_data.at(Value(glyph_idx)).code_point_index;
+            cp_idx = glyph_data.at(Value(glyph_idx)).code_point_index;
         } else {
-            const auto& last_glyph_data = char_data.at(Value(glyph_idx - CP1));
+            const auto& last_glyph_data = glyph_data.at(Value(glyph_idx - CP1));
             cp_idx = last_glyph_data.code_point_index + CP1; // one code point past last glyph
         }
         return {glyph_idx, cp_idx};
@@ -2225,7 +2250,7 @@ namespace {
         const auto elems = ElementsForTaggedText(text);
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
-        const auto& cd0 = line_data.front().char_data;
+        const auto& cd0 = line_data.front().glyph_data;
 
         const auto get_gly_cp = [&cd0](uint8_t x) {
             const auto temp = GlyphAndCPIndicesOfXInLine(cd0, X{x});
@@ -2252,17 +2277,17 @@ namespace {
 #endif
 }
 
-CPSize GG::GlyphIndexOfX(const Font::LineData::CharVec& char_data, X x, X offset)
-{ return GlyphAndCPIndicesOfXInLine(char_data, x + offset).first; }
+CPSize GG::GlyphIndexOfX(const Font::LineData::GlyphDataVec& glyph_data, X x, X offset)
+{ return GlyphAndCPIndicesOfXInLine(glyph_data, x + offset).first; }
 
 CPSize GG::GlyphIndexOfXOnLine0(const Font::LineVec& line_data, X x, X offset)
-{ return line_data.empty() ? CP0 : GlyphAndCPIndicesOfXInLine(line_data.front().char_data, x + offset).first; }
+{ return line_data.empty() ? CP0 : GlyphAndCPIndicesOfXInLine(line_data.front().glyph_data, x + offset).first; }
 
-CPSize GG::CodePointIndexOfX(const Font::LineData::CharVec& char_data, X x, X offset)
-{ return GlyphAndCPIndicesOfXInLine(char_data, x + offset).second; }
+CPSize GG::CodePointIndexOfX(const Font::LineData::GlyphDataVec& glyph_data, X x, X offset)
+{ return GlyphAndCPIndicesOfXInLine(glyph_data, x + offset).second; }
 
 CPSize GG::CodePointIndexOfXOnLine0(const Font::LineVec& line_data, X x, X offset)
-{ return line_data.empty() ? CP0 : GlyphAndCPIndicesOfXInLine(line_data.front().char_data, x + offset).second; }
+{ return line_data.empty() ? CP0 : GlyphAndCPIndicesOfXInLine(line_data.front().glyph_data, x + offset).second; }
 
 
 ///////////////////////////////////////
@@ -2651,7 +2676,7 @@ void Font::RenderText(Pt ul, Pt lr, const Flags<TextFormat> format,
                       const LineVec& line_data, RenderState& render_state) const
 {
     RenderText(ul, lr, format, line_data, render_state, 0, CP0, line_data.size(),
-               line_data.empty() ? CP0 : CPSize(line_data.back().char_data.size()));
+               line_data.empty() ? CP0 : CPSize(line_data.back().glyph_data.size()));
 }
 
 void Font::RenderText(Pt ul, Pt lr, const Flags<TextFormat> format,
@@ -2669,7 +2694,7 @@ void Font::PreRenderText(Pt ul, Pt lr, const Flags<TextFormat> format,
                          RenderState& render_state) const
 {
     PreRenderText(ul, lr, format, line_data, render_state, 0, CP0, line_data.size(),
-                  line_data.empty() ? CP0 : CPSize(line_data.back().char_data.size()), cache);
+                  line_data.empty() ? CP0 : CPSize(line_data.back().glyph_data.size()), cache);
 }
 
 namespace {
@@ -2797,7 +2822,7 @@ namespace {
             if (line.Empty())
                 continue;
 
-            const auto& line_char_data = line.char_data;
+            const auto& line_char_data = line.glyph_data;
             const CPSize cd_size{line_char_data.size()};
 
             const Y y = LinePosY(y_origin, i, begin_line, lineskip);
@@ -2844,7 +2869,7 @@ namespace {
         CxRenderCache cache;
         Font::RenderState state{CLR_WHITE};
         PreRenderImpl(Y0, Y{8}, X0, X{80}, GlyphOffsets{}, GlyphSizesDescent{},
-                      lines, dummy_glyph_map, 0u, CP0, lines.size(), CPSize(lines.back().char_data.size()),
+                      lines, dummy_glyph_map, 0u, CP0, lines.size(), CPSize(lines.back().glyph_data.size()),
                       cache, state);
 
         return (test_text == "default<i>ital<u>_ul_it_</i>   _just_ul_</u>\nsecond line<i><sup>is") &&
@@ -2863,7 +2888,7 @@ namespace {
         CxRenderCache cache;
         Font::RenderState state{CLR_WHITE};
         PreRenderImpl(Y0, Y{8}, X0, X{80}, GlyphOffsets{}, GlyphSizesDescent{},
-                      lines, dummy_glyph_map, 0u, CP0, lines.size(), CPSize(lines.back().char_data.size()),
+                      lines, dummy_glyph_map, 0u, CP0, lines.size(), CPSize(lines.back().glyph_data.size()),
                       cache, state);
 
         return cache.colors.size();
@@ -2882,7 +2907,7 @@ void Font::PreRenderText(Pt ul, Pt lr, const Flags<TextFormat> format,
 {
     const Y y_origin = LineOriginY(ul.y, lr.y, format, m_lineskip, m_height, end_line, begin_line);
 
-    static constexpr auto to_char_data_size = [](const auto& line) noexcept { return line.char_data.size(); };
+    static constexpr auto to_char_data_size = [](const auto& line) noexcept { return line.glyph_data.size(); };
     std::size_t glyph_count = std::transform_reduce(std::next(line_data.begin(), begin_line),
                                                     std::next(line_data.begin(), end_line),
                                                     0u, std::plus{}, to_char_data_size);
@@ -2893,12 +2918,12 @@ void Font::PreRenderText(Pt ul, Pt lr, const Flags<TextFormat> format,
     //    for (std::size_t i = begin_line; i < end_line; ++i) {
     //        const LineData& line = line_data[i];
     //        const CPSize line_start_glyph_idx = (i == begin_line) ? begin_char : CP0;
-    //        const CPSize line_end_glyph_idx = (i + 1 == end_line) ? end_char : CPSize(line.char_data.size());
+    //        const CPSize line_end_glyph_idx = (i + 1 == end_line) ? end_char : CPSize(line.glyph_data.size());
     //
     //        std::cout << "  line: " << i << " glyphs: " << Value(line_start_glyph_idx)
     //                  << " to " << Value(line_end_glyph_idx) << " : ";
     //        for (CPSize idx = line_start_glyph_idx; idx < line_end_glyph_idx; ++idx) {
-    //            const auto cp = line.char_data[Value(idx)].code_point;
+    //            const auto cp = line.glyph_data[Value(idx)].code_point;
     //            std::cout << (cp < 128 ? static_cast<char>(cp) : '~');
     //        }
     //        std::cout << "\n";
@@ -2957,16 +2982,16 @@ void Font::RenderCachedText(RenderCache& cache) const
     glPopClientAttrib();
 }
 
-void Font::ProcessLineTagsBefore(const LineData::CharVec& char_data,
+void Font::ProcessLineTagsBefore(const LineData::GlyphDataVec& glyph_data,
                                  RenderState& render_state, CPSize end_char)
 {
-    const auto end_char_idx = std::min(Value(end_char), char_data.size());
+    const auto end_char_idx = std::min(Value(end_char), glyph_data.size());
     for (std::size_t j = 0; j < end_char_idx; ++j)
-        HandleTags(char_data.at(j).tags, render_state);
+        HandleTags(glyph_data.at(j).tags, render_state);
 }
 
-void Font::ProcessLineTags(const LineData::CharVec& char_data, RenderState& render_state)
-{ ProcessLineTagsBefore(char_data, render_state, static_cast<CPSize>(char_data.size())); }
+void Font::ProcessLineTags(const LineData::GlyphDataVec& glyph_data, RenderState& render_state)
+{ ProcessLineTagsBefore(glyph_data, render_state, static_cast<CPSize>(glyph_data.size())); }
 
 void Font::ProcessTagsBefore(const LineVec& line_data, RenderState& render_state,
                              std::size_t begin_line, CPSize begin_char)
@@ -2976,10 +3001,10 @@ void Font::ProcessTagsBefore(const LineVec& line_data, RenderState& render_state
     begin_line = std::min(begin_line, line_data.size());
 
     for (std::size_t i = 0; i <= begin_line; ++i) {
-        const auto& char_data = line_data.at(i).char_data;
-        const CPSize cd_size{char_data.size()};
+        const auto& glyph_data = line_data.at(i).glyph_data;
+        const CPSize cd_size{glyph_data.size()};
         const auto line_end_char = (i == begin_line && begin_char <= cd_size) ? begin_char : cd_size;
-        ProcessLineTagsBefore(char_data, render_state, line_end_char);
+        ProcessLineTagsBefore(glyph_data, render_state, line_end_char);
     }
 }
 
@@ -3064,24 +3089,24 @@ namespace DebugOutput {
 
         std::cout << "Line breakdown:\n";
         for (std::size_t i = 0; i < line_data.size(); ++i) {
-            auto& char_data = line_data.at(i).char_data;
+            auto& glyph_data = line_data.at(i).glyph_data;
 
             std::cout << "Line " << i << ":\n    extents=";
-            for (const auto& character : char_data)
+            for (const auto& character : glyph_data)
                 std::cout << Value(character.extent) << " ";
             std::cout << "\n    string indices=";
-            for (const auto& character : char_data)
+            for (const auto& character : glyph_data)
                 std::cout << Value(character.string_index) << " ";
             std::cout << "\n    code point indices=";
-            for (const auto& character : char_data)
+            for (const auto& character : glyph_data)
                 std::cout << Value(character.code_point_index) << " ";
             std::cout << "\n    chars on line: \"";
-            for (const auto& character : char_data)
+            for (const auto& character : glyph_data)
                 std::cout << text[Value(character.string_index)];
             std::cout << "\"\n";
 
-            for (std::size_t j = 0; j < char_data.size(); ++j) {
-                for (auto& tag_elem : char_data.at(j).tags) {
+            for (std::size_t j = 0; j < glyph_data.size(); ++j) {
+                for (auto& tag_elem : glyph_data.at(j).tags) {
                     std::cout << "FormattingTag @" << j;
                     std::cout << "\n    whitespace=" << tag_elem.IsWhiteSpace()
                               << "\n    newline=" << tag_elem.IsNewline() << "\n    params=\n";
@@ -3200,7 +3225,7 @@ namespace {
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
 
-        return std::array<std::size_t, 3>{line_data.size(), line_data.at(0).char_data.size(), line_data.at(1).char_data.size()};
+        return std::array<std::size_t, 3>{line_data.size(), line_data.at(0).glyph_data.size(), line_data.at(1).glyph_data.size()};
     }();
     static_assert(lines_and_lengths == std::array<std::size_t, 3>{2, 30, 13});
 
@@ -3210,7 +3235,7 @@ namespace {
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
 
-        const auto& cd0 = line_data.front().char_data;
+        const auto& cd0 = line_data.front().glyph_data;
         std::array<char, 30> tag_names0{0};
         for (std::size_t char_idx = 0u; char_idx < std::min(tag_names0.size(), cd0.size()); ++char_idx) {
             const auto& tags = cd0.at(char_idx).tags;
@@ -3230,7 +3255,7 @@ namespace {
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
 
-        const auto& cd1 = line_data.at(1).char_data;
+        const auto& cd1 = line_data.at(1).glyph_data;
         std::array<std::array<char, 2>, 13> tag_names1{{{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0}}};
         for (std::size_t char_idx = 0u; char_idx < std::min(tag_names1.size(), cd1.size()); ++char_idx) {
             const auto& tags = cd1.at(char_idx).tags;
@@ -3257,8 +3282,8 @@ namespace {
         const auto fmt = FORMAT_LEFT | FORMAT_TOP;
         const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
 
-        const auto& cd0 = line_data.at(0).char_data;
-        const auto& cd1 = line_data.at(1).char_data;
+        const auto& cd0 = line_data.at(0).glyph_data;
+        const auto& cd1 = line_data.at(1).glyph_data;
 
         constexpr std::size_t out_lim = 30u + 13u;
         std::array<StrSize, out_lim> test_text_str_idxs{S0};
