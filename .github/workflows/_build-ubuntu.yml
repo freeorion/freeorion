@@ -68,6 +68,8 @@ jobs:
         if: ${{ matrix.compiler == 'gcc' && ! matrix.asan }}
         env:
           CCACHE_DIR: ${{ runner.temp }}/ccache
+          CC: ${{ matrix.os == 'ubuntu-24.04' && 'gcc-14' || 'gcc-15' }}
+          CXX: ${{ matrix.os == 'ubuntu-24.04' && 'g++-14' || 'g++-15' }}
         run: |
           cd build
           cmake -DBUILD_TESTING=ON -DBUILD_CLIENT_GG=ON -DBUILD_CLIENT_GODOT=${{ matrix.client-godot }} -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DBUILD_PARSERS=${{ matrix.build-parsers }} ..
@@ -77,8 +79,8 @@ jobs:
           CCACHE_DIR: ${{ runner.temp }}/ccache
           CXXFLAGS: '-I/usr/include/SDL2 -I/usr/include/x86_64-linux-gnu/SDL2/ -I/usr/include/x86_64-linux-gnu/'
           CFLAGS: '-I/usr/include/SDL2 -I/usr/include/x86_64-linux-gnu/SDL2/ -I/usr/include/x86_64-linux-gnu/'
-          CC: clang-15
-          CXX: clang++-15
+          CC: ${{ (matrix.os == 'ubuntu-24.04' && 'clang-18' || 'clang-22') }}
+          CXX: ${{ (matrix.os == 'ubuntu-24.04' && 'clang++-18' || 'clang++-22') }}
         run: |
           cd build
           cmake -DBUILD_TESTING=ON -DBUILD_CLIENT_GG=ON -DBUILD_CLIENT_GODOT=${{ matrix.client-godot }} -DCMAKE_BUILD_TYPE=$BUILD_TYPE ..
