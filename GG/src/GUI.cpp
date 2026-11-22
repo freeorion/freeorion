@@ -16,16 +16,6 @@
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/format.hpp>
 #include <boost/xpressive/xpressive.hpp>
-#if GG_HAVE_LIBPNG
-# if defined(_MSC_VER) && defined(BOOST_VERSION) && (BOOST_VERSION < 109300)
-#  pragma warning(push)
-#  pragma warning(disable : 5285)
-# endif
-# include <boost/gil/extension/io/png.hpp>
-# if defined(_MSC_VER) && defined(BOOST_VERSION) && (BOOST_VERSION < 109300)
-#  pragma warning(pop)
-# endif
-#endif
 #include <GG/BrowseInfoWnd.h>
 #include <GG/Cursor.h>
 #include <GG/Edit.h>
@@ -39,7 +29,6 @@
 
 
 using namespace GG;
-namespace gil = boost::gil;
 
 namespace {
 
@@ -122,44 +111,6 @@ namespace {
 
     constexpr utf8_iterator::value_type HYPHEN{'-'};
     const word_regex DEFAULT_WORD_REGEX = +boost::xpressive::set[boost::xpressive::_w | HYPHEN];
-}
-
-void WriteWndToPNG(const Wnd* wnd, const std::string& filename)
-{
-#if GG_HAVE_LIBPNG
-    const Pt ul = wnd->UpperLeft();
-    const Pt size = wnd->Size();
-
-    std::vector<GLubyte> bytes(static_cast<std::size_t>(Value(size.x) * Value(size.y) * 4));
-
-    glFinish();
-
-    glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
-
-    glPixelStorei(GL_PACK_SWAP_BYTES, false);
-    glPixelStorei(GL_PACK_LSB_FIRST, false);
-    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
-    glPixelStorei(GL_PACK_SKIP_ROWS, 0);
-    glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-
-    glReadPixels(Value(ul.x), Value(GUI::GetGUI()->AppHeight() - wnd->Bottom()),
-                 Value(size.x), Value(size.y),
-                 GL_RGBA, GL_UNSIGNED_BYTE,
-                 bytes.data());
-
-    glPopClientAttrib();
-
-    gil::write_view(
-        filename,
-        gil::flipped_up_down_view(
-            gil::interleaved_view(
-                Value(size.x),
-                Value(size.y),
-                static_cast<gil::rgba8_pixel_t*>(static_cast<void*>(bytes.data())),
-                Value(size.x) * sizeof(gil::rgba8_pixel_t))),
-        gil::png_tag());
-#endif
 }
 
 }
@@ -279,9 +230,6 @@ struct GG::GUIImpl
     bool                                m_render_cursor = false;
 
     std::set<Timer*> m_timers;
-
-    const Wnd* m_save_as_png_wnd = nullptr;
-    std::string m_save_as_png_filename;
 
     std::string m_clipboard_text;
 };
@@ -1192,12 +1140,6 @@ bool GUI::ModalAcceleratorSignalsEnabled() const noexcept
 bool GUI::ModalWndsOpen() const
 { return !m_impl->m_modal_wnds.empty(); }
 
-void GUI::SaveWndAsPNG(const Wnd* wnd, const std::string& filename) const
-{
-    m_impl->m_save_as_png_wnd = wnd;
-    m_impl->m_save_as_png_filename = filename;
-}
-
 void GUI::HandleGGEvent(EventType event, Key key, uint32_t key_code_point,
                         Flags<ModKey> mod_keys, Pt pos, Pt rel, std::string text)
 {
@@ -1729,12 +1671,6 @@ void GUI::RenderWindow(Wnd* wnd)
             }
             wnd->EndClipping();
         }
-    }
-
-    if (wnd == GetGUI()->m_impl->m_save_as_png_wnd) {
-        WriteWndToPNG(GetGUI()->m_impl->m_save_as_png_wnd, GetGUI()->m_impl->m_save_as_png_filename);
-        GetGUI()->m_impl->m_save_as_png_wnd = nullptr;
-        GetGUI()->m_impl->m_save_as_png_filename.clear();
     }
 }
 
