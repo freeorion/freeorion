@@ -214,7 +214,7 @@ FO_COMMON_API void InitLoggingSystem(const std::string& log_file,
 */
 FO_COMMON_API void ShutdownLoggingSystemFileSink();
 
-/** Sets all logger thresholds to \p threshold permanently. If \p threshold is boost::none then
+/** Sets all logger thresholds to \p threshold permanently. If \p threshold is std::nullopt then
     remove the ovverride and allow subsequent SetLoggerThreshold() to work as normal. */
 FO_COMMON_API void OverrideAllLoggersThresholds(std::optional<LogLevel> threshold);
 

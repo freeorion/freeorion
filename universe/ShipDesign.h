@@ -51,7 +51,7 @@ public:
     /** The public ShipDesign constructor will only construct valid ship
         designs, as long as the ShipHullManager has at least one hull.
 
-        If \p should_throw is not boost::none and the passed in parameters (\p
+        If \p should_throw is not std::nullopt and the passed in parameters (\p
         hull and \p parts) would result in an invalid design it generates an
         explicit log message showing the FOCS corresponding to the passed in
         parameters and the FOCS corresponding to a corrected valid design and
@@ -61,7 +61,7 @@ public:
         should_throw is not used but it is a literal reminder that
         std::invalid_argument should be caught.
 
-        If \p should_throw is boost::none it will correct the errors in
+        If \p should_throw is std::nullopt it will correct the errors in
         parameters, print a log message and return a valid ship design.  The
         only exception is if there are no ship hull in the HullManager.  Then
         the constructor will not throw, but will return an invalid ship design
