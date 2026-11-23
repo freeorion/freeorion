@@ -11,7 +11,6 @@
 #include "CUISlider.h"
 #include "CUIWnd.h"
 #include "FleetButton.h"
-#include "../universe/EnumsFwd.h"
 #include "../universe/Fleet.h"
 
 
@@ -298,7 +297,7 @@ private:
     /** Returns position on map where a moving fleet should be displayed.  This
         is different from the fleet's actual universe position due to the
         squishing of fleets moving along a lane into the space between the
-        system circles at the ends of the lane.  Return boost::none if the
+        system circles at the ends of the lane.  Return std::nullopt if the
         fleet has no valid screen position. */
     std::optional<std::pair<double, double>> MovingFleetMapPositionOnLane(
         const std::shared_ptr<const Fleet>& fleet) const;

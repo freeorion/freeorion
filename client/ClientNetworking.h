@@ -98,7 +98,7 @@ public:
     /** Puts \a message on this client's message queue. */
     void SendSelfMessage(Message message);
 
-    /** Return the next incoming message from the server if available or boost::none.
+    /** Return the next incoming message from the server if available or std::nullopt.
         Remove the message from the incoming message queue. */
     [[nodiscard]] std::optional<Message> GetMessage();
 
