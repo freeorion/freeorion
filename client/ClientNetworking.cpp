@@ -199,7 +199,7 @@ public:
     /** Adds a message to this client's incoming messages queue. */
     void SendSelfMessage(Message&& message);
 
-    /** Return the next incoming message from the server if available or boost::none.
+    /** Return the next incoming message from the server if available or std::nullopt.
         Remove the message from the incoming message queue. */
     std::optional<Message> GetMessage();
 
