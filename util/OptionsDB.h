@@ -6,11 +6,11 @@
 #include "OptionValidators.h"
 #include "ranges.h"
 
-#include <boost/any.hpp>
 #include <boost/container/flat_set.hpp>
 #include <fstream>
 #include <boost/signals2/signal.hpp>
 
+#include <any>
 #include <concepts>
 #include <filesystem>
 #include <functional>
@@ -43,9 +43,9 @@ template<typename T> struct is_unique_ptr<std::unique_ptr<T>> : std::true_type {
 template<typename T> constexpr bool is_unique_ptr_v = is_unique_ptr<T>::value;
 
 template<typename T> struct is_any : std::false_type {};
-template<> struct is_any<boost::any> : std::true_type {};
+template<> struct is_any<std::any> : std::true_type {};
 template<typename T> constexpr bool is_any_v = is_any<T>::value;
-static_assert(!is_any_v<int> && is_any_v<boost::any>);
+static_assert(!is_any_v<int> && is_any_v<std::any>);
 
 /////////////////////////////////////////////
 // OptionsDB
@@ -108,7 +108,7 @@ static_assert(!is_any_v<int> && is_any_v<boost::any>);
   * (usual.
   * <br><br>Finally, note that std::runtime_error exceptions will be thrown any
   * time a problem occurs with an option (calling Get() for one that doesn't
-  * exist, Add()ing one twice, etc.), and boost::bad_any_cast exceptions will
+  * exist, Add()ing one twice, etc.), and std::bad_any_cast exceptions will
   * be thrown in situations in which an invalid type-conversion occurs,
   * including string-to-type, type-to-string or type-to-type as in the case of
   * Get() calls with the wrong tempate parameter.
@@ -123,8 +123,8 @@ public:
     enum class Recognized : bool { RECOGNIZED = true, UNRECOGNIZED = false };
 
     struct FO_COMMON_API Option {
-        Option(char short_name_, std::string name_, boost::any value_,
-               boost::any default_value_, std::string description_,
+        Option(char short_name_, std::string name_, std::any value_,
+               std::any default_value_, std::string description_,
                std::unique_ptr<ValidatorBase>&& validator_, Storable storable_, Flag flag_,
                Recognized recognized_, std::string section = std::string());
         Option(Option&& rhs) = default;
@@ -154,8 +154,8 @@ public:
         using StringSet = boost::container::flat_set<std::string>;
 
         std::string     name;               ///< the name of the option
-        boost::any      value;              ///< the value of the option
-        boost::any      default_value;      ///< the default value of the option
+        std::any      value;              ///< the value of the option
+        std::any      default_value;      ///< the default value of the option
         std::string     description;        ///< a desription of the option
         StringSet       sections;           ///< sections this option should display under
 
@@ -197,13 +197,13 @@ public:
             return false; // no so-named option
 
         try {
-            [[maybe_unused]] auto val = boost::any_cast<OptT>(it->value);
+            [[maybe_unused]] auto val = std::any_cast<OptT>(it->value);
             //std::cout << name << " : " << typeid(val).name() << " value: " << val << "\n";
             return true; // directly interprable as OptT
-        } catch (const boost::bad_any_cast&) {
+        } catch (const std::bad_any_cast&) {
             if constexpr (std::is_enum_v<std::decay_t<OptT>>) {
                 try {
-                    [[maybe_unused]] auto val = boost::any_cast<std::underlying_type_t<OptT>>(it->value);
+                    [[maybe_unused]] auto val = std::any_cast<std::underlying_type_t<OptT>>(it->value);
                     //std::cout << name << " : " << typeid(val).name() << " value: " << val << "\n";
                     return true; // castable to OptT
                 } catch (...) {}                
@@ -239,22 +239,22 @@ public:
         if (!OptionExists(it))
             throw std::runtime_error(std::string{"OptionsDB::Get<>() : Attempted to get nonexistent option \""}.append(name).append("\"."));
         try {
-            return boost::any_cast<T>(it->value);
-        } catch (const boost::bad_any_cast&) {
+            return std::any_cast<T>(it->value);
+        } catch (const std::bad_any_cast&) {
             if constexpr (std::is_enum_v<T>) {
                 try {
-                    return T{boost::any_cast<std::underlying_type_t<T>>(it->value)};
+                    return T{std::any_cast<std::underlying_type_t<T>>(it->value)};
                 } catch (...) {}
             }
             ErrorLogger() << "bad any cast converting value option named: " << name
                           << ". Returning default value instead";
 
             try {
-                return boost::any_cast<T>(it->default_value);
-            } catch (const boost::bad_any_cast&) {
+                return std::any_cast<T>(it->default_value);
+            } catch (const std::bad_any_cast&) {
                 if constexpr (std::is_enum_v<T>) {
                     try {
-                        return T{boost::any_cast<std::underlying_type_t<T>>(it->default_value)};
+                        return T{std::any_cast<std::underlying_type_t<T>>(it->default_value)};
                     } catch (...) {
                         ErrorLogger() << "bad any cast converting default value of option named: " << name
                                       << ". Returning data-type default value instead.";
@@ -278,11 +278,11 @@ public:
         if (!OptionExists(it))
             throw std::runtime_error(std::string{"OptionsDB::GetDefault<>() : Attempted to get nonexistent option: "}.append(name));
         try {
-            return boost::any_cast<T>(it->default_value);
-        } catch (const boost::bad_any_cast&) {
+            return std::any_cast<T>(it->default_value);
+        } catch (const std::bad_any_cast&) {
             if constexpr (std::is_enum_v<T>) {
                 try {
-                    return T{boost::any_cast<std::underlying_type_t<T>>(it->default_value)};
+                    return T{std::any_cast<std::underlying_type_t<T>>(it->default_value)};
                 } catch (...) {}
             }
             ErrorLogger() << "bad any cast converting default value of option named: " << name << "  returning type default value instead";
@@ -343,7 +343,7 @@ public:
             validator = std::make_unique<Validator<T>>();
 
         auto it = find_option(name);
-        boost::any value = T(default_value); // intentional copy, original used below
+        std::any value = T(default_value); // intentional copy, original used below
 
         // Check that this option hasn't already been registered and apply any
         // value that was specified on the command line or from a config file.
@@ -399,7 +399,7 @@ public:
         requires requires { T(default_value); }
     {
         auto it = find_option(name);
-        boost::any value{T(default_value)};
+        std::any value{T(default_value)};
         if (!validator)
             validator = std::make_unique<Validator<T>>();
 
@@ -426,7 +426,7 @@ public:
             }
         }
 
-        Option option{short_name, name, std::move(value), boost::any(T(std::move(default_value))),
+        Option option{short_name, name, std::move(value), std::any(T(std::move(default_value))),
                       std::move(description), std::move(validator), storable,
                       Flag::NOTFLAG, Recognized::RECOGNIZED, std::move(section)};
         if (it != m_options.end())
@@ -544,7 +544,7 @@ public:
         if (!OptionExists(it))
             throw std::runtime_error("Attempted to set default value of nonexistent option \"" + std::string{name});
         if (it->default_value.type() != typeid(std::decay_t<T>))
-            throw boost::bad_any_cast();
+            throw std::bad_any_cast();
         it->default_value = std::forward<T>(value);
     }
 
@@ -631,8 +631,8 @@ bool OptionsDB::Option::SetFromValue(T&& value_) {
 
     try {
         if (flag) {
-            changed = (std::to_string(boost::any_cast<bool>(value))
-                    != std::to_string(boost::any_cast<bool>(value_)));
+            changed = (std::to_string(std::any_cast<bool>(value))
+                    != std::to_string(std::any_cast<bool>(value_)));
         } else if (validator) {
             changed = validator->String(value) != validator->String(value_);
         } else {

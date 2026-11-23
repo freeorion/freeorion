@@ -180,8 +180,8 @@ OptionsDB& GetOptionsDB() {
 /////////////////////////////////////////////
 // OptionsDB::Option
 /////////////////////////////////////////////
-OptionsDB::Option::Option(char short_name_, std::string name_, boost::any value_,
-                          boost::any default_value_, std::string description_,
+OptionsDB::Option::Option(char short_name_, std::string name_, std::any value_,
+                          std::any default_value_, std::string description_,
                           std::unique_ptr<ValidatorBase>&& validator_, Storable storable_,
                           Flag flag_, Recognized recognized_, std::string section) :
     name(std::move(name_)),
@@ -219,7 +219,7 @@ OptionsDB::Option::~Option() = default;
 
 bool OptionsDB::Option::SetFromString(std::string_view str) {
     bool changed = false;
-    boost::any value_;
+    std::any value_;
 
     if (!flag) {
         if (validator) {
@@ -230,8 +230,8 @@ bool OptionsDB::Option::SetFromString(std::string_view str) {
         }
     } else {
         value_ = boost::lexical_cast<bool>(str);    // if a flag, then the str parameter should just indicate true or false with "1" or "0"
-        changed = (std::to_string(boost::any_cast<bool>(value))
-                   != std::to_string(boost::any_cast<bool>(value_)));
+        changed = (std::to_string(std::any_cast<bool>(value))
+                   != std::to_string(std::any_cast<bool>(value_)));
     }
 
     if (changed) {
@@ -252,7 +252,7 @@ bool OptionsDB::Option::SetToDefault() {
 
 std::string OptionsDB::Option::ValueToString() const {
     if (flag) {
-        return std::to_string(boost::any_cast<bool>(value));
+        return std::to_string(std::any_cast<bool>(value));
     } else if (validator)
         return validator->String(value);
     else
@@ -261,7 +261,7 @@ std::string OptionsDB::Option::ValueToString() const {
 
 std::string OptionsDB::Option::DefaultValueToString() const {
     if (flag)
-        return std::to_string(boost::any_cast<bool>(default_value));
+        return std::to_string(std::any_cast<bool>(default_value));
     else if (validator)
         return validator->String(default_value);
     else
@@ -704,7 +704,7 @@ void OptionsDB::GetXML(XMLDoc& doc, bool non_default_only, bool include_version)
                 continue;
 
             // Default value of flag options will throw bad_any_cast, fortunately they always default to false
-            if (option.flag && !boost::any_cast<bool>(option.value))
+            if (option.flag && !std::any_cast<bool>(option.value))
                 continue;
         }
 
@@ -738,7 +738,7 @@ void OptionsDB::GetXML(XMLDoc& doc, bool non_default_only, bool include_version)
         if (option.validator) {
             temp.SetText(option.ValueToString());
         } else if (option.flag) {
-            if (!boost::any_cast<bool>(option.value))
+            if (!std::any_cast<bool>(option.value))
                 continue;
         }
         elem_stack.back()->AddChild(temp);
@@ -832,7 +832,7 @@ void OptionsDB::SetFromCommandLine(const std::vector<std::string>& args) {
             } else {
                 // recognized option
                 Option& option = *it;
-                if (option.value.empty())
+                if (!option.value.has_value())
                     throw std::runtime_error("The value member of option \"--" + option.name + "\" is undefined.");
 
                 if (!option.flag) { // non-flag
@@ -889,7 +889,7 @@ void OptionsDB::SetFromCommandLine(const std::vector<std::string>& args) {
                     throw std::runtime_error("Option \"--" + short_name_it->second + "\", abbreviated as \"-" + short_name_it->first + "\", could not be found.");
 
                 Option& option = *name_it;
-                if (option.value.empty())
+                if (!option.value.has_value())
                     throw std::runtime_error("The value member of option \"--" + option.name + "\" is undefined.");
 
                 if (!option.flag) {
@@ -1016,12 +1016,12 @@ std::vector<std::string> OptionsDB::Get<std::vector<std::string>>(std::string_vi
     if (!OptionExists(it))
         throw std::runtime_error(std::string{"OptionsDB::Get<std::vector<std::string>>() : Attempted to get nonexistent option: "}.append(name));
     try {
-        return boost::any_cast<std::vector<std::string>>(it->value);
-    } catch (const boost::bad_any_cast&) {
+        return std::any_cast<std::vector<std::string>>(it->value);
+    } catch (const std::bad_any_cast&) {
         ErrorLogger() << "bad any cast converting value option named: " << name << ". Returning default value instead";
         try {
-            return boost::any_cast<std::vector<std::string>>(it->default_value);
-        } catch (const boost::bad_any_cast&) {
+            return std::any_cast<std::vector<std::string>>(it->default_value);
+        } catch (const std::bad_any_cast&) {
             ErrorLogger() << "bad any cast converting default value of std::vector<std::string> option named: " << name << ". Returning empty vector instead";
             return std::vector<std::string>();
         }
