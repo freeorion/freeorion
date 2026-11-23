@@ -4,6 +4,7 @@
 #include <limits>
 #include <shared_mutex>
 #include <stdexcept>
+#include <variant>
 #include <boost/circular_buffer.hpp>
 #include <boost/container/container_fwd.hpp>
 #include <boost/container/flat_set.hpp>
@@ -11,7 +12,6 @@
 #include <boost/graph/breadth_first_search.hpp>
 #include <boost/graph/dijkstra_shortest_paths.hpp>
 #include <boost/graph/filtered_graph.hpp>
-#include <boost/variant/variant.hpp>
 #include "Field.h"
 #include "Fleet.h"
 #include "Ship.h"
@@ -806,7 +806,7 @@ namespace {
        pair of System ids  -- in transit
     */
 
-    using GeneralizedLocationType = boost::variant<std::nullptr_t, int, std::pair<int, int>>;
+    using GeneralizedLocationType = std::variant<std::nullptr_t, int, std::pair<int, int>>;
 
     /** Return the location of \p obj.*/
     GeneralizedLocationType GeneralizedLocation(const UniverseObjectCXBase* obj,
@@ -859,7 +859,7 @@ namespace {
 
 /** JumpDistanceSys2Visitor determines the distance between \p _sys_id1 and the
     GeneralizedLocation that it is visiting.*/
-struct JumpDistanceSys2Visitor : public boost::static_visitor<int> {
+struct JumpDistanceSys2Visitor {
     JumpDistanceSys2Visitor(const Pathfinder::PathfinderImpl& _pf, int _sys_id1) :
         pf(_pf), sys_id1(_sys_id1)
     {}
@@ -907,7 +907,7 @@ struct JumpDistanceSys2Visitor : public boost::static_visitor<int> {
 /** JumpDistanceSys1Visitor visits the first system and uses
     JumpDistanceSysVisitor2 to determines the distance between \p _sys_id2 and
     the GeneralizedLocation that it is visiting.*/
-struct JumpDistanceSys1Visitor : public boost::static_visitor<int> {
+struct JumpDistanceSys1Visitor {
     JumpDistanceSys1Visitor(const Pathfinder::PathfinderImpl& _pf, GeneralizedLocationType _sys2_ids) :
         pf(_pf), sys2_ids(_sys2_ids)
     {}
@@ -919,7 +919,7 @@ struct JumpDistanceSys1Visitor : public boost::static_visitor<int> {
         to the second system.*/
     int operator()(int sys_id1) const {
         JumpDistanceSys2Visitor visitor(pf, sys_id1);
-        return boost::apply_visitor(visitor, sys2_ids);
+        return std::visit(visitor, sys2_ids);
     }
 
     /** For an object in transit, apply the JumpDistanceSys2Visitor and return
@@ -929,11 +929,11 @@ struct JumpDistanceSys1Visitor : public boost::static_visitor<int> {
         int prev_sys_id = prev_next.first, next_sys_id = prev_next.second;
         if (prev_sys_id != INVALID_OBJECT_ID) {
             JumpDistanceSys2Visitor visitor(pf, prev_sys_id);
-            sjumps1 = boost::apply_visitor(visitor, sys2_ids);
+            sjumps1 = std::visit(visitor, sys2_ids);
         }
         if (next_sys_id!= INVALID_OBJECT_ID) {
             JumpDistanceSys2Visitor visitor(pf, next_sys_id);
-            sjumps2 = boost::apply_visitor(visitor, sys2_ids);
+            sjumps2 = std::visit(visitor, sys2_ids);
         }
 
         int jumps1 = (sjumps1 == -1) ? INT_MAX : sjumps1;
@@ -955,7 +955,7 @@ int Pathfinder::PathfinderImpl::JumpDistanceBetweenObjects(int object1_id, int o
     GeneralizedLocationType obj1 = GeneralizedLocation(object1_id, objects, trace_log);
     GeneralizedLocationType obj2 = GeneralizedLocation(object2_id, objects, trace_log);
     JumpDistanceSys1Visitor visitor(*this, obj2);
-    return boost::apply_visitor(visitor, obj1);
+    return std::visit(visitor, obj1);
 }
 
 std::pair<std::vector<int>, double> Pathfinder::ShortestPath(
@@ -1272,7 +1272,7 @@ std::vector<int> Pathfinder::PathfinderImpl::WithinJumps(std::size_t jumps, int 
 
 /** Examine a single universe object and determine if it is within jumps
     of any object in others.*/
-struct WithinJumpsOfOthersObjectVisitor : public boost::static_visitor<bool> {
+struct WithinJumpsOfOthersObjectVisitor {
     WithinJumpsOfOthersObjectVisitor(const Pathfinder::PathfinderImpl& _pf,
                                      int _jumps,
                                      const ObjectMap& _objects,
@@ -1298,7 +1298,7 @@ struct WithinJumpsOfOthersObjectVisitor : public boost::static_visitor<bool> {
 
 /** Examine a single other in the cache to see if any of its locations
     are within jumps*/
-struct WithinJumpsOfOthersOtherVisitor : public boost::static_visitor<bool> {
+struct WithinJumpsOfOthersOtherVisitor {
     WithinJumpsOfOthersOtherVisitor(const Pathfinder::PathfinderImpl& _pf,
                                     int _jumps,
                                     distance_matrix_storage<int16_t>::row_ref _row) :
@@ -1341,10 +1341,10 @@ void Pathfinder::PathfinderImpl::WithinJumpsOfOthersCacheHit(
     // Check if any of the others are within jumps of candidate, by looping
     // through all of the others and applying the WithinJumpsOfOthersOtherVisitor.
     answer = false;
+    const WithinJumpsOfOthersOtherVisitor check_if_location_is_within_jumps(*this, jumps, row);
     for (const auto& other : others) {
-        WithinJumpsOfOthersOtherVisitor check_if_location_is_within_jumps(*this, jumps, row);
         GeneralizedLocationType location = GeneralizedLocation(other, objects, trace_log);
-        if (boost::apply_visitor(check_if_location_is_within_jumps, location)) {
+        if (std::visit(check_if_location_is_within_jumps, location)) {
             answer = true;
             return;
         }
@@ -1368,7 +1368,7 @@ Pathfinder::PathfinderImpl::WithinJumpsOfOthers(
 {
     // Examine each candidate and copy those within jumps of the
     // others into near and the rest into far.
-    WithinJumpsOfOthersObjectVisitor visitor(*this, jumps, objects, stationary);
+    const WithinJumpsOfOthersObjectVisitor visitor(*this, jumps, objects, stationary);
 
     const bool trace_log = LoggerThresholdEnabled(LogLevel::trace);
 
@@ -1379,7 +1379,7 @@ Pathfinder::PathfinderImpl::WithinJumpsOfOthers(
 
     for (const auto* candidate : candidates) {
         GeneralizedLocationType candidate_systems = GeneralizedLocation(candidate, objects, trace_log);
-        bool is_near = boost::apply_visitor(visitor, candidate_systems);
+        bool is_near = std::visit(visitor, candidate_systems);
 
         if (is_near)
             near.push_back(candidate);
