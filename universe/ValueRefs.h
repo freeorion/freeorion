@@ -1446,7 +1446,7 @@ namespace {
     template <typename T, MinMax min_or_max = MinMax::Min, typename C, typename V = decayed_value_t<C>>
     constexpr T HistoMinMax(C&& opv)
     {
-        // number of times the most common value appears
+        // for each value in opv, count how many times it appears
         std::vector<std::pair<V, unsigned int>> observed_values;
         observed_values.reserve(opv.size());
         const auto count = [&observed_values](auto&& v) {
@@ -1460,6 +1460,9 @@ namespace {
         };
         for (const auto& entry : opv)
             count(entry);
+
+        if (observed_values.empty())
+            return T{};
 
         if constexpr (min_or_max == MinMax::Min) {
             // number of times least common element appears
