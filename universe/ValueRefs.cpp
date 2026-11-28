@@ -3144,10 +3144,54 @@ void NameLookup::SetTopLevelContent(const std::string& content_name) {
 namespace StaticTests {
     using namespace ::ValueRef;
 
+    static constexpr bool UnequalToSelf(double in) { return in != in; } // constexpr isnan before C++23
+
     // auto abs(auto val)
     static_assert(abs(0) == 0);
     static_assert(abs(1) == 1);
+    static_assert(abs(-INT_MAX) == INT_MAX);
+    static_assert(abs(INT_MAX) == INT_MAX);
     static_assert(abs(-4.0) == 4.0);
+    static_assert(abs(std::numeric_limits<double>::infinity()) == std::numeric_limits<double>::infinity());
+    static_assert(abs(-std::numeric_limits<double>::infinity()) == std::numeric_limits<double>::infinity());
+    static_assert(UnequalToSelf(abs(std::numeric_limits<double>::quiet_NaN())));
+    static_assert(abs(std::numeric_limits<double>::min()) == std::numeric_limits<double>::min());
+    static_assert(abs(std::numeric_limits<double>::denorm_min()) == std::numeric_limits<double>::denorm_min());
+    static_assert(abs(std::numeric_limits<double>::max()) == std::numeric_limits<double>::max());
+    static_assert(abs(std::numeric_limits<double>::lowest()) > 0);
+
+    // auto constexprsqrt(auto val)
+    static_assert(constexprsqrt(0) == 0);
+    static_assert(constexprsqrt(0.0) == 0.0);
+    static_assert(constexprsqrt(1) == 1);
+    static_assert(constexprsqrt(1.0) == 1.0);
+    static_assert(constexprsqrt(-1) == 0);
+    static_assert(constexprsqrt(2) == 1);
+    static_assert(constexprsqrt(3) == 1);
+    static_assert(constexprsqrt(4) == 2);
+    static_assert(constexprsqrt(5) == 2);
+    static_assert(UnequalToSelf(constexprsqrt(-1.0)));
+    static_assert(46340*46340 < INT_MAX);
+    static_assert(INT_MAX/46340 >= 46340);
+    static_assert(constexprsqrt(INT_MAX) == 46340);
+    static_assert(constexprsqrt(46340*46340) == 46340);
+    static_assert(constexprsqrt(46340*46340+1) == 46340);
+    static_assert(constexprsqrt(46340*46340-1) == 46340-1);
+    static_assert(constexprsqrt(std::numeric_limits<double>::infinity()) == std::numeric_limits<double>::infinity());
+    static_assert(UnequalToSelf(constexprsqrt(-std::numeric_limits<double>::infinity())));
+    static_assert(UnequalToSelf(constexprsqrt(std::numeric_limits<double>::lowest())));
+    static_assert(UnequalToSelf(constexprsqrt(std::numeric_limits<double>::quiet_NaN())));
+    static_assert(constexprsqrt(0.01) == 0.1);
+    static_assert(constexprsqrt(900.0) == 30.0);
+    static_assert(constexprsqrt(std::numeric_limits<double>::min()) > 0.0);
+    static_assert(constexprsqrt(std::numeric_limits<double>::denorm_min()) > 0.0);
+
+    // auto square(auto val)
+    static_assert(square(0) == 0);
+    static_assert(square(-1) == 1);
+    static_assert(square(-2.0) == 4.0);
+    static_assert(square(std::numeric_limits<double>::infinity()) == std::numeric_limits<double>::infinity());
+    static_assert(square(-std::numeric_limits<double>::infinity()) == std::numeric_limits<double>::infinity());
 
     // auto sign(auto val)
     static_assert(sign(0) == 0);
@@ -3164,12 +3208,25 @@ namespace StaticTests {
     static_assert(pow(1.0, 2.0) == 1.0);
     static_assert(pow(2.0, 2.0) == 4.0);
 
+    constexpr auto dbl_digits = std::numeric_limits<double>::digits;    // how many mantissa digits, should be 24 for float and 53 for double
+    constexpr double dbl_no_fraction_mag = static_cast<double>(uint64_t{1u} << dbl_digits); // values above this should have no fractional part
+    static_assert(dbl_no_fraction_mag*2.0+0.5 == dbl_no_fraction_mag*2.0);
+    constexpr auto flt_digits = std::numeric_limits<float>::digits;
+    constexpr float flt_no_fraction_mag = static_cast<float>(uint64_t{1u} << flt_digits);
+    static_assert(flt_no_fraction_mag*2.0f+0.5f == flt_no_fraction_mag*2.0f);
+
     // auto round(auto val)
     static_assert(round(0.0) == 0.0);
     static_assert(round(42) == 42);
     static_assert(round(42.0) == 42);
     static_assert(round(42.9) == 43);
     static_assert(round(42.1) == 42);
+    static_assert(static_cast<int>(42.0 + 0.5) == 42);
+    static_assert(static_cast<int>(42.9 + 0.5) == 43);
+    static_assert(static_cast<int>(42.1 + 0.5) == 42);
+    static_assert(static_cast<int>(-42.0 - 0.5) == -42);
+    static_assert(static_cast<int>(-42.9 - 0.5) == -43);
+    static_assert(static_cast<int>(-42.1 - 0.5) == -42);
     static_assert(round(-42.0) == -42);
     static_assert(round(-42.9) == -43);
     static_assert(round(-42.1) == -42);

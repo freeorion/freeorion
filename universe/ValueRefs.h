@@ -1486,16 +1486,106 @@ namespace {
         }
     }
 
-    constexpr double constexprsqrt(double val2) {
-        if (val2 >= 0 && val2 < std::numeric_limits<double>::infinity()) {
-            auto recurse = [val2](double guess) { return 0.5*(guess + val2/guess); };
+#if defined(__cpp_lib_concepts) && (__cpp_lib_concepts >= 202207L)
+    using std::integral;
+    using std::floating_point;
+#else
+    // <concepts> library not fully implemented in some platforms...
+    template <class T>
+    concept integral = std::is_integral_v<T>;
+    template <class T>
+    concept floating_point = std::is_floating_point_v<T>;
+#endif
 
-            double guess = val2, old_guess = 0;
-            while (guess != old_guess)
-                old_guess = std::exchange(guess, recurse(guess));
-            return guess;
+    constexpr auto constexprsqrt(floating_point auto val2) noexcept {
+        using V_t = decltype(val2);
+
+        if (val2 != val2) // NaN
+            return val2;
+        if (val2 < 0) // negative or negative infinity
+            return std::numeric_limits<V_t>::quiet_NaN();
+        if (val2 == std::numeric_limits<V_t>::infinity()) // positive infinity
+            return val2;
+        if (val2 == 0) // also preserves -0.0
+            return val2;
+
+        V_t guess = (val2 > 2) ? (val2 / 2) :
+                    (val2 < 0.5) ? (val2 * 2) :
+                    V_t{1};
+        V_t previous_guess = 0;
+        while (guess != previous_guess) {
+            V_t next_guess = guess * V_t{0.5} + (val2 / guess) * V_t{0.5};
+            if (next_guess == guess || next_guess == previous_guess)
+                return next_guess;
+            previous_guess = std::exchange(guess, next_guess);
+        }
+        return guess;
+    }
+
+    constexpr auto constexprsqrt(integral auto val2) noexcept {
+        using V_t = decltype(val2);
+        if constexpr (std::is_signed_v<V_t>) {
+            if (val2 <= 0) // negative..!?
+                return V_t{0};
+        }
+        if (val2 == 0)
+            return V_t{0};
+        if (val2 < 4)
+            return V_t{1};
+
+        using U_t = std::make_unsigned_t<V_t>;
+        U_t l = 0;                          // known valid lower bound for sqrt
+        U_t val2u = static_cast<U_t>(val2);
+        U_t u = val2u;                      // known valid upper bound for sqrt
+        while (l < u) {
+            U_t m = l + (u - l + 1)/2;      // test midpoint, rounding up towards u
+            if (m > val2u / m)              // (m > val2/m)  ->  (m*m > val2)  ->  set (u < m)
+                u = m - 1;
+            else                            // (m <= val2/m) ->  (m*m <= val2) ->  set (l = m)
+                l = m;
+        }
+        return static_cast<V_t>(l);
+    }
+
+    constexpr auto abs(auto val) noexcept {
+        using V_t = decltype(val);
+        static_assert(!std::is_same_v<bool, V_t> && !std::is_enum_v<V_t>);
+
+        if constexpr (std::is_unsigned_v<V_t> || !std::is_arithmetic_v<V_t>) {
+            return val;
+
+        } else if constexpr (std::is_floating_point_v<V_t>) {
+            if (val != val) // NAN
+                return val;
+            return val >= 0 ? val : -val;
+
         } else {
-            return std::numeric_limits<double>::quiet_NaN();
+            if (val >= 0)
+                return val;
+            if constexpr (std::is_integral_v<V_t>) {
+                if (val == std::numeric_limits<V_t>::min())
+                    return std::numeric_limits<V_t>::max();
+            }
+            return -val;
+        }
+    }
+
+    constexpr auto square(auto vmm) noexcept {
+        using V_t = std::decay_t<decltype(vmm)>;
+        static_assert(!std::is_same_v<bool, V_t> && !std::is_enum_v<V_t> && std::is_arithmetic_v<V_t>);
+
+        if constexpr (std::is_floating_point_v<V_t>) {
+            static_assert(noexcept(vmm*vmm));
+            return vmm*vmm;
+
+        } else {
+            constexpr auto v_t_max = std::numeric_limits<V_t>::max();
+            constexpr auto v_max = constexprsqrt(v_t_max);
+            static_assert((v_max * v_max) <= v_t_max);
+
+            if (abs(vmm) >= v_max)
+                return v_t_max;
+            return vmm*vmm;
         }
     }
 
@@ -1505,21 +1595,23 @@ namespace {
         using V_t = decayed_value_t<decltype(c)>;
         V_t sum{0};
         for (const auto& v : c)
-            sum += (v*v);
-        return static_cast<T>(constexprsqrt(static_cast<double>(sum) / c.size()));
+            sum += square(v);
+        const auto sz = std::max<std::size_t>(c.size(), 1u);
+        return static_cast<T>(constexprsqrt(static_cast<double>(sum) / sz));
     }
 
     template <typename T>
     T RTRMS(const auto& c)
     {
         using V_t = decayed_value_t<decltype(c)>;
+
     #if (defined(__clang_major__)) || (defined(__GNUC__) && (__GNUC__ < 11))
         V_t sum{0};
         for (const auto& v : c)
-            sum += (v*v);
+            sum += square(v);
     #else
         V_t sum = std::transform_reduce(c.begin(), c.end(), V_t{0}, std::plus{},
-                                        [](const auto& a) noexcept { return a*a; });
+                                        [](auto v) noexcept { return square(v); });
     #endif
         const auto sz = std::max<std::size_t>(c.size(), 1u);
         return static_cast<T>(std::sqrt(sum/sz));
@@ -1529,25 +1621,24 @@ namespace {
     constexpr T RMS(const auto& c)
     { return std::is_constant_evaluated() ? CXRMS<T>(c) : RTRMS<T>(c); }
 
-    constexpr auto Square(const auto vmm) noexcept { return vmm*vmm; };
-
     constexpr double CXMeanSqDiff(const auto& c) {
-        if (c.empty())
+        const auto sz = c.size();
+        if (sz < 2)
             return 0.0;
 
         // find sample mean
         double sum{0.0};
         for (const auto& v : c)
             sum += static_cast<double>(v);
-
-        const double MEAN = sum / c.size();
+        
+        const double MEAN = sum / sz;
 
         // find average of squared deviations from sample mean
         double sum_sqdiff = 0.0;
         for (const auto& v : c)
-            sum_sqdiff += Square(static_cast<double>(v) - MEAN);
+            sum_sqdiff += square(static_cast<double>(v) - MEAN);
 
-        return sum_sqdiff / (c.size() - 1);
+        return sum_sqdiff / (sz - 1);
     }
 
     template <typename T>
@@ -1575,7 +1666,7 @@ namespace {
         const double MEAN = sum / c.size();
         const double sum_sqdiff = std::transform_reduce(c.begin(), c.end(), 0.0, std::plus{},
                                                         [MEAN](const auto& a) noexcept
-                                                        { return Square(static_cast<double>(a - MEAN)); });
+                                                        { return square(static_cast<double>(a - MEAN)); });
         const double mean_sqdiff = sum_sqdiff / static_cast<double>(c.size() - 1.0);
 #endif
         if constexpr (std::is_floating_point_v<T>)
@@ -1591,7 +1682,7 @@ namespace {
 
 template<typename T, typename C, typename V = decayed_value_t<C>>
     requires (std::is_arithmetic_v<T> && std::is_arithmetic_v<V> &&
-              requires(C c) { c.size(); {*c.begin() } -> decays_to<V>; } )
+              requires(C c) { c.size(); { *c.begin() } -> decays_to<V>; } )
 constexpr T ReduceData(StatisticType stat_type, C&& object_property_values)
 {
     if (object_property_values.empty())
@@ -2225,14 +2316,6 @@ namespace {
         return val;
     }
 
-    constexpr auto abs(auto val) {
-#if defined(__cpp_lib_constexpr_cmath)
-        return std::abs(val);
-#else
-        return (val >= 0) ? val : -val;
-#endif
-    }
-
     template <typename T>
     constexpr auto sign(T val) noexcept(noexcept(T()) && noexcept(T{1}))
     { return (val > T()) ? T{1} : (val < T()) ? T{-1} : T(); }
@@ -2308,44 +2391,58 @@ namespace {
 
     template <typename T>
     constexpr T round(T val) {
-#if defined(__cpp_lib_constexpr_cmath)
-        return static_cast<T>(std::round(val));
-#else
-        if constexpr (std::is_integral_v<std::decay_t<T>>) {
+        using D_t = std::decay_t<T>;
+        if constexpr (std::is_integral_v<D_t> || !std::is_arithmetic_v<D_t>) {
             return val;
+
         } else {
-            const auto trunc_val_plus_half = static_cast<std::decay_t<T>>(static_cast<int64_t>(val + 0.5));
-            return (val >= 0) ? trunc_val_plus_half : (trunc_val_plus_half - 1);
+            if (val != val) // nan check
+                return val; // can't round...
+            if (val >= std::numeric_limits<D_t>::max() || val <= std::numeric_limits<D_t>::lowest())
+                return val; // infinity or assumed outside range with a fractional part...
+            if (val == 0)
+                return val;
+
+            constexpr auto digits = std::numeric_limits<D_t>::digits;    // how many mantissa digits, should be 24 for float and 53 for double
+            static_assert(digits < 64);
+            static_assert(std::numeric_limits<D_t>::radix == 2);
+            constexpr uint64_t no_fraction_mag_uint = uint64_t{1u} << digits; // values above this should have no fractional part
+            constexpr D_t no_fraction_mag = static_cast<D_t>(no_fraction_mag_uint);
+            static_assert(std::cmp_less(no_fraction_mag_uint, std::numeric_limits<int64_t>::max())); // values below no-fraction limit should fit in int64_t OK
+
+            if (abs(val) >= no_fraction_mag)
+                return val; // no fractional part to remove
+            else if (val > 0)
+                return static_cast<D_t>(static_cast<int64_t>(val + 0.5)); // round to nearest whole integer
+            else
+                return static_cast<D_t>(static_cast<int64_t>(val - 0.5));
         }
-#endif
     }
 
     template <typename T>
     constexpr T ceil(T val) {
-#if defined(__cpp_lib_constexpr_cmath)
-        return static_cast<T>(std::ceil(val));
-#else
         if constexpr (std::is_integral_v<std::decay_t<T>>) {
             return val;
+
         } else {
+            if (val != val) // nan check
+                return val;
             const auto trunc_val = static_cast<std::decay_t<T>>(static_cast<int64_t>(val));
             return (trunc_val == val) ? trunc_val : (val >= 0) ? (trunc_val + 1) : trunc_val;
         }
-#endif
     }
 
     template <typename T>
     constexpr T floor(T val) {
-#if defined(__cpp_lib_constexpr_cmath)
-        return static_cast<T>(std::floor(val));
-#else
         if constexpr (std::is_integral_v<std::decay_t<T>>) {
             return val;
+
         } else {
+            if (val != val) // nan check
+                return val;
             const auto trunc_val = static_cast<std::decay_t<T>>(static_cast<int64_t>(val));
             return (trunc_val == val) ? trunc_val : (val >= 0) ? trunc_val : trunc_val - 1; // round towards -inf not zero
         }
-#endif
     }
 
     // binary operation returning bool
