@@ -438,7 +438,7 @@ void XMLDoc::PopElem(const char*, const char*) {
 void XMLDoc::AppendToText(const char* first, const char* last) {
     if (!s_element_stack.empty()) {
         std::string text(first, last);
-        std::string::size_type first_good_posn = (text[0] != '\"') ? 0 : 1;
+        std::string::size_type first_good_posn = (text.empty() || text.front() != '\"') ? 0 : 1;
         std::string::size_type last_good_posn = text.find_last_not_of(" \t\n\"\r\f");
         // strip of leading quote and/or trailing quote, and/or trailing whitespace
         if (last_good_posn != std::string::npos)
