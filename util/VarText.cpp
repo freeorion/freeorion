@@ -323,6 +323,10 @@ namespace {
                         return {std::string_view(variables.second[offset]), true};
                 }
                 return {std::string_view{}, false};
+
+            } else {
+                (void)label; // quiet warning
+                static_assert(requires { variables.begin()->first == label; });
             }
         }();
 

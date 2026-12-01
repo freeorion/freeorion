@@ -156,7 +156,7 @@ UniverseObject::IDSet UniverseObject::VisibleContainedObjectIDs(int empire_id, c
     if (vis_map_it == vis.end())
         return {};
 
-    const auto object_id_visible = [vis_map_it, &vis](int object_id) -> bool
+    const auto object_id_visible = [vis_map_it](int object_id) -> bool
     { return vis_map_it->second.Get(object_id) >= Visibility::VIS_BASIC_VISIBILITY; };
 
 #if BOOST_VERSION >= 107900
