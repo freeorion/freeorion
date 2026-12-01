@@ -1874,7 +1874,6 @@ void AutoResolveCombat(CombatInfo& combat_info) {
 
     // run multiple combat "bouts" during which each combat object can take
     // action(s) such as shooting at target(s) or launching fighters
-    int last_bout = 1;
     for (int bout = 1; bout <= GetGameRules().Get<int>("RULE_NUM_COMBAT_ROUNDS"); ++bout) {
         if (GetGameRules().Get<bool>("RULE_RESEED_PRNG_SERVER"))
             Seed(base_seed + bout);    // ensure each combat bout produces different results
@@ -1890,7 +1889,6 @@ void AutoResolveCombat(CombatInfo& combat_info) {
                             << combat_info.system_id << ") Bout " << bout;
         combat_info.bout = bout;
         CombatRound(combat_state);
-        last_bout = bout;
     } // end for over combat arounds
 
     if (auto launches_event = std::make_shared<FighterLaunchesEvent>()) {
