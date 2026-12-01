@@ -2252,7 +2252,7 @@ namespace {
             { return fleet && fleet->Aggression() == FleetAggression::FLEET_OBSTRUCTIVE; };
 
             DebugLogger(combat) << "CombatConditionsInSystem() for system (" << system_id << ") " << system->Name();
-            DebugLogger(combat) << "   fleets here: " << [&context,&fleets]() {
+            DebugLogger(combat) << "   fleets here: " << [&fleets]() {
                 std::string retval;
                 for (auto& f : fleets) {
                     retval.append(f->Name()).append(" ( id: ").append(std::to_string(f->ID()))
@@ -3654,8 +3654,7 @@ namespace {
         return annexed_object_ids;
     }
 
-    /** Removes bombardment state info from objects. Actual effects of
-      * bombardment are handled during */
+    /** Removes bombardment state info from objects. Actual effects of bombardment are handled during */
     void CleanUpBombardmentStateInfo(ObjectMap& objects) {
         for (auto* ship : objects.allRaw<Ship>())
             ship->ClearBombardPlanet();

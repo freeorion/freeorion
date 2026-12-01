@@ -427,7 +427,7 @@ void ServerFSM::UpdateIngameLobby() {
         const int player_id = est_player->PlayerID();
         const auto empire = m_server.Empires().GetEmpire(m_server.PlayerEmpireID(player_id));
 
-        auto& psd = dummy_lobby_data.players.emplace_back(
+        dummy_lobby_data.players.emplace_back(
             std::piecewise_construct,
             std::forward_as_tuple(player_id),
             std::forward_as_tuple(est_player->PlayerName(),
@@ -948,7 +948,7 @@ MPLobby::MPLobby(my_context c) :
                                   host_con->GetClientType(),
                                   EmpireColors().at(0),
                                   sm.RandomPlayableSpeciesName(),
-                                  host_con->IsAuthenticated())).second;
+                                  host_con->IsAuthenticated()));
 
         host_con->SendMessage(ServerLobbyUpdateMessage(*m_lobby_data));
     }
@@ -1039,14 +1039,15 @@ sc::result MPLobby::react(const Disconnection& d) {
 
     // if the disconnected player wasn't in the lobby, don't need to do anything more.
     // if player is in lobby, need to remove it
-    int id = player_connection->PlayerID();
+    const int id = player_connection->PlayerID();
     // Non-established player shouldn't be processed because it wasn't in lobby and AI entries have same id (INVALID_PLAYER_ID).
     if (id == Networking::INVALID_PLAYER_ID) {
         DebugLogger(FSM) << "MPLobby.Disconnection : Disconnecting player (" << id << ") was not established";
         return discard_event();
     }
     auto id_it = range_find_if(m_lobby_data->players, [id](const auto& id_p) noexcept { return id_p.first == id; });
-    if (const bool player_was_in_lobby = (id_it != m_lobby_data->players.end())) {
+    if (id_it != m_lobby_data->players.end()) {
+        // player was in lobby
         m_lobby_data->players.erase(id_it);
 
         // update cookie's expire date
@@ -2049,9 +2050,6 @@ WaitingForSPGameJoiners::WaitingForSPGameJoiners(my_context c) :
 
         static constexpr auto is_human = [](const auto& psgd) noexcept
         { return psgd.client_type == Networking::ClientType::CLIENT_TYPE_HUMAN_PLAYER; };
-        static constexpr auto is_ai = [](const auto& psgd) noexcept
-        { return psgd.client_type == Networking::ClientType::CLIENT_TYPE_AI_PLAYER; };
-
 
         if (range_none_of(player_save_header_data, is_human)) {
             ErrorLogger() << "Save contains no human player save header data";
