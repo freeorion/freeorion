@@ -3208,12 +3208,8 @@ namespace StaticTests {
     static_assert(pow(1.0, 2.0) == 1.0);
     static_assert(pow(2.0, 2.0) == 4.0);
 
-    constexpr auto dbl_digits = std::numeric_limits<double>::digits;    // how many mantissa digits, should be 24 for float and 53 for double
-    constexpr double dbl_no_fraction_mag = static_cast<double>(uint64_t{1u} << dbl_digits); // values above this should have no fractional part
-    static_assert(dbl_no_fraction_mag*2.0+0.5 == dbl_no_fraction_mag*2.0);
-    constexpr auto flt_digits = std::numeric_limits<float>::digits;
-    constexpr float flt_no_fraction_mag = static_cast<float>(uint64_t{1u} << flt_digits);
-    static_assert(flt_no_fraction_mag*2.0f+0.5f == flt_no_fraction_mag*2.0f);
+    static_assert(NoFractionMag<double>() + 0.5 == NoFractionMag<double>());
+    static_assert(NoFractionMag<float>() + 0.5f == NoFractionMag<float>());
 
     // auto round(auto val)
     static_assert(round(0.0) == 0.0);
