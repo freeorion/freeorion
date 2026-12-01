@@ -500,6 +500,7 @@ namespace {
         auto owner_name = EmpireLink(object->Owner(), context);
 
         const std::string_view template_str = [object]() {
+            (void)object; // quiet warning
             if constexpr (std::is_same_v<ObjectType, Ship>) {
                 return "ENC_COMBAT_DESTROYED_STR";
             } else if constexpr (std::is_same_v<ObjectType, Planet>) {
