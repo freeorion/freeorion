@@ -2378,6 +2378,17 @@ namespace {
 #endif
     }
 
+    template <std::floating_point T>
+    consteval T NoFractionMag()
+    {
+        constexpr auto digits = std::numeric_limits<T>::digits;             // how many mantissa digits, should be 24 for float and 53 for double
+        static_assert(digits < 64);
+        static_assert(std::numeric_limits<T>::radix == 2);
+        constexpr uint64_t no_fraction_mag_uint = uint64_t{1u} << digits;   // values above this should have no fractional part
+        static_assert(std::cmp_less(no_fraction_mag_uint, std::numeric_limits<int64_t>::max())); // values below no-fraction limit should fit in int64_t OK
+        return static_cast<T>(no_fraction_mag_uint);
+    }
+
     template <typename T>
     constexpr T round(T val) {
         using D_t = std::decay_t<T>;
@@ -2392,45 +2403,61 @@ namespace {
             if (val == 0)
                 return val;
 
-            constexpr auto digits = std::numeric_limits<D_t>::digits;    // how many mantissa digits, should be 24 for float and 53 for double
-            static_assert(digits < 64);
-            static_assert(std::numeric_limits<D_t>::radix == 2);
-            constexpr uint64_t no_fraction_mag_uint = uint64_t{1u} << digits; // values above this should have no fractional part
-            constexpr D_t no_fraction_mag = static_cast<D_t>(no_fraction_mag_uint);
-            static_assert(std::cmp_less(no_fraction_mag_uint, std::numeric_limits<int64_t>::max())); // values below no-fraction limit should fit in int64_t OK
-
-            if (abs(val) >= no_fraction_mag)
+            if (abs(val) >= NoFractionMag<D_t>())
                 return val; // no fractional part to remove
-            else if (val > 0)
-                return static_cast<D_t>(static_cast<int64_t>(val + 0.5)); // round to nearest whole integer
-            else
-                return static_cast<D_t>(static_cast<int64_t>(val - 0.5));
+
+            D_t offset = (val > 0) ? 0.5 : -0.5;
+            return static_cast<D_t>(static_cast<int64_t>(val + offset)); // round to nearest whole integer
         }
     }
 
     template <typename T>
     constexpr T ceil(T val) {
-        if constexpr (std::is_integral_v<std::decay_t<T>>) {
+        using D_t = std::decay_t<T>;
+        if constexpr (std::is_integral_v<D_t> || !std::is_arithmetic_v<D_t>) {
             return val;
 
         } else {
             if (val != val) // nan check
                 return val;
-            const auto trunc_val = static_cast<std::decay_t<T>>(static_cast<int64_t>(val));
-            return (trunc_val == val) ? trunc_val : (val >= 0) ? (trunc_val + 1) : trunc_val;
+            if (val >= std::numeric_limits<D_t>::max() || val <= std::numeric_limits<D_t>::lowest())
+                return val; // infinity or assumed outside range with a fractional part...
+            if (val == 0)
+                return val;
+
+            if (abs(val) >= NoFractionMag<D_t>())
+                return val; // no fractional part to remove
+
+            D_t trunc_val = static_cast<D_t>(static_cast<int64_t>(val));
+            if (trunc_val >= val)
+                return trunc_val;
+            else // round towards inf
+                return trunc_val + 1;
         }
     }
 
     template <typename T>
     constexpr T floor(T val) {
-        if constexpr (std::is_integral_v<std::decay_t<T>>) {
+        using D_t = std::decay_t<T>;
+        if constexpr (std::is_integral_v<D_t> || !std::is_arithmetic_v<D_t>) {
             return val;
 
         } else {
             if (val != val) // nan check
                 return val;
-            const auto trunc_val = static_cast<std::decay_t<T>>(static_cast<int64_t>(val));
-            return (trunc_val == val) ? trunc_val : (val >= 0) ? trunc_val : trunc_val - 1; // round towards -inf not zero
+            if (val >= std::numeric_limits<D_t>::max() || val <= std::numeric_limits<D_t>::lowest())
+                return val; // infinity or assumed outside range with a fractional part...
+            if (val == 0)
+                return val;
+
+            if (abs(val) >= NoFractionMag<D_t>())
+                return val; // no fractional part to remove
+
+            D_t trunc_val = static_cast<D_t>(static_cast<int64_t>(val));
+            if (trunc_val <= val)
+                return trunc_val;
+            else // round towards -inf
+                return trunc_val - 1;
         }
     }
 
