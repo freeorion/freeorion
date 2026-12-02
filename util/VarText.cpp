@@ -315,7 +315,7 @@ namespace {
                     return {std::string_view(elem_it->second), true};
                 return {std::string_view{}, false};
 
-            } else if constexpr (requires { *range_find(variables.first, label) == label; }) {
+            } else if constexpr (requires { *variables.first.begin() == label; }) {
                 const auto name_it = range_find(variables.first, label);
                 if (name_it != variables.first.end()) {
                     const auto offset = static_cast<std::size_t>(std::distance(variables.first.begin(), name_it));
