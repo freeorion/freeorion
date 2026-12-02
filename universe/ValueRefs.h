@@ -1486,7 +1486,18 @@ namespace {
         }
     }
 
-    constexpr auto constexprsqrt(std::floating_point auto val2) noexcept {
+#if defined(__cpp_lib_concepts) && (__cpp_lib_concepts >= 202207L)
+    using std::integral;
+    using std::floating_point;
+#else
+    // <concepts> library not fully implemented in some platforms...
+    template <class T>
+    concept integral = std::is_integral_v<T>;
+    template <class T>
+    concept floating_point = std::is_floating_point_v<T>;
+#endif
+
+    constexpr auto constexprsqrt(floating_point auto val2) noexcept {
         using V_t = decltype(val2);
 
         if (val2 != val2) // NaN
@@ -1511,7 +1522,7 @@ namespace {
         return guess;
     }
 
-    constexpr auto constexprsqrt(std::integral auto val2) noexcept {
+    constexpr auto constexprsqrt(integral auto val2) noexcept {
         using V_t = decltype(val2);
         if constexpr (std::is_signed_v<V_t>) {
             if (val2 <= 0) // negative..!?
