@@ -4,6 +4,9 @@ on:
   workflow_call:
 env:
   GODOT_VERSION: "3.6.3"
+  NDK_VERSION: "r29"
+  # Matches default for Godot3
+  # https://github.com/godotengine/godot/blob/a3378686f7196db78d7b3cc7947f72a13bc4864c/platform/android/java/app/config.gradle#L11
 jobs:
   generate-godot-api:
     name: Generate Godot API
@@ -49,7 +52,7 @@ jobs:
       - uses: nttld/setup-ndk@v1
         id: setup-ndk
         with:
-          ndk-version: r24
+          ndk-version: ${{ env.NDK_VERSION }}
           add-to-path: false
       - name: Configure
         run: |
