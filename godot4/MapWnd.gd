@@ -64,4 +64,4 @@ func _safe_area_inset() -> float:
 
 
 func _on_btn_menu_pressed() -> void:
-	$ToolBar/BtnMenu.set_active(true)
+	$ToolBar/IconButtons/BtnMenu.set_active(true)
