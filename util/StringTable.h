@@ -11,6 +11,8 @@
 #include <mutex>
 #include <memory>
 
+#include "ContentMap.h"
+
 //! Provides a key based translation string lookup with fallback.
 //!
 //! StringTable is a map to look up translations based on key representing a
@@ -197,16 +199,6 @@ private:
 
     //! The native language name of the StringTable translations.
     std::string m_language;
-
-    struct hasher {
-        using is_transparent = void;
-
-        [[nodiscard]] size_t operator()(std::string_view key) const noexcept
-        { return std::hash<std::string_view>{}(key); }
-
-        [[nodiscard]] size_t operator()(const char* key) const noexcept
-        { return std::hash<std::string_view>{}(std::string_view{key}); }
-    };
 
     //! Mapping of translation entry keys to translated strings.
     std::unordered_map<std::string, std::string, hasher, std::equal_to<>> m_strings;
