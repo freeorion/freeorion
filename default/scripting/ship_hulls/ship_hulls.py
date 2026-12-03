@@ -41,6 +41,8 @@ from macros.priorities import (
     TARGET_LAST_BEFORE_OVERRIDE_PRIORITY,
 )
 
+INFINITE_FUEL = EffectsGroup(scope=IsSource, accountinglabel="INFINITE_FUEL_LABEL", effects=SetFuel(value=Value + 1))
+
 SCAVANGE_FUEL_UNOWNED = EffectsGroup(
     scope=IsSource, activation=Stationary & Unowned & Random(probability=0.6), effects=SetFuel(value=Value + 1)
 )
