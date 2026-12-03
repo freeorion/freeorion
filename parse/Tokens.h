@@ -39,7 +39,7 @@
  /* (BuildingTypesScrapped) */                  \
     (buildtime)                                 \
     (CanColonize)                               \
-    (CanProduceShips)                           \
+ /* (CanProduceShips) */                        \
     (CanSee)                                    \
     (capacity)                                  \
     (Capacity)                                  \

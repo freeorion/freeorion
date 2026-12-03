@@ -79,9 +79,9 @@ namespace parse { namespace detail {
             =   tok.CanColonize_ [ _val = construct_movable_(new_<Condition::CanColonize>()) ]
             ;
 
-        can_produce_ships
+     /* can_produce_ships
             =   tok.CanProduceShips_ [ _val = construct_movable_(new_<Condition::CanProduceShips>()) ]
-            ;
+            ; */
 
         capital1
             =   (tok.Capital_ >> label(tok.empire_)) > int_rules.expr
@@ -173,7 +173,7 @@ namespace parse { namespace detail {
             |   stationary
             |   aggressive
             |   can_colonize
-            |   can_produce_ships
+         /* |   can_produce_ships */
             |   capital1
             |   capital2
             |   monster
@@ -194,7 +194,7 @@ namespace parse { namespace detail {
         stationary.name("Stationary");
         aggressive.name("Aggressive");
         can_colonize.name("CanColonize");
-        can_produce_ships.name("CanProduceShips");
+     /* can_produce_ships.name("CanProduceShips"); */
         capital1.name("Capital");
         capital2.name("Capital");
         monster.name("Monster");
