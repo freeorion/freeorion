@@ -67,24 +67,24 @@ namespace parse {
 
          empire_name_ref
             =   (
-                    (   tok.BuildingTypesOwned_
-                    |   tok.BuildingTypesProduced_
-                    |   tok.BuildingTypesScrapped_
-                    |   tok.SpeciesColoniesOwned_
-                    |   tok.SpeciesPlanetsBombed_
-                    |   tok.SpeciesPlanetsDepoped_
-                    |   tok.SpeciesPlanetsInvaded_
-                    |   tok.SpeciesShipsDestroyed_
-                    |   tok.SpeciesShipsLost_
-                    |   tok.SpeciesShipsOwned_
-                    |   tok.SpeciesShipsProduced_
-                    |   tok.SpeciesShipsScrapped_
+                    (/* tok.BuildingTypesOwned_ */
+                 /* |   tok.BuildingTypesProduced_ */
+                 /* |   tok.BuildingTypesScrapped_ */
+                 /* |*/ tok.SpeciesColoniesOwned_
+                 /* |   tok.SpeciesPlanetsBombed_ */
+                 /* |   tok.SpeciesPlanetsDepoped_ */
+                 /* |   tok.SpeciesPlanetsInvaded_ */
+                 /* |   tok.SpeciesShipsDestroyed_ */
+                 /* |   tok.SpeciesShipsLost_ */
+                 /* |   tok.SpeciesShipsOwned_ */
+                 /* |   tok.SpeciesShipsProduced_ */
+                 /* |   tok.SpeciesShipsScrapped_ */
                     |   tok.TurnTechResearched_
-                    |   tok.TurnPolicyAdopted_
+                 /* |   tok.TurnPolicyAdopted_ */
                     |   tok.TurnsSincePolicyAdopted_
-                    |   tok.CumulativeTurnsPolicyAdopted_
-                    |   tok.LatestTurnPolicyAdopted_
-                    |   tok.NumPoliciesAdopted_
+                 /* |   tok.CumulativeTurnsPolicyAdopted_ */
+                 /* |   tok.LatestTurnPolicyAdopted_ */
+                 /* |   tok.NumPoliciesAdopted_ */
                     )
                 >  -(   label(tok.empire_) > int_rules.expr)
                 >  -(   label(tok.name_) >   string_grammar)
