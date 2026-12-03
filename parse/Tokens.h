@@ -32,11 +32,11 @@
 
 #define TOKEN_SEQ_2                             \
     (Building)                                  \
-    (BuildingTypesOwned)                        \
+ /* (BuildingTypesOwned) */                     \
  /* (BuildingType) */                           \
  /* (BuildingTypeCost) */                       \
-    (BuildingTypesProduced)                     \
-    (BuildingTypesScrapped)                     \
+ /* (BuildingTypesProduced) */                  \
+ /* (BuildingTypesScrapped) */                  \
     (buildtime)                                 \
     (CanColonize)                               \
     (CanProduceShips)                           \
@@ -72,7 +72,7 @@
     (CreateShip)                                \
     (CreateSystem)                              \
     (CreationTurn)                              \
-    (CumulativeTurnsPolicyAdopted)              \
+ /* (CumulativeTurnsPolicyAdopted) */           \
     (CurrentContent)                            \
     (CurrentTurn)
 
@@ -216,7 +216,7 @@
     (LastTurnColonized)                         \
     (LastTurnConquered)                         \
     (LastTurnMoveOrdered)                       \
-    (LatestTurnPolicyAdopted)                   \
+ /* (LatestTurnPolicyAdopted) */                \
     (LastTurnResupplied)                        \
     (LaunchedFrom)                              \
     (LeastHappySpecies)                         \
@@ -294,7 +294,7 @@
     (Number)                                    \
     (NumberOf)                                  \
     (NumPartClassesInShipDesign)                \
-    (NumPoliciesAdopted)                        \
+ /* (NumPoliciesAdopted) */                     \
     (NumShips)                                  \
     (NumStarlanes)
 
@@ -503,16 +503,16 @@
     (SpeciesLikes)                              \
     (SpeciesSpeciesOpinion)                     \
     (SpeciesSpeciesTargetOpinion)               \
-    (SpeciesPlanetsBombed)
+ /* (SpeciesPlanetsBombed) */
 
 #define TOKEN_SEQ_15                            \
-    (SpeciesPlanetsDepoped)                     \
-    (SpeciesPlanetsInvaded)                     \
-    (SpeciesShipsDestroyed)                     \
-    (SpeciesShipsLost)                          \
-    (SpeciesShipsOwned)                         \
-    (SpeciesShipsProduced)                      \
-    (SpeciesShipsScrapped)                      \
+ /* (SpeciesPlanetsDepoped) */                  \
+ /* (SpeciesPlanetsInvaded) */                  \
+ /* (SpeciesShipsDestroyed) */                  \
+ /* (SpeciesShipsLost) */                       \
+ /* (SpeciesShipsOwned) */                      \
+ /* (SpeciesShipsProduced) */                   \
+ /* (SpeciesShipsScrapped) */                   \
     (speed)                                     \
     (Speed)                                     \
  /* (Spread) */                                 \
@@ -573,7 +573,7 @@
     (Tundra)                                    \
     (turn)                                      \
     (Turn)                                      \
-    (TurnPolicyAdopted)                         \
+ /* (TurnPolicyAdopted) */                      \
     (TurnsSinceAnnexation)                      \
     (TurnsSinceColonization)                    \
     (TurnsSinceFocusChange)                     \
