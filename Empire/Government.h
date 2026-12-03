@@ -71,7 +71,7 @@ private:
 //! Keeps track of policies that can be chosen by empires.
 class FO_COMMON_API PolicyManager {
 public:
-    using PoliciesTypeMap = std::vector<std::pair<std::string, Policy>>;
+    using PoliciesTypeMap = ContentMap<Policy>;
     using const_iterator = PoliciesTypeMap::const_iterator;
 
     //! returns the policy with the name \a name; you should use the free

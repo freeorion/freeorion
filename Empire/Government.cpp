@@ -170,7 +170,7 @@ uint32_t Policy::GetCheckSum() const {
 ///////////////////////////////////////////////////////////
 const Policy* PolicyManager::GetPolicy(std::string_view name) const {
     CheckPendingPolicies();
-    auto it = range_find_if(m_policies, [name](const auto& n_p) noexcept { return n_p.first == name; });
+    auto it = m_policies.find(name);
     return it == m_policies.end() ? nullptr : std::addressof(it->second);
 }
 
@@ -219,11 +219,7 @@ void PolicyManager::CheckPendingPolicies() const {
     for (auto& policy : parsed_vec) {
         auto name{policy.Name()};
 
-        auto name_it = range_find_if(m_policies, [&name](const auto& n_p) noexcept { return n_p.first == name; });
-        if (name_it != m_policies.end())
-            name_it->second = std::move(policy);
-        else
-            m_policies.emplace_back(std::move(name), std::move(policy));
+        m_policies.emplace(std::move(name), std::move(policy));
     }
 }
 
