@@ -2396,7 +2396,7 @@ namespace {
         static_assert(digits < 64);
         static_assert(std::numeric_limits<T>::radix == 2);
         constexpr uint64_t no_fraction_mag_uint = uint64_t{1u} << digits;   // values above this should have no fractional part
-        static_assert(std::cmp_less(no_fraction_mag_uint, std::numeric_limits<int64_t>::max())); // values below no-fraction limit should fit in int64_t OK
+        static_assert(no_fraction_mag_uint < std::numeric_limits<int64_t>::max()); // values below no-fraction limit should fit in int64_t OK
         return static_cast<T>(no_fraction_mag_uint);
     }
 
