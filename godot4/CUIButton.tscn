@@ -24,3 +24,6 @@ stream = ExtResource("7_rollover")
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_click")
+
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="pressed" from="." to="." method="_on_pressed"]
