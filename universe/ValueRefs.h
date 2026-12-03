@@ -1614,7 +1614,7 @@ namespace {
                                         [](auto v) noexcept { return square(v); });
     #endif
         const auto sz = std::max<std::size_t>(c.size(), 1u);
-        return static_cast<T>(std::sqrt(sum/sz));
+        return static_cast<T>(std::sqrt(static_cast<double>(sum)/sz));
     }
 
     template <typename T>
@@ -2389,7 +2389,7 @@ namespace {
 #endif
     }
 
-    template <std::floating_point T>
+    template <floating_point T>
     consteval T NoFractionMag()
     {
         constexpr auto digits = std::numeric_limits<T>::digits;             // how many mantissa digits, should be 24 for float and 53 for double
