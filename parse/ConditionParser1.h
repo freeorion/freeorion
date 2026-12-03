@@ -22,7 +22,7 @@ namespace parse { namespace detail {
         condition_parser_rule                  stationary;
         condition_parser_rule                  aggressive;
         condition_parser_rule                  can_colonize;
-        condition_parser_rule                  can_produce_ships;
+     /* condition_parser_rule                  can_produce_ships; */
         condition_parser_rule                  capital1;
         condition_parser_rule                  capital2;
         condition_parser_rule                  monster;
