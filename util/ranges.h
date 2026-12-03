@@ -147,8 +147,7 @@ inline auto range_find(Rng&& rng, Val&& val)
         return boost::range::find(std::forward<Rng>(rng), std::forward<Val>(val));
     } else { 
         const auto is_val = [&val](const auto& rv) noexcept(noexcept(val == rv)) { return val == rv; };
-        if constexpr (requires { range_find_if(rng, is_val) != boost::end(rng); })
-            return range_find_if(std::forward<Rng>(rng), is_val);
+        return boost::range::find_if(std::forward<Rng>(rng), is_val);
     }
 }
 # if defined(__GNUC__)
@@ -214,7 +213,7 @@ inline auto constexpr operator|(auto&& r, range_drop drop) {
 }
 #endif
 
-#if defined(__cpp_lib_ranges_contains)
+#if defined(__cpp_lib_ranges_contains) && USING_STD_RANGES
 inline constexpr auto& range_contains = std::ranges::contains;
 #else
 template <typename Rng, typename... Args>
@@ -227,7 +226,7 @@ inline constexpr auto range_contains(Rng&& rng, Args&&... args)
 }
 #endif
 
-#if defined(__cpp_lib_ranges_to_container)
+#if defined(__cpp_lib_ranges_to_container) && USING_STD_RANGES
 template <typename OutT, typename R>
 inline constexpr OutT range_to(R&& r) { return std::ranges::to<OutT>(std::forward<R>(r)); }
 #else
