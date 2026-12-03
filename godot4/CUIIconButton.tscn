@@ -14,3 +14,6 @@ stream = ExtResource("1_m1o7b")
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_l3ujt")
+
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="pressed" from="." to="." method="_on_pressed"]

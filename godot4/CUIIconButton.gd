@@ -8,8 +8,6 @@ var _hover_icon: Texture2D
 func _ready() -> void:
 	_normal_icon = get_texture_normal()
 	_hover_icon = get_texture_hover()
-	mouse_entered.connect(_on_mouse_entered)
-	pressed.connect(_on_pressed)
 
 
 func set_active(active: bool) -> void:
