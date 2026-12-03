@@ -1,12 +1,42 @@
-[gd_scene load_steps=9 format=3 uid="uid://bbmlrg7wbu7cs"]
+[gd_scene load_steps=39 format=3 uid="uid://bbmlrg7wbu7cs"]
 
 [ext_resource type="Script" uid="uid://bhqrk7g1l6rwf" path="res://MapWnd.gd" id="1_gm06g"]
 [ext_resource type="AudioStream" uid="uid://3a4jg0i7pgkb" path="res://assets/sound/artificial_intelligence_v3.ogg" id="1_vno04"]
 [ext_resource type="PackedScene" uid="uid://bx4bc46ask5n6" path="res://CUIButton.tscn" id="2_jir7t"]
 [ext_resource type="PackedScene" uid="uid://cwuqf5m5b1k5p" path="res://CUIIconButton.tscn" id="4_s3soe"]
+[ext_resource type="Texture2D" uid="uid://ie84ub8jyno3" path="res://assets/art/icons/buttons/government.png" id="5_6g3um"]
+[ext_resource type="Texture2D" uid="uid://clshl6x0cp7gp" path="res://assets/art/icons/buttons/research.png" id="5_6l71q"]
+[ext_resource type="Texture2D" uid="uid://fd73op57qqhm" path="res://assets/art/icons/buttons/messages.png" id="5_7e688"]
+[ext_resource type="Texture2D" uid="uid://bpkf4uiomvcqu" path="res://assets/art/icons/buttons/empires.png" id="5_8s5nh"]
+[ext_resource type="Texture2D" uid="uid://db0ryd4i4fdxx" path="res://assets/art/icons/buttons/charts.png" id="5_b2tsi"]
+[ext_resource type="Texture2D" uid="uid://ci0jghcitwslm" path="res://assets/art/icons/buttons/design.png" id="5_etkfj"]
+[ext_resource type="Texture2D" uid="uid://o8byo6nf2xa4" path="res://assets/art/icons/buttons/sitrep.png" id="5_g1uhw"]
 [ext_resource type="Texture2D" uid="uid://cv5qegvxp6uns" path="res://assets/art/icons/buttons/menu.png" id="5_lbyv2"]
+[ext_resource type="Texture2D" uid="uid://bn2q1pwrycccc" path="res://assets/art/icons/buttons/production.png" id="5_piawf"]
+[ext_resource type="Texture2D" uid="uid://di6l7jwcmafun" path="res://assets/art/icons/buttons/objects.png" id="5_xdva4"]
 [ext_resource type="Texture2D" uid="uid://damhrmy6ye4gh" path="res://assets/art/icons/buttons/menu_clicked.png" id="6_0upxd"]
+[ext_resource type="Texture2D" uid="uid://bjf2pe71t10jl" path="res://assets/art/icons/buttons/empires_clicked.png" id="6_3du1w"]
+[ext_resource type="Texture2D" uid="uid://kmayp85wace7" path="res://assets/art/icons/buttons/charts_clicked.png" id="6_4y2es"]
+[ext_resource type="Texture2D" uid="uid://dman0swyt5ht5" path="res://assets/art/icons/buttons/government_clicked.png" id="6_18t3p"]
+[ext_resource type="Texture2D" uid="uid://cwyicbniofwcr" path="res://assets/art/icons/buttons/design_clicked.png" id="6_cyaxb"]
+[ext_resource type="Texture2D" uid="uid://cmrd2sauttxon" path="res://assets/art/icons/buttons/sitrep_clicked.png" id="6_fch51"]
+[ext_resource type="Texture2D" uid="uid://cjqgwl5id4135" path="res://assets/art/icons/buttons/production_clicked.png" id="6_g73i0"]
+[ext_resource type="Texture2D" uid="uid://dlf8ixr81sv6b" path="res://assets/art/icons/buttons/messages_clicked.png" id="6_jbs2t"]
+[ext_resource type="Texture2D" uid="uid://borwyfhlxh4sw" path="res://assets/art/icons/buttons/objects_clicked.png" id="6_ltrqd"]
+[ext_resource type="Texture2D" uid="uid://cvllg3gc7lq0v" path="res://assets/art/icons/buttons/research_clicked.png" id="6_qofrq"]
+[ext_resource type="Texture2D" uid="uid://qsne644xea7i" path="res://assets/art/icons/buttons/government_mouseover.png" id="7_1l7ij"]
+[ext_resource type="Texture2D" uid="uid://uywiqffxj7sf" path="res://assets/art/icons/buttons/production_mouseover.png" id="7_2im5e"]
 [ext_resource type="Texture2D" uid="uid://33c8y57np6fc" path="res://assets/art/icons/buttons/menu_mouseover.png" id="7_6bhq7"]
+[ext_resource type="Texture2D" uid="uid://ddpr2lcav6jd" path="res://assets/art/icons/buttons/design_mouseover.png" id="7_8kmjw"]
+[ext_resource type="Texture2D" uid="uid://bisfujt4ulm2v" path="res://assets/art/icons/buttons/objects_mouseover.png" id="7_nh85j"]
+[ext_resource type="Texture2D" uid="uid://cijikc5c11c73" path="res://assets/art/icons/buttons/research_mouseover.png" id="7_oc0m1"]
+[ext_resource type="Texture2D" uid="uid://cos70fwn34u6e" path="res://assets/art/icons/buttons/messages_mouseover.png" id="7_sih8q"]
+[ext_resource type="Texture2D" uid="uid://5i7l7jmx7bu8" path="res://assets/art/icons/buttons/sitrep_mouseover.png" id="7_tb234"]
+[ext_resource type="Texture2D" uid="uid://b4wffge0b0irf" path="res://assets/art/icons/buttons/empires_mouseover.png" id="7_u3mqi"]
+[ext_resource type="Texture2D" uid="uid://bb1kskgftx5ud" path="res://assets/art/icons/buttons/charts_mouseover.png" id="7_x5iiy"]
+[ext_resource type="Texture2D" uid="uid://cri36bgctujj0" path="res://assets/art/icons/buttons/pedia.png" id="8_gldgl"]
+[ext_resource type="Texture2D" uid="uid://c3qc4si7vi6y" path="res://assets/art/icons/buttons/pedia_clicked.png" id="9_i6sh4"]
+[ext_resource type="Texture2D" uid="uid://coqfttnre0hp6" path="res://assets/art/icons/buttons/pedia_mouseover.png" id="10_5b4fk"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toolbar"]
 content_margin_left = 5.0
@@ -47,20 +77,105 @@ offset_top = 8.0
 offset_right = 13.0
 offset_bottom = 14.0
 
-[node name="BtnMenu" parent="ToolBar" instance=ExtResource("4_s3soe")]
+[node name="IconButtons" type="HBoxContainer" parent="ToolBar"]
 layout_mode = 1
-anchors_preset = -1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -37.0
+offset_left = -74.0
 offset_top = 5.0
 offset_right = -5.0
 offset_bottom = 37.0
 grow_horizontal = 0
+theme_override_constants/separation = 5
+
+[node name="BtnMessages" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_7e688")
+texture_pressed = ExtResource("6_jbs2t")
+texture_hover = ExtResource("7_sih8q")
+texture_disabled = ExtResource("5_7e688")
+
+[node name="BtnSitRep" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_g1uhw")
+texture_pressed = ExtResource("6_fch51")
+texture_hover = ExtResource("7_tb234")
+texture_disabled = ExtResource("5_g1uhw")
+
+[node name="BtnEmpires" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_8s5nh")
+texture_pressed = ExtResource("6_3du1w")
+texture_hover = ExtResource("7_u3mqi")
+texture_disabled = ExtResource("5_8s5nh")
+
+[node name="BtnObjects" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_xdva4")
+texture_pressed = ExtResource("6_ltrqd")
+texture_hover = ExtResource("7_nh85j")
+texture_disabled = ExtResource("5_xdva4")
+
+[node name="BtnResearch" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_6l71q")
+texture_pressed = ExtResource("6_qofrq")
+texture_hover = ExtResource("7_oc0m1")
+texture_disabled = ExtResource("5_6l71q")
+
+[node name="BtnProduction" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_piawf")
+texture_pressed = ExtResource("6_g73i0")
+texture_hover = ExtResource("7_2im5e")
+texture_disabled = ExtResource("5_piawf")
+
+[node name="BtnDesign" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_etkfj")
+texture_pressed = ExtResource("6_cyaxb")
+texture_hover = ExtResource("7_8kmjw")
+texture_disabled = ExtResource("5_etkfj")
+
+[node name="BtnGovernment" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_6g3um")
+texture_pressed = ExtResource("6_18t3p")
+texture_hover = ExtResource("7_1l7ij")
+texture_disabled = ExtResource("5_6g3um")
+
+[node name="BtnGraphs" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("5_b2tsi")
+texture_pressed = ExtResource("6_4y2es")
+texture_hover = ExtResource("7_x5iiy")
+texture_disabled = ExtResource("5_b2tsi")
+
+[node name="BtnPedia" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture_normal = ExtResource("8_gldgl")
+texture_pressed = ExtResource("9_i6sh4")
+texture_hover = ExtResource("10_5b4fk")
+texture_disabled = ExtResource("8_gldgl")
+
+[node name="BtnMenu" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
 texture_normal = ExtResource("5_lbyv2")
 texture_pressed = ExtResource("6_0upxd")
 texture_hover = ExtResource("7_6bhq7")
 texture_disabled = ExtResource("5_lbyv2")
 
 [connection signal="pressed" from="ToolBar/BtnTurn" to="." method="_on_btn_turn_pressed"]
-[connection signal="pressed" from="ToolBar/BtnMenu" to="." method="_on_btn_menu_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnMenu" to="." method="_on_btn_menu_pressed"]
