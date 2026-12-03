@@ -1614,7 +1614,7 @@ namespace {
                                         [](auto v) noexcept { return square(v); });
     #endif
         const auto sz = std::max<std::size_t>(c.size(), 1u);
-        return static_cast<T>(std::sqrt(sum/sz));
+        return static_cast<T>(std::sqrt(static_cast<double>(sum)/sz));
     }
 
     template <typename T>
