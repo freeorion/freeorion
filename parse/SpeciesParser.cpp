@@ -33,7 +33,7 @@ namespace {
 
 namespace {
     using start_rule_payload = std::pair<
-        std::map<std::string, const Species, std::less<>>, // species_by_name
+        ContentMap<Species>, // species_by_name
         std::vector<std::string> // census ordering
     >;
 

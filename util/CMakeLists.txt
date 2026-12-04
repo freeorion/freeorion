@@ -5,6 +5,7 @@ target_sources(freeorioncommon
         ${CMAKE_CURRENT_LIST_DIR}/base64_filter.h
         ${CMAKE_CURRENT_LIST_DIR}/blocking_combiner.h
         ${CMAKE_CURRENT_LIST_DIR}/CheckSums.h
+        ${CMAKE_CURRENT_LIST_DIR}/ContentMap.h
         ${CMAKE_CURRENT_LIST_DIR}/Directories.h
         ${CMAKE_CURRENT_LIST_DIR}/Enum.h
         ${CMAKE_CURRENT_LIST_DIR}/i18n.h
