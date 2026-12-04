@@ -11,5 +11,7 @@ RUN apk add --no-cache cmake \
     openal-soft-dev \
     glew-dev \
     libogg-dev \
-    libvorbis-dev
+    libvorbis-dev \
+    ccache \
+    godot
 
