@@ -1524,19 +1524,21 @@ namespace {
 
     constexpr auto constexprsqrt(integral auto val2) noexcept {
         using V_t = decltype(val2);
+        static_assert(!std::is_same_v<V_t, bool>);
         if constexpr (std::is_signed_v<V_t>) {
             if (val2 <= 0) // negative..!?
                 return V_t{0};
         }
-        if (val2 == 0)
+        if (val2 == V_t{0})
             return V_t{0};
-        if (val2 < 4)
+        if (val2 < V_t{4})
             return V_t{1};
 
         using U_t = std::make_unsigned_t<V_t>;
-        U_t l = 0;                          // known valid lower bound for sqrt
+        U_t l = 1;                          // known valid lower bound for sqrt
         U_t val2u = static_cast<U_t>(val2);
-        U_t u = val2u;                      // known valid upper bound for sqrt
+        const auto bwval2 = std::bit_width(val2u);
+        U_t u = U_t{1} << ((bwval2 + 1) / 2); // known valid upper bound for sqrt
         while (l < u) {
             U_t m = l + (u - l + 1)/2;      // test midpoint, rounding up towards u
             if (m > val2u / m)              // (m > val2/m)  ->  (m*m > val2)  ->  set (u < m)
