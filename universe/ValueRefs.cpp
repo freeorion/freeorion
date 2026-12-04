@@ -3173,10 +3173,12 @@ namespace StaticTests {
     static_assert(UnequalToSelf(constexprsqrt(-1.0)));
     static_assert(46340*46340 < INT_MAX);
     static_assert(INT_MAX/46340 >= 46340);
+    static_assert(constexprsqrt(std::numeric_limits<int32_t>::max()) == 46340);
     static_assert(constexprsqrt(INT_MAX) == 46340);
     static_assert(constexprsqrt(46340*46340) == 46340);
     static_assert(constexprsqrt(46340*46340+1) == 46340);
     static_assert(constexprsqrt(46340*46340-1) == 46340-1);
+    static_assert(constexprsqrt(std::numeric_limits<uint64_t>::max()) == 4294967295u);
     static_assert(constexprsqrt(std::numeric_limits<double>::infinity()) == std::numeric_limits<double>::infinity());
     static_assert(UnequalToSelf(constexprsqrt(-std::numeric_limits<double>::infinity())));
     static_assert(UnequalToSelf(constexprsqrt(std::numeric_limits<double>::lowest())));
