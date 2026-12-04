@@ -76,18 +76,11 @@ jobs:
           exit 0
       - name: Checkout sources
         uses: actions/checkout@v7
-      - uses: actions/cache@v6
-        id: build-ubuntu-install-cache-id
+      - uses: airvzxf/cache-anything-new-action@v2
         with:
-          path: ${{ runner.temp }}/cache-build-linux-install
-          key: build-${{ matrix.os }}-install-cache-key-v1.0
-      - uses: airvzxf/cache-anything-new-action@v1.0.1
-        with:
-          script: '${{ matrix.os }}-install-build.sh'
-          is_cached: ${{ steps.build-ubuntu-install-cache-id.outputs.cache-hit }}
-          cache: ${{ runner.temp }}/cache-build-linux-install
-          snapshot: '/'
-          exclude: '/boot /data /dev /mnt /proc /run /sys'
+          key: build-${{ matrix.os }}-install-cache-${{ hashFiles(format('.github/workflows/{0}-install-build.sh', matrix.os)) }}
+          run: bash .github/workflows/${{ matrix.os }}-install-build.sh
+          exclude: /boot /data
       - name: Prepare ccache timestamp
         id: build-ubuntu-ccache-timestamp
         shell: cmake -P {0}
