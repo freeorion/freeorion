@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(MapCheckSums) {
 BOOST_AUTO_TEST_CASE(VectorCheckSum) {
     constexpr int test_checksum = 9938129;
     const std::vector<std::pair<std::string_view, std::int64_t>> reverse_vec{test_data.rbegin(), test_data.rend()};
-    static_assert(CheckSums::GetCheckSum(test_data) == test_checksum);
+    BOOST_CHECK_EQUAL(test_checksum, CheckSums::GetCheckSum(test_data));
     BOOST_CHECK_EQUAL(test_checksum, CheckSums::GetCheckSum(reverse_vec));
 }
 
