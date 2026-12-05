@@ -813,7 +813,22 @@ void OptionsDB::SetFromCommandLine(const std::vector<std::string>& args) {
                 if ((i + 1) < static_cast<unsigned int>(args.size()))
                     value_str = StripQuotation(args[i + 1u]);
 
-                if (value_str.front() == '-') {
+                const bool is_flag = value_str.front() == '-';
+
+                if (it != m_options.end()) {
+                    // unrecognized option already exists, update it instead of adding a duplicate
+                    if (is_flag) {
+                        it->flag = true;
+                        it->validator = std::make_unique<Validator<bool>>();
+                        it->value = true;
+                        it->default_value = false;
+                    } else {
+                        it->flag = false;
+                        it->validator = std::make_unique<Validator<std::string>>();
+                        it->value = value_str;
+                        it->default_value = value_str;
+                    }
+                } else if (is_flag) {
                     // this is either the last parameter or the next parameter is another option, assume this one is a flag
                     m_options.emplace_back(static_cast<char>(0), option_name, true, false, "",
                                            std::make_unique<Validator<bool>>(),
@@ -961,6 +976,10 @@ void OptionsDB::SetFromXMLRecursive(const XMLElement& elem, std::string_view sec
         if (elem.Text().length() == 0) {
             // do not retain empty XML options
             return;
+        } else if (it != m_options.end()) {
+            // unrecognized option already exists, update it instead of adding a duplicate
+            it->value = elem.Text();
+            it->default_value = elem.Text();
         } else {
             // Store unrecognized option to be parsed later if this options is added.
             m_options.emplace_back(static_cast<char>(0), option_name, elem.Text(), elem.Text(), "",
