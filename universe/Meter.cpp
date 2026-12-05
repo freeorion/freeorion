@@ -100,27 +100,102 @@ Meter::ToCharsArrayT Meter::ToChars() const noexcept(have_noexcept_to_chars) {
     return buffer;
 }
 
+namespace {
+    constexpr bool tcnx = noexcept(Meter{}.ToChars(nullptr, nullptr));
+
+#if defined(__cpp_lib_to_chars) && defined(__cpp_lib_constexpr_charconv)
+    constexpr
+#endif
+    int MeterToCharsTC(int cur, int init, char* const buffer, char* const buffer_end) noexcept(tcnx) {
+        const auto result = std::to_chars(buffer, buffer_end, cur);
+        if (result.ec != std::errc{})
+            return 0;
+        auto result_ptr = result.ptr;
+        if (result_ptr != buffer_end)
+            *result_ptr++ = ' ';
+        const auto result2 = std::to_chars(result_ptr, buffer_end, init);
+        if (result2.ec != std::errc{})
+            return std::distance(buffer, result_ptr);
+        return std::distance(buffer, result2.ptr);
+    }
+
+#if defined(__cpp_lib_to_chars) && defined(__cpp_lib_constexpr_charconv)
+    static_assert([]() {
+                    std::array<char, 1> buffer{};
+                    const auto buf_end = buffer.data() + buffer.size();
+                    auto result = std::to_chars(buffer.data(), buf_end, 1);
+                    return result.ec == std::errc{} &&
+                        result.ptr == buf_end &&
+                        buffer.front() == '1';
+                  }());
+    static_assert([]() {
+                    std::array<char, 1> buffer{};
+                    auto result = std::to_chars(buffer.data(), buffer.data(), 1);
+                    return result.ec == std::errc::value_too_large &&
+                        result.ptr == buffer.data();
+                  }());
+    static_assert([]() {
+                    std::array<char, 1> buffer{};
+                    const auto buf_end = buffer.data() + buffer.size();
+                    auto result = std::to_chars(buffer.data(), buf_end, 99999);
+                    return result.ec == std::errc::value_too_large &&
+                        result.ptr == buf_end;
+                  }());
+    static_assert([]() {
+                    std::array<char, 20> buffer{};
+                    auto written = MeterToCharsTC(4, 10001, buffer.data(), buffer.data() + buffer.size());
+                    return written == 7 &&
+                        std::string_view{buffer.data()} == "4 10001";
+                  }());
+    static_assert([]() {
+                    std::array<char, 2> buffer{};
+                    auto written = MeterToCharsTC(12, 10001, buffer.data(), buffer.data() + buffer.size());
+                    return written == 2 && buffer[0] == '1' && buffer[1] == '2';
+                  }());
+    static_assert([]() {
+                    std::array<char, 2> buffer{};
+                    auto written = MeterToCharsTC(4, 10001, buffer.data(), buffer.data() + buffer.size());
+                    return written == 2 && buffer[0] == '4' && buffer[1] == ' ';
+                  }());
+    static_assert([]() {
+                    std::array<char, 5> buffer{};
+                    auto written = MeterToCharsTC(4, 10001, buffer.data(), buffer.data() + buffer.size());
+                    return written == 2 && buffer[0] == '4' && buffer[1] == ' ';
+                  }());
+#endif
+
+    [[maybe_unused]] int MeterToCharsManual(int cur, int init, char* buffer, char* const buffer_end) {
+        std::size_t buffer_sz = static_cast<std::size_t>(std::distance(buffer, buffer_end));
+
+        const auto str = std::to_string(cur);
+        const auto str_sz = str.size();
+        if (str_sz > buffer_sz)
+            return 0; // not enough space for first number
+
+        std::copy_n(str.begin(), str_sz, buffer);
+        std::advance(buffer, str_sz);
+        buffer_sz -= str_sz;
+
+        if (buffer_sz < 1)
+            return str_sz; // not enough space for a space character
+        *buffer++ = ' ';
+        buffer_sz -= 1u;
+
+        const auto str2 = std::to_string(init);
+        const auto str2_sz = str2.size();
+        if (str2_sz > buffer_sz)
+            return str_sz + 1u; // not enough space for second number
+
+        std::copy_n(str2.begin(), str2_sz, buffer);
+        return str_sz + 1u + str2_sz;
+    }
+}
+
 int Meter::ToChars(char* buffer, char* const buffer_end) const noexcept(have_noexcept_to_chars) {
 #if defined(__cpp_lib_to_chars)
-    auto result_ptr = std::to_chars(buffer, buffer_end, cur).ptr;
-    *result_ptr++ = ' ';
-    const auto result_ptr2 = std::to_chars(result_ptr, buffer_end, init).ptr;
-    static_assert(noexcept(result_ptr2 - buffer));
-
-    return result_ptr2 - buffer;
+    return MeterToCharsTC(cur, init, buffer, buffer_end);
 #else
-    std::size_t buffer_sz = std::distance(buffer, buffer_end);
-    auto temp = std::to_string(cur);
-    auto out_sz = temp.size();
-    std::copy_n(temp.begin(), std::min(buffer_sz, out_sz), buffer);
-    std::advance(buffer, temp.size());
-    *buffer++ = ' ';
-    out_sz += 1;
-    buffer_sz = std::distance(buffer, buffer_end);
-    temp = std::to_string(init);
-    out_sz += temp.size();
-    std::copy_n(temp.begin(), std::min(buffer_sz, temp.size()), buffer);
-    return out_sz;
+    return MeterToCharsManual(cur, init, buffer, buffer_end);
 #endif
 }
 
