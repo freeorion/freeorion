@@ -10,6 +10,7 @@
 // includes from .h
 
 // Common
+#include <any>
 #include <array>
 #include <bitset>
 #include <chrono>
@@ -35,7 +36,6 @@
 #include <vector>
 
 #include <boost/algorithm/string/case_conv.hpp>
-#include <boost/any.hpp>
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>

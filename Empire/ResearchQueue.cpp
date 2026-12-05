@@ -103,7 +103,7 @@ bool ResearchQueue::Paused(const std::string& tech_name) const {
 }
 
 bool ResearchQueue::Paused(int idx) const {
-    if (std::cmp_greater_equal(idx, m_queue.size()))
+    if (idx < 0 || std::cmp_greater_equal(idx, m_queue.size()))
         return false;
     return std::next(begin(), idx)->paused;
 }

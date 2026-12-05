@@ -32,7 +32,7 @@ namespace parse {
         ScopedTimer timer("Named ValueRef Parsing");
 
         bool file_success = true;
-        py_grammar p = py_grammar(parser);
+        [[maybe_unused]] py_grammar p = py_grammar(parser);
         for (const auto& file : ListDir(path, IsFOCPyScript))
             file_success = py_parse::detail::parse_file(parser, file) && file_success;
 

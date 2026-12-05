@@ -78,8 +78,6 @@ public:
 private:
     double m_width = 0; //! width of the complete graph
     double m_height = 0; //! height of the complete graph
-    int m_row_count = 0;
-    int m_column_count = 0;
     std::map<std::string, Node*> m_node_map; //! map name->node for external access by name
     std::vector<Node*> m_nodes; //! list of nodes for sorting
 };

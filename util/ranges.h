@@ -40,9 +40,6 @@ inline constexpr auto& range_distance = std::ranges::distance;
 # include <boost/range/begin.hpp>
 # include <boost/range/end.hpp>
 # include <boost/range/empty.hpp>
-# include <boost/algorithm/cxx11/any_of.hpp>
-# include <boost/algorithm/cxx11/all_of.hpp>
-# include <boost/algorithm/cxx11/none_of.hpp>
 # include <boost/algorithm/cxx11/copy_if.hpp>
 
 # if !defined(__GNUC__)
@@ -96,12 +93,11 @@ inline auto operator|(const auto& r, const RangeTransformT& tform)
 
 template<typename T, std::size_t N, is_range_transform RangeTransformT>
 inline auto operator|(std::span<T, N> r, const RangeTransformT& tform) {
-    auto begin_it = r.begin();
-    const auto end_it = r.end();
+    auto begin_it = std::begin(r);
+    const auto end_it = std::end(r);
     using it_t = std::decay_t<decltype(begin_it)>;
     return boost::iterator_range<it_t>(begin_it, end_it) | boost::adaptors::transformed(tform.func);
 }
-
 
 # endif
 
@@ -139,51 +135,53 @@ auto operator|(auto&& r, const range_values_t&)
 }
 
 template <typename Rng, typename Pred>
-inline auto range_find_if(Rng&& rng, Pred&& pred) { return boost::range::find_if(std::forward<Rng>(rng), std::forward<Pred>(pred)); }
+inline auto range_find_if(Rng&& rng, Pred&& pred)
+{ return std::find_if(std::begin(rng), std::end(rng), std::forward<Pred>(pred)); }
+
+
 template <typename Rng, typename Val>
 inline auto range_find(Rng&& rng, Val&& val)
 {
-    if constexpr (requires { *boost::range::find(std::forward<Rng>(rng), std::forward<Val>(val)) == val; }) {
-        return boost::range::find(std::forward<Rng>(rng), std::forward<Val>(val));
-    } else { 
+    if constexpr(requires { *std::begin(rng) == val; }) {
+        return std::find(std::begin(rng), std::end(rng), val);
+    } else {
         const auto is_val = [&val](const auto& rv) noexcept(noexcept(val == rv)) { return val == rv; };
-        if constexpr (requires { range_find_if(rng, is_val) != boost::end(rng); })
-            return range_find_if(std::forward<Rng>(rng), is_val);
+        return range_find_if(std::forward<Rng>(rng), is_val);
     }
 }
-# if defined(__GNUC__)
-template <typename T, std::size_t E, typename... Args>
-inline const auto range_find_if(std::span<T, E> s, Args&&... args)
-{ return std::find_if(s.begin(), s.end(), std::forward<Args>(args)...); }
-# endif
 
 
-template <typename... Args>
-inline const auto range_empty(Args&&... args) { return boost::empty(std::forward<Args>(args)...); }
+template <typename Rng>
+inline const auto range_empty(Rng&& rng)
+{
+    if constexpr(requires { {rng.empty()} -> std::same_as<bool>; })
+        return rng.empty();
+    else if constexpr(requires { {std::empty(std::forward<Rng>(rng))} -> std::same_as<bool>; })
+        return std::empty(std::forward<Rng>(rng));
+}
 
-template <typename... Args>
-inline const auto range_any_of(Args&&... args) { return boost::algorithm::any_of(std::forward<Args>(args)...); }
+template <typename Rng, typename Pred>
+inline const auto range_any_of(Rng&& rng, Pred&& pred)
+{ return std::any_of(std::begin(rng), std::end(rng), std::forward<Pred>(pred)); }
 
-# if defined(__GNUC__)
-template <typename T, std::size_t E, typename... Args>
-inline const auto range_any_of(std::span<T, E> s, Args&&... args)
-{ return boost::algorithm::any_of(s.begin(), s.end(), std::forward<Args>(args)...); }
-# endif
+template <typename Rng, typename Pred>
+inline const auto range_all_of(Rng&& rng, Pred&& pred)
+{ return std::all_of(std::begin(rng), std::end(rng), std::forward<Pred>(pred)); }
 
-template <typename... Args>
-inline const auto range_all_of(Args&&... args) { return boost::algorithm::all_of(std::forward<Args>(args)...); }
-template <typename... Args>
-inline const auto range_none_of(Args&&... args) { return boost::algorithm::none_of(std::forward<Args>(args)...); }
+template <typename Rng, typename Pred>
+inline const auto range_none_of(Rng&& rng, Pred&& pred)
+{ return std::none_of(std::begin(rng), std::end(rng), std::forward<Pred>(pred)); }
+
 template <typename... Args>
 inline auto range_copy(Args&&... args) { return boost::range::copy(std::forward<Args>(args)...); }
+
 template <typename... Args>
 inline auto range_copy_if(Args&&... args) { return boost::algorithm::copy_if(std::forward<Args>(args)...); }
 
-# if defined(__GNUC__)
 template <typename T, std::size_t E, typename... Args>
 inline const auto range_copy_if(std::span<T, E> s, Args&&... args)
 { return boost::algorithm::copy_if(s.begin(), s.end(), std::forward<Args>(args)...); }
-# endif
+
 
 template <typename... Args>
 inline auto range_max_element(Args&&... args) { return boost::range::max_element(std::forward<Args>(args)...); }
@@ -214,7 +212,7 @@ inline auto constexpr operator|(auto&& r, range_drop drop) {
 }
 #endif
 
-#if defined(__cpp_lib_ranges_contains)
+#if defined(__cpp_lib_ranges_contains) && USING_STD_RANGES
 inline constexpr auto& range_contains = std::ranges::contains;
 #else
 template <typename Rng, typename... Args>
@@ -227,7 +225,7 @@ inline constexpr auto range_contains(Rng&& rng, Args&&... args)
 }
 #endif
 
-#if defined(__cpp_lib_ranges_to_container)
+#if defined(__cpp_lib_ranges_to_container) && USING_STD_RANGES
 template <typename OutT, typename R>
 inline constexpr OutT range_to(R&& r) { return std::ranges::to<OutT>(std::forward<R>(r)); }
 #else

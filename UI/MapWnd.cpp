@@ -5551,7 +5551,6 @@ std::vector<int> MapWnd::FleetIDsOfFleetButtonsOverlapping(
     int fleet_id, const ScriptingContext& context, int empire_id) const
 {
     const auto& objects = context.ContextObjects();
-    const auto& universe = context.ContextUniverse();
 
     const auto fleet = objects.get<Fleet>(fleet_id);
     if (!fleet) {

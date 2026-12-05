@@ -35,7 +35,7 @@ namespace {
 #endif
     wchar_t* GetFilePath(auto) = delete; // disable implicit conversions to path
 
-    auto GetLoggableString(const wchar_t* const original)
+    [[maybe_unused]] auto GetLoggableString(const wchar_t* const original)
     {
 #if defined(FREEORION_WIN32)
         const std::wstring_view view(original);
