@@ -12,13 +12,13 @@
 BOOST_AUTO_TEST_SUITE(TestCheckSums);
 
 namespace {
-    constexpr std::array<std::pair<std::string_view, long>, 7> test_data{{
+    constexpr std::array<std::pair<std::string_view, std::int64_t>, 7> test_data{{
         {"alpha", 1l},
         {"beta", 2l},
         {"gamma", 3l},
-        {"delta", CheckSums::CHECKSUM_MODULUS + 1l},
+        {"delta", static_cast<int64_t>(CheckSums::CHECKSUM_MODULUS) + 1l},
         {"epsilon", UINT_MAX + 2l},
-        {"zeta", CheckSums::CHECKSUM_MODULUS - 2l},
+        {"zeta", static_cast<int64_t>(CheckSums::CHECKSUM_MODULUS) - 2l},
         {"eta", UINT_MAX - 1l}
     }};
 }
@@ -26,9 +26,9 @@ namespace {
 BOOST_AUTO_TEST_CASE(MapCheckSums) {
     constexpr int test_checksum = 9938129;
     
-    const std::map<std::string_view, long, std::less<>> less_map{test_data.begin(), test_data.end()};
-    const std::map<std::string_view, long, std::greater<>> greater_map{test_data.begin(), test_data.end()};
-    const std::unordered_map<std::string_view, long> unordered_map{test_data.begin(), test_data.end()};
+    const std::map<std::string_view, std::int64_t, std::less<>> less_map{test_data.begin(), test_data.end()};
+    const std::map<std::string_view, std::int64_t, std::greater<>> greater_map{test_data.begin(), test_data.end()};
+    const std::unordered_map<std::string_view, std::int64_t> unordered_map{test_data.begin(), test_data.end()};
     BOOST_CHECK_EQUAL(test_checksum, CheckSums::GetCheckSum(less_map));
     BOOST_CHECK_EQUAL(test_checksum, CheckSums::GetCheckSum(greater_map));
     BOOST_CHECK_EQUAL(test_checksum, CheckSums::GetCheckSum(unordered_map));
@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_CASE(MapCheckSums) {
 
 BOOST_AUTO_TEST_CASE(VectorCheckSum) {
     constexpr int test_checksum = 9938129;
-    const std::vector<std::pair<std::string_view, long>> reverse_vec{test_data.rbegin(), test_data.rend()};
+    const std::vector<std::pair<std::string_view, std::int64_t>> reverse_vec{test_data.rbegin(), test_data.rend()};
     static_assert(CheckSums::GetCheckSum(test_data) == test_checksum);
     BOOST_CHECK_EQUAL(test_checksum, CheckSums::GetCheckSum(reverse_vec));
 }
