@@ -68,26 +68,29 @@ public:
     constexpr void BackPropagate() noexcept { init = cur; }
 
 private:
-    static constexpr bool have_noexcept_to_chars =
+    static constexpr bool have_noexcept_to_from_chars =
 #if defined(__cpp_lib_to_chars)
         noexcept(std::from_chars(static_cast<const char*>(nullptr),
                                  static_cast<const char*>(nullptr),
-                                 std::declval<int&>()));
+                                 std::declval<int&>())) &&
+        noexcept(std::to_chars(static_cast<char*>(nullptr),
+                               static_cast<char*>(nullptr),
+                               std::declval<int>()));
 #else
         false;
 #endif
 
 public:
-    static constexpr bool dump_noexcept = have_noexcept_to_chars && from_int_noexcept;
+    static constexpr bool dump_noexcept = have_noexcept_to_from_chars && from_int_noexcept;
     ///< returns text of meter values
     [[nodiscard]] std::array<std::string::value_type, 64> Dump(uint8_t ntabs = 0) const noexcept(dump_noexcept);
 
-    int ToChars(char* buffer, char* const buffer_end) const noexcept(have_noexcept_to_chars);
+    int ToChars(char* buffer, char* const buffer_end) const noexcept(have_noexcept_to_from_chars);
 
     using ToCharsArrayT = std::array<std::string::value_type, 24>;
-    [[nodiscard]] ToCharsArrayT ToChars() const noexcept(have_noexcept_to_chars);
+    [[nodiscard]] ToCharsArrayT ToChars() const noexcept(have_noexcept_to_from_chars);
 
-    int SetFromChars(std::string_view chars) noexcept(have_noexcept_to_chars);
+    int SetFromChars(std::string_view chars) noexcept(have_noexcept_to_from_chars);
 
     static constexpr float DEFAULT_VALUE = 0.0f;        ///< value assigned to current or initial when resetting or when no value is specified in a constructor
     static constexpr float LARGE_VALUE = 99999.0f;      ///< a very large number, which is useful to set current to when it will be later clamped, to ensure that the result is the max value in the clamp range
