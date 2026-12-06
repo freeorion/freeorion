@@ -896,7 +896,7 @@ void CUIEdit::CompleteConstruction() {
 
     HotkeyManager& hkm = HotkeyManager::GetManager();
     auto fx = boost::bind(&CUIEdit::AutoComplete, this);
-    hkm.Connect(fx, "ui.autocomplete", FocusWindowCondition(this));
+    hkm.Connect(fx, "ui.autocomplete", FocusWindowCondition(weak_from_this()));
     hkm.RebuildShortcuts();
 
     SetName("CUIEdit");
