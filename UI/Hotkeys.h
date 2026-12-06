@@ -116,46 +116,57 @@ inline bool NoModalWndsOpenCondition() {
 /// On when the given window is visible
 class VisibleWindowCondition {
 public:
-    VisibleWindowCondition(const GG::Wnd* tg) :
-        target(tg)
+    VisibleWindowCondition(std::weak_ptr<const GG::Wnd> tg) :
+        target(std::move(tg))
     {}
 
-    bool operator()() const { return target && target->Visible(); };
+    [[nodiscard]] bool operator()() const noexcept {
+        const auto shared = target.lock();
+        return shared && shared->Visible();
+    };
 
 private:
-    const GG::Wnd* target = nullptr;
+    const std::weak_ptr<const GG::Wnd> target;
 };
 
 /// On when the given windows are invisible
 template <std::size_t N>
 class InvisibleWindowCondition {
+    using WndWeakPtr = std::weak_ptr<const GG::Wnd>;
+    using WndsArray = std::array<WndWeakPtr, N>;
+
 public:
-    InvisibleWindowCondition(std::array<const GG::Wnd*, N> bl) :
+    InvisibleWindowCondition(WndsArray bl) :
         m_blacklist(std::move(bl))
     {}
 
     bool operator()() const
-    { return std::none_of(m_blacklist.begin(), m_blacklist.end(), [](auto* w) { return w->Visible(); }); }
+    { return std::none_of(m_blacklist.begin(), m_blacklist.end(), wnd_visible); }
 
 private:
-    std::array<const GG::Wnd*, N> m_blacklist;
+    static constexpr auto wnd_visible = [](auto& w) noexcept {
+        const auto w_shared = w.lock();
+        return w_shared && w_shared->Visible();
+    };
+
+    const WndsArray m_blacklist;
 };
 
-/// On when the given window is visible
+/// On when the given window has input focus
 class FocusWindowCondition {
 public:
-    FocusWindowCondition(const GG::Wnd* tg) :
-        target(tg)
+    FocusWindowCondition(std::weak_ptr<const GG::Wnd> tg) :
+        target(std::move(tg))
     {}
 
     bool operator()() const {
         const auto gui = GG::GUI::GetGUI();
-        return target && gui && (target == gui->FocusWnd().get());
-        return false;
+        const auto shared = target.lock();
+        return gui && shared && (shared.get() == gui->FocusWnd().get());
     };
 
 private:
-    const GG::Wnd* const target = nullptr;
+    const std::weak_ptr<const GG::Wnd> target;
 };
 
 template <typename W>
