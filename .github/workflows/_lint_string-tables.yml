@@ -3,7 +3,7 @@ on:
   workflow_call:
 jobs:
   lint-string-tables:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     strategy:
       matrix:
         python-version: ['3.10']
