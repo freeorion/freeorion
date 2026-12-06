@@ -10,7 +10,7 @@ jobs:
   check-run:
     name: Check If Weekly Test Build should be built
     if: ${{ vars.ENABLED_WEEKLY == 1 }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       actions: write
     steps:
@@ -37,7 +37,7 @@ jobs:
           fi
   check-last-post:
     needs: check-run
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       count: ${{ steps.repo-stats.outputs.count }}
       authors: ${{ steps.repo-stats.outputs.authors }}
@@ -144,7 +144,7 @@ jobs:
       weekly-deploy: true
   merge-binaries-to-sf:
     name: Merge binaries and publish to SourceForge
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     needs: [macos, macos-26-arm64, windows, windows-msvs, linux-snap]
     steps:
       - name: Checkout sources
@@ -187,7 +187,7 @@ jobs:
           release: edge
   publish-post:
     name: Publish post about weekly test build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     needs: [merge-binaries-to-sf, linux-snap, to-snap, check-last-post]
     steps:
       - name: Prepare text
