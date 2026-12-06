@@ -140,7 +140,7 @@ jobs:
           retention-days: 1
   merge-binaries:
     name: Merge binaries
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     needs: android
     steps:
       - name: Merge binaries
