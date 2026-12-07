@@ -2,9 +2,11 @@ from focs._conditions import (
     ContainedBy,
     Contains,
     Fleet,
+    InSystem,
     IsBuilding,
     IsSource,
     Object,
+    OwnedBy,
     Planet,
     Random,
     Stationary,
@@ -14,7 +16,7 @@ from focs._conditions import (
     WithinStarlaneJumps,
 )
 from focs._effects import EffectsGroup, SetDestination, SetShield, SetStealth
-from focs._enums import GasGiantType
+from focs._enums import AnyEmpire, GasGiantType
 from focs._sources import Source, Target
 from focs._value_refs import CurrentTurn, GameRule, Value
 from macros.priorities import AFTER_ALL_TARGET_MAX_METERS_PRIORITY
@@ -44,6 +46,19 @@ MONSTER_MOVE_ALWAYS = EffectsGroup(
         & ~Contains(IsBuilding(name="BLD_EXPERIMENTOR_OUTPOST"))
     ),
 )
+
+
+def MONSTER_MOVE(probability: float, not_owned: bool):
+    destination = System & ~InSystem(id=Source.SystemID) & WithinStarlaneJumps(jumps=1, condition=IsSource)
+    if not_owned:
+        destination = destination & ~Contains(Planet() & OwnedBy(affiliation=AnyEmpire))
+    return EffectsGroup(
+        scope=Object(id=Source.FleetID) & Fleet,
+        activation=Stationary & Unowned & Random(probability=probability),
+        stackinggroup="MONSTER_FLEET_MOVE_STACK",
+        effects=SetDestination(destination=destination),
+    )
+
 
 GAS_GIANT_STEALTH_BONUS = EffectsGroup(
     scope=IsSource,
