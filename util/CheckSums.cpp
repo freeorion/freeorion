@@ -226,7 +226,7 @@ namespace CheckSums {
         {"iota", static_cast<uint64_t>(ULLONG_MAX)},
         {"kappa", static_cast<uint64_t>(INT_MAX)},
         {"lambda", static_cast<uint64_t>(UINT_MAX)*100ll}
-        }};
+    }};
 
     static_assert(GetCheckSum(test_data[0]) == 526);
     static_assert(GetCheckSum(test_data[1]) == 530);
@@ -237,4 +237,12 @@ namespace CheckSums {
     static_assert(GetCheckSum(test_data[6]) == 7484179);
     static_assert(GetCheckSum(test_data[7]) == 6730117);
     static_assert(GetCheckSum(test_data) == 3703531);
+    static_assert(GetCheckSum(test_data[0], test_data[1], test_data[2], test_data[3],
+                              test_data[4], test_data[5], test_data[6], test_data[7], 8u) == 3703531);
+    static_assert(GetCheckSum(test_data[7], test_data[6], test_data[2], test_data[4],
+                              test_data[3], test_data[1], test_data[5], test_data[0], 8u) == 3703531);
+    static_assert(GetCheckSum(test_data[7], test_data[6], test_data[5], test_data[4],
+                              test_data[3], test_data[2], test_data[1], test_data[0], 8u) == 3703531);
+    static_assert(GetCheckSum(test_data[1], test_data[2], test_data[6], test_data[5],
+                              test_data[0], test_data[3], test_data[7], test_data[4], 8u) == 3703531);
 }
