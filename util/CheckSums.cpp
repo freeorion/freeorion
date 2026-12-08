@@ -216,4 +216,41 @@ namespace CheckSums {
     static_assert(noexcept(std::array<uint8_t, 4u>{}));
     static_assert(noexcept(CheckSumCombine(std::declval<uint32_t&>(), DummyCombinable{})));
     static_assert(all_noexcept_combinable<int, DummyCombinable>);
+
+    constexpr std::array<std::pair<std::string_view, std::int64_t>, 16> test_data{{
+        {"alpha", 1l},
+        {"beta", 2l},
+        {"gamma", 3l},
+        {"delta", CHECKSUM_MODULUS + 1l},
+        {"delta", static_cast<int64_t>(CHECKSUM_MODULUS) + 1l},
+        {"epsilon", UINT_MAX + 2l},
+        {"zeta", CHECKSUM_MODULUS - 2l},
+        {"zeta", static_cast<int64_t>(CHECKSUM_MODULUS) - 2l},
+        {"eta", UINT_MAX - 1l},
+        {"eta", static_cast<int64_t>(UINT_MAX) - 1l},
+        {"iota", ULLONG_MAX},
+        {"iota", static_cast<int64_t>(ULLONG_MAX)},
+        {"kappa", INT_MAX},
+        {"kappa", static_cast<int64_t>(INT_MAX)},
+        {"lambda", UINT_MAX*100ul},
+        {"lambda", static_cast<int64_t>(UINT_MAX)*100l}
+        }};
+
+    static_assert(GetCheckSum(test_data[0]) == 526);
+    static_assert(GetCheckSum(test_data[1]) == 420);
+    static_assert(GetCheckSum(test_data[2]) == 525);
+    static_assert(GetCheckSum(test_data[3]) == 530);
+    static_assert(GetCheckSum(test_data[4]) == 530);
+    static_assert(GetCheckSum(test_data[5]) == 772);
+    static_assert(GetCheckSum(test_data[6]) == 440);
+    static_assert(GetCheckSum(test_data[7]) == 440);
+    static_assert(GetCheckSum(test_data[8]) == 4967613);
+    static_assert(GetCheckSum(test_data[9]) == 4967613);
+    static_assert(GetCheckSum(test_data[10]) == 436);
+    static_assert(GetCheckSum(test_data[11]) == 436);
+    static_assert(GetCheckSum(test_data[12]) == 7484179);
+    static_assert(GetCheckSum(test_data[13]) == 7484179);
+    static_assert(GetCheckSum(test_data[14]) == 4967813);
+    static_assert(GetCheckSum(test_data[15]) == 6730117);
+    static_assert(GetCheckSum(test_data) == 6606585);
 }
