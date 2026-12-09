@@ -24,6 +24,7 @@ add_dependencies(unittest
 
 set(FO_TEST_UTIL
     TestPathOptions
+    TestCheckSums
 )
 
 foreach(_TEST ${FO_TEST_UTIL})
