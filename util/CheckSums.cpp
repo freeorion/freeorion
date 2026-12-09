@@ -3,7 +3,8 @@
 #if __has_include(<bit>)
 #  include <bit>
 #endif
-#include <float.h>
+#include <cfloat>
+#include <vector>
 
 namespace CheckSums {
     static_assert(!abs(false));
@@ -245,4 +246,8 @@ namespace CheckSums {
                               test_data[3], test_data[2], test_data[1], test_data[0], 8u) == 3703531);
     static_assert(GetCheckSum(test_data[1], test_data[2], test_data[6], test_data[5],
                               test_data[0], test_data[3], test_data[7], test_data[4], 8u) == 3703531);
+#if defined(__cpp_lib_constexpr_vector)
+    static_assert(GetCheckSum(std::vector(test_data.begin(), test_data.end())) == 3703531);
+    static_assert(GetCheckSum(std::vector(test_data.rbegin(), test_data.rend())) == 3703531);
+#endif
 }
