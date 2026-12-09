@@ -895,7 +895,11 @@ void CUIEdit::CompleteConstruction() {
     SetHiliteColor(ClientUI::EditHiliteColor());
 
     HotkeyManager& hkm = HotkeyManager::GetManager();
-    auto fx = boost::bind(&CUIEdit::AutoComplete, this);
+    auto shared_this = dynamic_pointer_cast<CUIEdit>(shared_from_this());
+    auto fx = [weak_this = std::weak_ptr<CUIEdit>(std::move(shared_this))]() {
+        auto shared_this = weak_this.lock();
+        return shared_this && shared_this->AutoComplete();
+    };
     hkm.Connect(fx, "ui.autocomplete", FocusWindowCondition(weak_from_this()));
     hkm.RebuildShortcuts();
 
