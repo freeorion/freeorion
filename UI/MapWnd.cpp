@@ -7227,12 +7227,10 @@ bool MapWnd::ZoomToSystemWithWastedPP() {
 
 namespace {
     /// On when the MapWnd window is visible and not covered by one of the full screen covering windows
-    struct NotCoveredMapWndCondition {
-        NotCoveredMapWndCondition(const MapWnd& tg) : target(tg) {}
-        bool operator()() const
-        { return target.Visible() && !target.InResearchViewMode() && !target.InDesignViewMode(); };
-        const MapWnd& target;
-    };
+    bool NotCoveredMapWndCondition() {
+        const auto map_wnd = GetApp().GetUI().GetMapWndConst();
+        return map_wnd && map_wnd->Visible() && !map_wnd->InResearchViewMode() && !map_wnd->InDesignViewMode();
+    }
 }
 
 void MapWnd::ConnectKeyboardAcceleratorSignals() {
@@ -7265,23 +7263,23 @@ void MapWnd::ConnectKeyboardAcceleratorSignals() {
     hkm.Connect(boost::bind(&MapWnd::ShowMenu, this), "ui.gamemenu",
                 AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::KeyboardZoomIn, this), "ui.zoom.in",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::KeyboardZoomIn, this), "ui.zoom.in.alt",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::KeyboardZoomOut, this), "ui.zoom.out",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::KeyboardZoomOut, this), "ui.zoom.out.alt",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::ZoomToHomeSystem, this), "ui.map.system.zoom.home",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::ZoomToPrevSystem, this), "ui.map.system.zoom.prev",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::ZoomToNextSystem, this), "ui.map.system.zoom.next",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::ZoomToPrevOwnedSystem, this), "ui.map.system.owned.zoom.prev",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
     hkm.Connect(boost::bind(&MapWnd::ZoomToNextOwnedSystem, this), "ui.map.system.owned.zoom.next",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
 
     // the list of windows for which the fleet shortcuts are blacklisted.
     const std::array<std::weak_ptr<const GG::Wnd>, 3> bl = {m_research_wnd, m_production_wnd, m_design_wnd};
