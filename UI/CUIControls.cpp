@@ -954,6 +954,7 @@ void CUIEdit::KeyPress(GG::Key key, uint32_t key_code_point,
 
 void CUIEdit::AcceptPastedText(const std::string& text) {
     std::string text_copy;
+    text_copy.reserve(text.size());
     std::copy_if(text.begin(), text.end(), std::back_inserter(text_copy),
                  [this](char c) noexcept { return m_disallowed_chars.find(c) == std::string::npos; });
     GG::Edit::AcceptPastedText(text_copy);
@@ -993,13 +994,11 @@ void CUIEdit::Render() {
 ///////////////////////////////////////
 CensoredCUIEdit::CensoredCUIEdit(std::string str, char display_placeholder) :
     CUIEdit(str),
-    m_placeholder{display_placeholder},
+    m_placeholder{display_placeholder ? display_placeholder : '*'},
     m_raw_text(std::move(str))
 {
     SetName("CensoredCUIEdit");
     // TODO: allow multi-byte UTF-8 characters as placeholders, stored in a string...?
-    if (m_placeholder == 0)
-        m_placeholder = ' ';
 }
 
 void CensoredCUIEdit::RClick(GG::Pt pt, GG::Flags<GG::ModKey> mod_keys) {

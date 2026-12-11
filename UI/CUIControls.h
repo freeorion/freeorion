@@ -299,12 +299,10 @@ public:
     void SetText(std::string str) override;
     void AcceptPastedText(const std::string& text) override;
 
-protected:
-    char m_placeholder = '*';
-
 private:
     void ClearSelected();
 
+    const char m_placeholder = '*';
     std::string m_raw_text;
 };
 
