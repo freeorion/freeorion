@@ -265,7 +265,7 @@ private:
 
     Connections                                           m_connections;
     std::map<std::string, GG::GUI::AcceleratorSignalType> m_signals;
-    std::set<boost::signals2::scoped_connection>          m_internal_connections;
+    std::vector<boost::signals2::scoped_connection>       m_internal_connections;
 };
 
 #endif
