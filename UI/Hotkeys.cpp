@@ -281,6 +281,7 @@ HotkeyManager& HotkeyManager::GetManager()
 
 void HotkeyManager::RebuildShortcuts() {
     m_internal_connections.clear(); // should disconnect scoped connections
+    m_internal_connections.reserve(m_connections.size());
 
     /// @todo Disable the shortcuts that we've enabled so far ? Is it
     /// really necessary ? An unconnected signal should simply be
@@ -289,12 +290,12 @@ void HotkeyManager::RebuildShortcuts() {
     // Now, build up again all the shortcuts
     GG::GUI* gui = GG::GUI::GetGUI();
     if (!gui) return;
-    for (auto& entry : m_connections) {
-        const Hotkey& hk = Hotkey::NamedHotkey(entry.first);
+    for (const auto& key : m_connections | range_keys) {
+        const Hotkey& hk = Hotkey::NamedHotkey(key);
 
         gui->SetAccelerator(hk.m_key, hk.m_mod_keys);
 
-        m_internal_connections.insert(gui->AcceleratorSignal(hk.m_key, hk.m_mod_keys).connect(
+        m_internal_connections.push_back(gui->AcceleratorSignal(hk.m_key, hk.m_mod_keys).connect(
             boost::bind(&HotkeyManager::ProcessNamedShortcut, this, hk.m_name, hk.m_key, hk.m_mod_keys)));
     }
 }
