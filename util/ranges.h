@@ -178,11 +178,12 @@ template <typename T, std::size_t E, typename... Args>
 inline const auto range_copy_if(std::span<T, E> s, Args&&... args)
 { return std::copy_if(std::begin(s), std::end(s), std::forward<Args>(args)...); }
 
+// can't use std::min/max_element because libc++ requires forward iterators, which boost range adapters don't model
+template <typename... Args>
+inline auto range_max_element(Args&&... args) { return boost::range::max_element(std::forward<Args>(args)...); }
+template <typename... Args>
+inline auto range_min_element(Args&&... args) { return boost::range::min_element(std::forward<Args>(args)...); }
 
-template <typename Rng, typename... Args>
-inline auto range_max_element(Rng&& rng, Args&&... args) { return std::max_element(std::begin(rng), std::end(rng), std::forward<Args>(args)...); }
-template <typename Rng, typename... Args>
-inline auto range_min_element(Rng&& rng, Args&&... args) { return std::min_element(std::begin(rng), std::end(rng), std::forward<Args>(args)...); }
 template <typename Rng>
 inline auto range_end(Rng&& rng) { return std::end(rng); }
 template <typename Rng, typename... Args>
@@ -202,7 +203,7 @@ struct range_drop {
 inline auto constexpr operator|(auto&& r, range_drop drop) {
     auto begin_it = r.begin();
     const auto end_it = r.end();
-    const auto sz = static_cast<std::size_t>(boost::distance(r));
+    const auto sz = static_cast<std::size_t>(range_distance(r));
     std::advance(begin_it, std::min(sz, drop.drop));
     using it_t = std::decay_t<decltype(begin_it)>;
     return boost::iterator_range<it_t>(begin_it, end_it);
