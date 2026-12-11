@@ -324,9 +324,13 @@ namespace {
     { Sound::GetSound().PlaySound(GetOptionsDB().Get<std::filesystem::path>("ui.button.turn.press.sound.path"), true); }
 
     bool ToggleBoolOption(const std::string& option_name) {
-        const bool initially_enabled = GetOptionsDB().Get<bool>(option_name);
-        GetOptionsDB().Set(option_name, !initially_enabled);
-        return !initially_enabled;
+        try {
+            const bool initially_enabled = GetOptionsDB().Get<bool>(option_name);
+            GetOptionsDB().Set(option_name, !initially_enabled);
+            return !initially_enabled;
+        } catch (...) {
+            return false;
+        }
     }
 
     void ShowTurnButtonPopup(std::shared_ptr<GG::Button> turn_btn,
@@ -7227,87 +7231,97 @@ bool MapWnd::ZoomToSystemWithWastedPP() {
 
 namespace {
     /// On when the MapWnd window is visible and not covered by one of the full screen covering windows
-    struct NotCoveredMapWndCondition {
-        NotCoveredMapWndCondition(const MapWnd& tg) : target(tg) {}
-        bool operator()() const
-        { return target.Visible() && !target.InResearchViewMode() && !target.InDesignViewMode(); };
-        const MapWnd& target;
-    };
+    bool NotCoveredMapWndCondition() {
+        const auto map_wnd = GetApp().GetUI().GetMapWndConst();
+        return map_wnd && map_wnd->Visible() && !map_wnd->InResearchViewMode() && !map_wnd->InDesignViewMode();
+    }
 }
 
 void MapWnd::ConnectKeyboardAcceleratorSignals() {
     HotkeyManager& hkm = HotkeyManager::GetManager();
 
-    hkm.Connect(boost::bind(&MapWnd::ReturnToMap, this), "ui.map.open",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::EndTurn, this), "ui.turn.end",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ToggleSitRep, this), "ui.map.sitrep",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect([this]() { return ToggleResearch(GetApp().GetContext()); }, "ui.research",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ToggleProduction, this), "ui.production",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ToggleGovernment, this), "ui.government",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ToggleDesign, this), "ui.design",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ToggleObjects, this), "ui.map.objects",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ToggleMessages, this), "ui.map.messages",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ToggleEmpires, this), "ui.map.empires",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::TogglePedia, this), "ui.pedia",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ShowGraphs, this), "ui.map.graphs",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ShowMenu, this), "ui.gamemenu",
-                AndCondition(VisibleWindowCondition(this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::KeyboardZoomIn, this), "ui.zoom.in",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::KeyboardZoomIn, this), "ui.zoom.in.alt",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::KeyboardZoomOut, this), "ui.zoom.out",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::KeyboardZoomOut, this), "ui.zoom.out.alt",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToHomeSystem, this), "ui.map.system.zoom.home",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToPrevSystem, this), "ui.map.system.zoom.prev",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToNextSystem, this), "ui.map.system.zoom.next",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToPrevOwnedSystem, this), "ui.map.system.owned.zoom.prev",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToNextOwnedSystem, this), "ui.map.system.owned.zoom.next",
-                AndCondition(NotCoveredMapWndCondition(*this), NoModalWndsOpenCondition));
+    const std::weak_ptr<MapWnd> weak_this = std::dynamic_pointer_cast<MapWnd>(shared_from_this());
+  
+    const auto weak_bind_this = [weak_this](auto func, auto... args) { // args passed by value
+        static_assert(std::is_invocable_r_v<bool, decltype(func), MapWnd*, decltype(args)...>);
+        return [weak_this, func, args...]() -> bool {
+            auto shared = weak_this.lock();
+            return shared && std::invoke(func, shared.get(), args...);
+        };
+    };
+
+    static constexpr auto toggle_research = [](auto* mapwnd) { return mapwnd && mapwnd->ToggleResearch(GetApp().GetContext()); };
+
+    hkm.Connect(weak_bind_this(&MapWnd::ReturnToMap), "ui.map.open",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::EndTurn), "ui.turn.end",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ToggleSitRep), "ui.map.sitrep",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(toggle_research), "ui.research",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ToggleProduction), "ui.production",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ToggleGovernment), "ui.government",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ToggleDesign), "ui.design",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ToggleObjects), "ui.map.objects",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ToggleMessages), "ui.map.messages",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ToggleEmpires), "ui.map.empires",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::TogglePedia), "ui.pedia",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ShowGraphs), "ui.map.graphs",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ShowMenu), "ui.gamemenu",
+                AndCondition(VisibleWindowCondition(weak_from_this()), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::KeyboardZoomIn), "ui.zoom.in",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::KeyboardZoomIn), "ui.zoom.in.alt",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::KeyboardZoomOut), "ui.zoom.out",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::KeyboardZoomOut), "ui.zoom.out.alt",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToHomeSystem), "ui.map.system.zoom.home",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToPrevSystem), "ui.map.system.zoom.prev",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToNextSystem), "ui.map.system.zoom.next",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToPrevOwnedSystem), "ui.map.system.owned.zoom.prev",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToNextOwnedSystem), "ui.map.system.owned.zoom.next",
+                AndCondition(NotCoveredMapWndCondition, NoModalWndsOpenCondition));
 
     // the list of windows for which the fleet shortcuts are blacklisted.
-    std::array<const GG::Wnd*, 3> bl = {m_research_wnd.get(), m_production_wnd.get(), m_design_wnd.get()};
+    const std::array<std::weak_ptr<const GG::Wnd>, 3> bl = {m_research_wnd, m_production_wnd, m_design_wnd};
 
-    hkm.Connect(boost::bind(&MapWnd::ZoomToPrevFleet, this), "ui.map.fleet.zoom.prev",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToNextFleet, this), "ui.map.fleet.zoom.next",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToPrevIdleFleet, this), "ui.map.fleet.idle.zoom.prev",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::ZoomToNextIdleFleet, this), "ui.map.fleet.idle.zoom.next",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToPrevFleet), "ui.map.fleet.zoom.prev",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToNextFleet), "ui.map.fleet.zoom.next",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToPrevIdleFleet), "ui.map.fleet.idle.zoom.prev",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::ZoomToNextIdleFleet), "ui.map.fleet.idle.zoom.next",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
 
-    hkm.Connect(boost::bind(&MapWnd::PanX, this, GG::X(50)),   "ui.pan.right",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::PanX, this, GG::X(-50)),  "ui.pan.left",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::PanY, this, GG::Y(50)),   "ui.pan.down",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&MapWnd::PanY, this, GG::Y(-50)),  "ui.pan.up",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::PanX, GG::X(50)),   "ui.pan.right",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::PanX, GG::X(-50)),  "ui.pan.left",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::PanY, GG::Y(50)),   "ui.pan.down",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
+    hkm.Connect(weak_bind_this(&MapWnd::PanY, GG::Y(-50)),  "ui.pan.up",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
 
-    hkm.Connect(boost::bind(&ToggleBoolOption, "ui.map.scale.legend.shown"), "ui.map.scale.legend",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
-    hkm.Connect(boost::bind(&ToggleBoolOption, "ui.map.scale.circle.shown"), "ui.map.scale.circle",
-                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(this)), NoModalWndsOpenCondition));
+    hkm.Connect([]() { return ToggleBoolOption("ui.map.scale.legend.shown"); }, "ui.map.scale.legend",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
+    hkm.Connect([]() { return ToggleBoolOption("ui.map.scale.circle.shown"); }, "ui.map.scale.circle",
+                AndCondition(OrCondition(InvisibleWindowCondition(bl), VisibleWindowCondition(weak_this)), NoModalWndsOpenCondition));
 
     hkm.RebuildShortcuts();
 }

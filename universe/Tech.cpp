@@ -68,7 +68,7 @@ namespace {
         if (min_cost_it == costs_rng.end() || !std::isfinite(*min_cost_it))
             return nullptr;
 
-        const auto idx = range_distance(costs_rng.begin(), min_cost_it);
+        const auto idx = std::distance(costs_rng.begin(), min_cost_it);
         return next_techs[idx];
     }
 }
