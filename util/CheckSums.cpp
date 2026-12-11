@@ -3,7 +3,8 @@
 #if __has_include(<bit>)
 #  include <bit>
 #endif
-#include <float.h>
+#include <cfloat>
+#include <vector>
 
 namespace CheckSums {
     static_assert(!abs(false));
@@ -216,4 +217,37 @@ namespace CheckSums {
     static_assert(noexcept(std::array<uint8_t, 4u>{}));
     static_assert(noexcept(CheckSumCombine(std::declval<uint32_t&>(), DummyCombinable{})));
     static_assert(all_noexcept_combinable<int, DummyCombinable>);
+
+    constexpr std::array<std::pair<std::string_view, std::uint64_t>, 8> test_data{{
+        {"alpha", 1ll},
+        {"delta", static_cast<uint64_t>(CHECKSUM_MODULUS) + 1ll},
+        {"epsilon", static_cast<uint64_t>(UINT_MAX) + 2ll},
+        {"zeta", static_cast<uint64_t>(CHECKSUM_MODULUS) - 2ll},
+        {"eta", static_cast<uint64_t>(UINT_MAX) - 1ll},
+        {"iota", static_cast<uint64_t>(ULLONG_MAX)},
+        {"kappa", static_cast<uint64_t>(INT_MAX)},
+        {"lambda", static_cast<uint64_t>(UINT_MAX)*100ll}
+    }};
+
+    static_assert(GetCheckSum(test_data[0]) == 526);
+    static_assert(GetCheckSum(test_data[1]) == 530);
+    static_assert(GetCheckSum(test_data[2]) == 4968068);
+    static_assert(GetCheckSum(test_data[3]) == 440);
+    static_assert(GetCheckSum(test_data[4]) == 4967613);
+    static_assert(GetCheckSum(test_data[5]) == 9552050);
+    static_assert(GetCheckSum(test_data[6]) == 7484179);
+    static_assert(GetCheckSum(test_data[7]) == 6730117);
+    static_assert(GetCheckSum(test_data) == 3703531);
+    static_assert(GetCheckSum(test_data[0], test_data[1], test_data[2], test_data[3],
+                              test_data[4], test_data[5], test_data[6], test_data[7], 8u) == 3703531);
+    static_assert(GetCheckSum(test_data[7], test_data[6], test_data[2], test_data[4],
+                              test_data[3], test_data[1], test_data[5], test_data[0], 8u) == 3703531);
+    static_assert(GetCheckSum(test_data[7], test_data[6], test_data[5], test_data[4],
+                              test_data[3], test_data[2], test_data[1], test_data[0], 8u) == 3703531);
+    static_assert(GetCheckSum(test_data[1], test_data[2], test_data[6], test_data[5],
+                              test_data[0], test_data[3], test_data[7], test_data[4], 8u) == 3703531);
+#if defined(__cpp_lib_constexpr_vector)
+    static_assert(GetCheckSum(std::vector(test_data.begin(), test_data.end())) == 3703531);
+    static_assert(GetCheckSum(std::vector(test_data.rbegin(), test_data.rend())) == 3703531);
+#endif
 }
