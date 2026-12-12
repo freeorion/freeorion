@@ -1,10 +1,15 @@
 extends Button
 
+# CUIStateButton with CUIRadioRepresenter
+
 const CTRL_BORDER_STYLE := preload("res://assets/resources/ButtonNormal.tres")
 const CTRL_BORDER_DISABLED_STYLE := preload("res://assets/resources/ButtonDisabled.tres")
 const WND_BG_STYLE := preload("res://assets/resources/WndOuter.tres")
 
 const STATE_BUTTON_BRIGHTENING_SCALE_FACTOR := 1.25
+
+# amount to move clr in the direction of gray
+const DISABLED_COLOR_GRAY_FACTOR := 0.75
 
 const BORDER_COLOR := CTRL_BORDER_STYLE.border_color
 const DISABLED_BORDER_COLOR := CTRL_BORDER_DISABLED_STYLE.border_color
@@ -18,6 +23,10 @@ const WINDOW_BG_COLOR := Color(
 	WND_BG_STYLE.bg_color.r, WND_BG_STYLE.bg_color.g, WND_BG_STYLE.bg_color.b, 1
 )
 
+# ClientUI::StateButtonColor()
+const CHECKED_INSIDE_COLOR := Color(0, 127.0 / 255.0, 0, 1)
+
+@export var checked := false
 var _hovered := false
 
 @onready var _font_size: float = get_theme_font_size("font_size", "Button")
@@ -44,14 +53,30 @@ func _on_pressed() -> void:
 	$Click.play()
 
 
+# Analogue of GG::DisabledColor()
+static func _disabled_color(clr: Color) -> Color:
+	var retval := clr.lerp(DISABLED_BORDER_COLOR, DISABLED_COLOR_GRAY_FACTOR)
+	retval.a = clr.a  # lerp() blends alpha too; GG::DisabledColor() keeps it.
+	return retval
+
+
 func _draw() -> void:
 	var center := Vector2(_radius, size.y * 0.5)
 
-	var border := BORDER_COLOR
+	# CUIRadioRepresenter::Render().
+	var color_to_use := _disabled_color(CHECKED_INSIDE_COLOR) if disabled else CHECKED_INSIDE_COLOR
+	var border_color_to_use := BORDER_COLOR
 	if disabled:
-		border = DISABLED_BORDER_COLOR
+		border_color_to_use = DISABLED_BORDER_COLOR
 	elif _hovered:
-		border = HOVER_BORDER_COLOR
+		border_color_to_use = HOVER_BORDER_COLOR
 
-	draw_circle(center, _radius, border)
+	# Outer ring: FlatCircle(bn_ul, bn_lr, GG::CLR_ZERO, border_color_to_use, 1)
+	draw_circle(center, _radius, border_color_to_use)
 	draw_circle(center, _radius - 1.0, WINDOW_BG_COLOR)
+
+	if checked:
+		var inside_color := color_to_use
+		draw_circle(center, _radius - 4.0, inside_color)
+	else:
+		pass
