@@ -1,5 +1,6 @@
-[gd_scene load_steps=6 format=3 uid="uid://cmev1o4xqk6yo"]
+[gd_scene load_steps=7 format=3 uid="uid://cmev1o4xqk6yo"]
 
+[ext_resource type="Script" uid="uid://bbugbipdgat1a" path="res://ServerConnectWnd.gd" id="1_feyjp"]
 [ext_resource type="StyleBox" uid="uid://mo35a1kan85v" path="res://assets/resources/WndInner.tres" id="1_pmgsy"]
 [ext_resource type="StyleBox" uid="uid://dax41f3qka5ho" path="res://assets/resources/EditDisabled.tres" id="2_p1mh8"]
 [ext_resource type="StyleBox" uid="uid://cosc8rw8j2h0n" path="res://assets/resources/EditFocus.tres" id="2_qj1oa"]
@@ -8,29 +9,30 @@
 
 [node name="ServerConnectWnd" type="VBoxContainer"]
 auto_translate_mode = 1
+script = ExtResource("1_feyjp")
 
 [node name="Label" type="Label" parent="."]
 layout_mode = 2
 text = "SCONNECT_WINDOW_TITLE"
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="Inner" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = ExtResource("1_pmgsy")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Inner"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="PlayerNameHBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer"]
+[node name="PlayerNameHBoxContainer" type="HBoxContainer" parent="Inner/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="PlayerNameLabel" type="Label" parent="PanelContainer/VBoxContainer/PlayerNameHBoxContainer"]
+[node name="PlayerNameLabel" type="Label" parent="Inner/VBoxContainer/PlayerNameHBoxContainer"]
 layout_mode = 2
 text = "PLAYER_NAME_LABEL"
 
-[node name="PlayerNameEdit" type="LineEdit" parent="PanelContainer/VBoxContainer/PlayerNameHBoxContainer"]
+[node name="PlayerNameEdit" type="LineEdit" parent="Inner/VBoxContainer/PlayerNameHBoxContainer"]
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
@@ -38,18 +40,21 @@ theme_override_styles/focus = ExtResource("2_qj1oa")
 theme_override_styles/read_only = ExtResource("2_p1mh8")
 theme_override_styles/normal = ExtResource("2_van7o")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Inner/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="HostOrJoinVBoxContainer" type="VBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer"]
+[node name="HostOrJoinVBoxContainer" type="VBoxContainer" parent="Inner/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="HostRadioStateButton" parent="PanelContainer/VBoxContainer/HBoxContainer/HostOrJoinVBoxContainer" instance=ExtResource("5_bw724")]
+[node name="HostRadioStateButton" parent="Inner/VBoxContainer/HBoxContainer/HostOrJoinVBoxContainer" instance=ExtResource("5_bw724")]
 layout_mode = 2
 text = "HOST_GAME_BN"
 
-[node name="JoinRadioStateButton" parent="PanelContainer/VBoxContainer/HBoxContainer/HostOrJoinVBoxContainer" instance=ExtResource("5_bw724")]
+[node name="JoinRadioStateButton" parent="Inner/VBoxContainer/HBoxContainer/HostOrJoinVBoxContainer" instance=ExtResource("5_bw724")]
 layout_mode = 2
 text = "JOIN_GAME_BN"
+
+[connection signal="pressed" from="Inner/VBoxContainer/HBoxContainer/HostOrJoinVBoxContainer/HostRadioStateButton" to="." method="_on_host_pressed"]
+[connection signal="pressed" from="Inner/VBoxContainer/HBoxContainer/HostOrJoinVBoxContainer/JoinRadioStateButton" to="." method="_on_join_pressed"]
