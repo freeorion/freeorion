@@ -119,7 +119,7 @@ private:
     std::vector<std::string>          m_prerequisites;
     std::vector<UnlockableItem>       m_unlocked_items;
     std::string                       m_graphic;
-    std::vector<std::string>          m_unlocked_techs;
+    mutable std::vector<std::string>  m_unlocked_techs;
 
     friend class TechManager;
 };
@@ -147,7 +147,7 @@ namespace CheckSums {
     given a set of currently-known techs. */
 class FO_COMMON_API TechManager {
 public:
-    using TechContainer = boost::container::flat_map<std::string, Tech, std::less<>>;
+    using TechContainer = ContentMap<Tech>;
     using const_iterator = TechContainer::const_iterator;
     using iterator = TechContainer::const_iterator;
     using TechCategoryContainer = boost::container::flat_map<std::string, TechCategory, std::less<>>;
