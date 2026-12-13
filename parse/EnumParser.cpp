@@ -98,9 +98,9 @@ namespace parse {
         capture_result_enum_grammar::base_type(rule, "capture_result_enum_grammar")
     {
         rule
-            =   tok.Capture_            [ _val = CaptureResult::CR_CAPTURE ]
-            |   tok.Retain_             [ _val = CaptureResult::CR_RETAIN ]
-            |   tok.Destroy_            [ _val = CaptureResult::CR_DESTROY ]
+            = //tok.Capture_            [ _val = CaptureResult::CR_CAPTURE ]
+         // |   tok.Retain_             [ _val = CaptureResult::CR_RETAIN ]
+         /* | */tok.Destroy_            [ _val = CaptureResult::CR_DESTROY ]
         ;
     }
 

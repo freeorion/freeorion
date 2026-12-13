@@ -119,9 +119,9 @@ BOOST_FIXTURE_TEST_SUITE(TestEnumParser, EnumParserFixture)
 
 BOOST_AUTO_TEST_CASE(CaptureResultParser) {
     // XXX: No enum number value to validate enum coverage.
-    CHECK_ENUM_AND_RESULT("Capture", CaptureResult::CR_CAPTURE, CaptureResult, parse::capture_result_enum_grammar);
+    //CHECK_ENUM_AND_RESULT("Capture", CaptureResult::CR_CAPTURE, CaptureResult, parse::capture_result_enum_grammar);
     CHECK_ENUM_AND_RESULT("Destroy", CaptureResult::CR_DESTROY, CaptureResult, parse::capture_result_enum_grammar);
-    CHECK_ENUM_AND_RESULT("Retain", CaptureResult::CR_RETAIN, CaptureResult, parse::capture_result_enum_grammar);
+    //CHECK_ENUM_AND_RESULT("Retain", CaptureResult::CR_RETAIN, CaptureResult, parse::capture_result_enum_grammar);
     CHECK_FAILED_ENUM(CaptureResult, parse::capture_result_enum_grammar);
 }
 
