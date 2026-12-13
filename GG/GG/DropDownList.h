@@ -165,13 +165,11 @@ public:
 
     void SetInteriorColor(Clr c) noexcept;      ///< sets the color painted into the client area of the control
 
-    /** sets the style flags for the list to \a s (invalidates currently
-        selected item). \see GG::ListBoxStyle */
-    void SetStyle(Flags<ListBoxStyle> s);
+    void SetStyle(Flags<ListBoxStyle> s);       ///< sets the style flags for the list to \a s (invalidates currently selected item). \see GG::ListBoxStyle
 
-    void SetNumCols(std::size_t n);      ///< sets the number of columns in each list item to \a n; if no column widths exist before this call, proportional widths are calulated and set, otherwise no column widths are set
-    void SetSortCol(std::size_t n);      ///< sets the index of the column used to sort rows when sorting is enabled (invalidates currently selected item); not range-checked
-    void SetColWidth(std::size_t n, X w);///< sets the width of column \n to \a w; not range-checked
+    void SetNumCols(uint8_t n);                 ///< sets the number of columns in each list item to \a n; if no column widths exist before this call, proportional widths are calulated and set, otherwise no column widths are set
+    void SetSortCol(uint8_t n);                 ///< sets the index of the column used to sort rows when sorting is enabled (invalidates currently selected item); not range-checked
+    void SetColWidth(uint8_t n, X w);           ///< sets the width of column \n to \a w; not range-checked
 
     /** Fixes the column widths; by default, an empty list will take on the
         number of columns of its first added row. \note The number of columns
@@ -188,14 +186,13 @@ public:
         managed by ListBox. */
     void ManuallyManageColProps();
 
-    void SetColAlignment(std::size_t n, Alignment align); ///< sets the alignment of column \a n to \a align; not range-checked
-    void SetRowAlignment(iterator it, Alignment align);   ///< sets the alignment of the Row at row index \a n to \a align; not range-checked
+    void SetColAlignment(uint8_t n, Alignment align);   ///< sets the alignment of column \a n to \a align; not range-checked
+    void SetRowAlignment(iterator it, Alignment align); ///< sets the alignment of the Row at row index \a n to \a align; not range-checked
 
     /** Sets the stretch of column \a n to \a stretch; not range-checked */
-    void SetColStretch(std::size_t n, double stretch);
+    void SetColStretch(uint8_t n, double stretch);
 
-    /** Sets whether to normalize rows when inserted (true) or leave them as
-      * they are. */
+    /** Sets whether to normalize rows when inserted (true) or leave them as they are. */
     void NormalizeRowsOnInsert(bool enable = true);
 
     /** Set the drop down list to only mouse scroll if it is dropped. */
