@@ -577,8 +577,6 @@ BOOST_AUTO_TEST_CASE(parse_buildings) {
 
     const auto& building = building_it->second;
 
-    BOOST_REQUIRE(building);
-
     std::set<std::string> test_tags{};
 
     const BuildingType test_building{
@@ -682,17 +680,17 @@ BOOST_AUTO_TEST_CASE(parse_buildings) {
         BuildingType::SubType::NONE
     };
 
-    BOOST_CHECK_EQUAL(test_building.Name(), building->Name());
-    BOOST_CHECK_EQUAL(test_building.Description(), building->Description());
-    BOOST_CHECK_EQUAL(test_building.ProductionCostTimeLocationInvariant(), building->ProductionCostTimeLocationInvariant());
-    BOOST_CHECK((*test_building.Cost()) == (*building->Cost()));
-    BOOST_CHECK((*test_building.Time()) == (*building->Time()));
-    BOOST_CHECK_EQUAL(test_building.Producible(), building->Producible());
-    BOOST_CHECK(test_building.ProductionMeterConsumption() == building->ProductionMeterConsumption());
-    BOOST_CHECK(test_building.ProductionSpecialConsumption() == building->ProductionSpecialConsumption());
-    BOOST_CHECK(test_building.Tags() == building->Tags());
+    BOOST_CHECK_EQUAL(test_building.Name(), building.Name());
+    BOOST_CHECK_EQUAL(test_building.Description(), building.Description());
+    BOOST_CHECK_EQUAL(test_building.ProductionCostTimeLocationInvariant(), building.ProductionCostTimeLocationInvariant());
+    BOOST_CHECK((*test_building.Cost()) == (*building.Cost()));
+    BOOST_CHECK((*test_building.Time()) == (*building.Time()));
+    BOOST_CHECK_EQUAL(test_building.Producible(), building.Producible());
+    BOOST_CHECK(test_building.ProductionMeterConsumption() == building.ProductionMeterConsumption());
+    BOOST_CHECK(test_building.ProductionSpecialConsumption() == building.ProductionSpecialConsumption());
+    BOOST_CHECK(test_building.Tags() == building.Tags());
 
-    const Condition::And* location_cond = dynamic_cast<const Condition::And*>(building->Location());
+    const Condition::And* location_cond = dynamic_cast<const Condition::And*>(building.Location());
     BOOST_REQUIRE(location_cond != nullptr);
     const auto location_conds = location_cond->OperandsRaw();
     BOOST_REQUIRE_EQUAL(4, location_conds.size());
@@ -720,17 +718,17 @@ BOOST_AUTO_TEST_CASE(parse_buildings) {
     BOOST_CHECK_EQUAL(5108, test_location_conds[2]->GetCheckSum());
     BOOST_CHECK_EQUAL(1913, test_location_conds[3]->GetCheckSum());
 
-    BOOST_CHECK((*test_building.Location()) == (*building->Location()));
-    BOOST_CHECK_EQUAL(test_building.Location()->GetCheckSum(), building->Location()->GetCheckSum());
-    BOOST_CHECK((*test_building.EnqueueLocation()) == (*building->EnqueueLocation()));
-    BOOST_REQUIRE_EQUAL(test_building.Effects().size(), building->Effects().size());
-    BOOST_CHECK(test_building.Effects() == building->Effects());
-    BOOST_CHECK(test_building.Effects()[0] == building->Effects()[0]);
-    BOOST_CHECK_EQUAL(test_building.Effects()[0].GetCheckSum(), building->Effects()[0].GetCheckSum());
-    BOOST_CHECK(test_building.Effects()[1] == building->Effects()[1]);
-    BOOST_CHECK_EQUAL(test_building.Effects()[1].GetCheckSum(), building->Effects()[1].GetCheckSum());
-    BOOST_CHECK_EQUAL(test_building.Icon(), building->Icon());
-    BOOST_CHECK_EQUAL(test_building.GetCheckSum(), building->GetCheckSum());
+    BOOST_CHECK((*test_building.Location()) == (*building.Location()));
+    BOOST_CHECK_EQUAL(test_building.Location()->GetCheckSum(), building.Location()->GetCheckSum());
+    BOOST_CHECK((*test_building.EnqueueLocation()) == (*building.EnqueueLocation()));
+    BOOST_REQUIRE_EQUAL(test_building.Effects().size(), building.Effects().size());
+    BOOST_CHECK(test_building.Effects() == building.Effects());
+    BOOST_CHECK(test_building.Effects()[0] == building.Effects()[0]);
+    BOOST_CHECK_EQUAL(test_building.Effects()[0].GetCheckSum(), building.Effects()[0].GetCheckSum());
+    BOOST_CHECK(test_building.Effects()[1] == building.Effects()[1]);
+    BOOST_CHECK_EQUAL(test_building.Effects()[1].GetCheckSum(), building.Effects()[1].GetCheckSum());
+    BOOST_CHECK_EQUAL(test_building.Icon(), building.Icon());
+    BOOST_CHECK_EQUAL(test_building.GetCheckSum(), building.GetCheckSum());
 }
 
 BOOST_AUTO_TEST_CASE(parse_empire_statistics) {

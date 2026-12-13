@@ -26,7 +26,7 @@ extern "C" BOOST_SYMBOL_EXPORT PyObject* PyInit__buildings();
 namespace {
     DeclareThreadSafeLogger(parsing);
 
-    using start_rule_payload = std::map<std::string, std::unique_ptr<BuildingType>, std::less<>>;
+    using start_rule_payload = ContentMap<BuildingType>;
 
     struct py_grammar {
         const PythonParser& parser;
@@ -117,29 +117,28 @@ namespace {
             ));
         }
 
-        auto building_type = std::make_unique<BuildingType>(
-            std::string{name},
-            std::move(description),
-            CommonParams{
-                std::move(production_cost),
-                std::move(production_time),
-                producible,
-                tags, // TODO: make this parameter by value and move?
-                std::move(location),
-                std::move(effectsgroups),
-                {},
-                {},
-                std::move(enqueue_location)
-            },
-            capture_result,
-            std::move(icon),
-            subtype,
-            std::move(species)
-        );
-
         py_grammar& p = boost::python::extract<py_grammar&>(scope.attr("__grammar"))();
 
-        p.buildings.emplace(std::move(name), std::move(building_type));
+        auto name_copy{name};
+        p.buildings.emplace(std::piecewise_construct,
+                            std::forward_as_tuple(std::move(name_copy)),
+                            std::forward_as_tuple(std::move(name),
+                            std::move(description),
+                            CommonParams{
+                                std::move(production_cost),
+                                std::move(production_time),
+                                producible,
+                                tags, // TODO: make this parameter by value and move?
+                                std::move(location),
+                                std::move(effectsgroups),
+                                {},
+                                {},
+                                std::move(enqueue_location)
+                            },
+                            capture_result,
+                            std::move(icon),
+                            subtype,
+                            std::move(species)));
 
         return boost::python::object();
     }
@@ -170,7 +169,7 @@ namespace parse {
 
         TraceLogger(parsing) << "Start parsing FOCS for BuildingTypes: " << building_types.size();
         for (auto& [building_name, bt] : building_types)
-            TraceLogger(parsing) << "BuildingType " << building_name << " : " << bt->GetCheckSum() << "\n" << bt->Dump();
+            TraceLogger(parsing) << "BuildingType " << building_name << " : " << bt.GetCheckSum() << "\n" << bt.Dump();
         TraceLogger(parsing) << "End parsing FOCS for BuildingTypes" << building_types.size();
 
         success = file_success;

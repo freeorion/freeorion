@@ -197,10 +197,10 @@ BOOST_AUTO_TEST_CASE(parse_buildings_full) {
     if (const char *buildings_name = std::getenv("FO_CHECKSUM_BUILDINGS_NAME")) {
         const auto buildings_it = buildings.find(buildings_name);
         BOOST_REQUIRE_MESSAGE(buildings.end() != buildings_it, "Missing " << buildings_name);
-        BOOST_REQUIRE_EQUAL(buildings_name, buildings_it->second->Name());
+        BOOST_REQUIRE_EQUAL(buildings_name, buildings_it->second.Name());
 
         BOOST_TEST_MESSAGE("Dump " << buildings_name << ":");
-        DumpEntity(*(buildings_it->second));
+        DumpEntity(buildings_it->second);
 
         if (const char *buildings_checksum_str = std::getenv("FO_CHECKSUM_BUILDINGS_VALUE")) {
             uint32_t buildings_checksum = boost::lexical_cast<uint32_t>(buildings_checksum_str);
