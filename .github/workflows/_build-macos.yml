@@ -22,12 +22,14 @@ jobs:
       - name: Clean up Mono
         run: sudo ./.github/workflows/mono-uninstall.sh
       - name: Prepare ccache timestamp
+        if: ${{ !contains(inputs.os, 'intel') }}
         id: build-macos-ccache-timestamp
         shell: cmake -P {0}
         run: |
           string(TIMESTAMP current_date "%Y-%m-%d-%H;%M;%S" UTC)
           file(APPEND "$ENV{GITHUB_OUTPUT}" "timestamp=${current_date}")
       - name: Cache compilation
+        if: ${{ !contains(inputs.os, 'intel') }}
         uses: actions/cache@v3
         with:
           path: ~/Library/Caches/
@@ -35,6 +37,7 @@ jobs:
           restore-keys: |
             build-${{ inputs.os }}-ccache-
       - name: Show ccache statistics before build
+        if: ${{ !contains(inputs.os, 'intel') }}
         run: |
           export PATH="/usr/local/opt/ccache/libexec:$PATH"
           brew install ccache
@@ -42,12 +45,14 @@ jobs:
       - name: Configure
         run: |
           export PATH="/usr/local/opt/ccache/libexec:$PATH"
-          ccache --set-config=max_size=500M --set-config=sloppiness=file_macro,time_macros
-          ccache --zero-stats
+          if command -v ccache >/dev/null 2>&1; then
+            ccache --set-config=max_size=500M --set-config=sloppiness=file_macro,time_macros
+            ccache --zero-stats
+          fi
           mkdir build
           cd build
           alias cmake="/usr/local/bin/gtimeout 40m /usr/local/bin/cmake"
-          cmake -GXcode -DBUILD_TESTING=ON -DBUILD_CLIENT_GODOT=4 -DBoost_NO_BOOST_CMAKE=ON -DGLEW_USE_STATIC_LIBS=ON -DCMAKE_OSX_ARCHITECTURES=${{ inputs.os == 'macos-15-intel' && 'x86_64' || 'arm64' }} ..
+          cmake -GXcode -DBUILD_TESTING=ON -DBUILD_CLIENT_GODOT=4 -DBoost_NO_BOOST_CMAKE=ON -DGLEW_USE_STATIC_LIBS=ON -DCMAKE_OSX_ARCHITECTURES=${{ contains(inputs.os, 'intel') && 'x86_64' || 'arm64' }} ..
       - name: Build
         run: |
           export PATH="/usr/local/opt/ccache/libexec:$PATH"
@@ -74,8 +79,10 @@ jobs:
               exit 1
             fi
           done
-          ccache --cleanup
-          ccache --show-stats || true
+          if command -v ccache >/dev/null 2>&1; then
+            ccache --cleanup
+            ccache --show-stats || true
+          fi
       - name: Upload binaries only
         uses: actions/upload-artifact@v4
         if: ${{ inputs.weekly-deploy }}
