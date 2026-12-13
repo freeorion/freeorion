@@ -207,20 +207,8 @@ void PolicyManager::CheckPendingPolicies() const {
     auto parsed = WaitForPending(m_pending_types);
     if (!parsed)
         return;
-    auto parsed_vec{std::move(*parsed)};
-    if (parsed_vec.empty())
-        return;
-
-    std::sort(parsed_vec.begin(), parsed_vec.end(),
-              [](const auto& lhs, const auto& rhs) noexcept { return lhs.Name() < rhs.Name(); });
-
-    m_policies.reserve(parsed_vec.size());
-
-    for (auto& policy : parsed_vec) {
-        auto name{policy.Name()};
-
-        m_policies.emplace(std::move(name), std::move(policy));
-    }
+    
+    m_policies = std::move(*parsed);
 }
 
 uint32_t PolicyManager::GetCheckSum() const {
@@ -232,7 +220,7 @@ uint32_t PolicyManager::GetCheckSum() const {
     return retval;
 }
 
-void PolicyManager::SetPolicies(Pending::Pending<std::vector<Policy>>&& future)
+void PolicyManager::SetPolicies(Pending::Pending<ContentMap<Policy>>&& future)
 { m_pending_types = std::move(future); }
 
 ///////////////////////////////////////////////////////////
