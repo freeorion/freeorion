@@ -9,7 +9,6 @@
 #include "../util/i18n.h"
 
 #include <GG/StaticGraphic.h>
-#include <GG/DynamicGraphic.h>
 #include <GG/WndEvent.h>
 
 ////////////////////////////////////////////////
@@ -47,18 +46,6 @@ void FieldIcon::SizeMove(GG::Pt ul, GG::Pt lr) {
 
     const auto middle = GG::Pt(Width() / 2, Height() / 2);
     const auto SEL_IND_SIZE = Size();
-
-    // selection indicator
-    if (m_selected && m_selection_indicator) {
-        GG::Pt sel_ind_ul(static_cast<GG::X>(middle.x - SEL_IND_SIZE.x / 2.0),
-                          static_cast<GG::Y>(middle.y - SEL_IND_SIZE.y / 2.0));
-        m_selection_indicator->SizeMove(sel_ind_ul, sel_ind_ul + SEL_IND_SIZE);
-        AttachChild(m_selection_indicator);
-        m_selection_indicator->Show();
-    } else if (m_selection_indicator) {
-        DetachChild(m_selection_indicator);
-        m_selection_indicator->Hide();
-    }
 
     // mouseover indicator - attach / detach / show / hide done by MouseEnter and MouseLeave
     if (m_mouseover_indicator) {
@@ -132,11 +119,6 @@ void FieldIcon::MouseLeave() {
 
 void FieldIcon::MouseWheel(GG::Pt pt, int move, GG::Flags<GG::ModKey> mod_keys)
 { ForwardEventToParent(); }
-
-void FieldIcon::SetSelected(bool selected) {
-    m_selected = selected;
-    Resize(Size());
-}
 
 bool FieldIcon::InWindow(GG::Pt pt) const noexcept {
     // find if cursor is within required distance of centre of icon
