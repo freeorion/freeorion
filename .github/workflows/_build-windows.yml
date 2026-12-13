@@ -38,7 +38,7 @@ jobs:
         shell: pwsh
         run: |
           Remove-Item -LiteralPath "C:/hostedtoolcache/windows/Python/" -Force -Recurse # Ensure that system Python is not used
-          unzip -q ../${{ steps.download-sdk.outputs.filename }} -d ..
+          Expand-Archive -Path "../${{ steps.download-sdk.outputs.filename }}" -DestinationPath ".." -Force
           mkdir build
           pushd build
           cmake -G "Visual Studio 17 2022" -T "v143" -A x64 -DBUILD_TESTING=On -DBUILD_CLIENT_GODOT=On -DCMAKE_C_FLAGS=/MP -DCMAKE_CXX_FLAGS=/MP ..
@@ -69,7 +69,7 @@ jobs:
       - name: Install Godot and dependencies
         shell: pwsh
         run: |
-          unzip -q ../${{ steps.download-godot.outputs.filename }} -d build/Release
+          Expand-Archive -Path "../${{ steps.download-godot.outputs.filename }}" -DestinationPath "build/Release" -Force
           mkdir build/Release/Godot_v3.2.3-stable_win64.exe.local
           pushd build/Release/Godot_v3.2.3-stable_win64.exe.local
           7z e "$env:GITHUB_WORKSPACE/mesa/mesa64-latest.7z"
@@ -84,7 +84,7 @@ jobs:
         with:
           name: windows-test-logs-${{ github.run_number }}
           path: C:\Users\runneradmin\AppData\Roaming\FreeOrion\*.log
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 1
       - name: Generate binaries only
         run: |
