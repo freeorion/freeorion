@@ -29,6 +29,7 @@ namespace parse::detail {
 
     template<typename ... Types> struct is_map : std::false_type {};
     template<typename ... Types> struct is_map<std::map<Types...>> : std::true_type {};
+    template<typename ... Types> struct is_map<std::unordered_map<Types...>> : std::true_type {};
     template<typename ... Types> struct is_map<boost::container::flat_map<Types...>> : std::true_type {};
     template<typename ... Types> constexpr bool is_map_v = is_map<Types...>::value;
 

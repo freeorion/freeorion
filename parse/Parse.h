@@ -49,7 +49,7 @@ namespace parse {
     FO_PARSE_API std::map<std::string, std::unique_ptr<ValueRef::ValueRefBase>, std::less<>> named_value_refs(const PythonParser& parser, const std::filesystem::path& path, bool& success);
     FO_PARSE_API std::map<std::string, std::unique_ptr<Special>, std::less<>> specials(const std::filesystem::path& path);
 
-    /* P in policies<P> should be std::vector<Policy>. This avoids having to include
+    /* P in policies<P> should be ContentMap<Policy>. This avoids having to include
        the government header here. */
     template <typename P>
     FO_PARSE_API P policies(const std::filesystem::path& path);

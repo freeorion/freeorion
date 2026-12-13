@@ -86,14 +86,14 @@ public:
     
 
     //! sets types to the value of \p future
-    void SetPolicies(Pending::Pending<std::vector<Policy>>&& future);
+    void SetPolicies(Pending::Pending<ContentMap<Policy>>&& future);
 
 private:
     void CheckPendingPolicies() const;  //! Assigns any m_pending_types to m_policies.
 
     //! Future types being parsed by parser.  mutable so that it can
     //! be assigned to m_species_types when completed.
-    mutable std::optional<Pending::Pending<std::vector<Policy>>> m_pending_types = std::nullopt;
+    mutable std::optional<Pending::Pending<ContentMap<Policy>>> m_pending_types = std::nullopt;
 
     mutable PoliciesTypeMap m_policies;
 };

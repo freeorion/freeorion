@@ -393,14 +393,30 @@ BOOST_AUTO_TEST_CASE(parse_policies_full) {
 
     auto named_values = Pending::ParseSynchronously(parse::named_value_refs, parser, m_scripting_dir / "macros");
 
-    auto policies_p = Pending::StartAsyncParsing(parse::policies<std::vector<Policy>>, m_scripting_dir / "policies");
+    auto policies_p = Pending::StartAsyncParsing(parse::policies<ContentMap<Policy>>, m_scripting_dir / "policies");
     auto policies_opt = Pending::WaitForPendingUnlocked(std::move(policies_p));
 
     BOOST_REQUIRE(policies_opt);
 
     const auto policies = *std::move(policies_opt);
     BOOST_REQUIRE_EQUAL(52, policies.size());
+
+    DumpEntitiesList(policies);
+    if (const char *policy_name = std::getenv("FO_CHECKSUM_POLICIES_NAME")) {
+        const auto policy_it = policies.find(policy_name);
+        BOOST_REQUIRE_MESSAGE(policies.end() != policy_it, "Missing " << policy_name);
+        BOOST_REQUIRE_EQUAL(policy_name, policy_it->second.Name());
+
+        BOOST_TEST_MESSAGE("Dump " << policy_name << ":");
+        DumpEntity(policy_it->second);
+
+        if (const char *policy_checksum_str = std::getenv("FO_CHECKSUM_POLICIES_VALUE")) {
+            uint32_t policy_checksum = boost::lexical_cast<uint32_t>(policy_checksum_str);
+            uint32_t value{0};
+            CheckSums::CheckSumCombine(value, policy_it->second);
+            BOOST_REQUIRE_EQUAL(policy_checksum, value);
+        }
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-
