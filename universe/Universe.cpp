@@ -1782,7 +1782,7 @@ void Universe::GetEffectsAndTargets(std::map<int, Effect::SourcesEffectsTargetsA
             continue;
 
         DispatchEffectsGroupScopeEvaluations(EffectsCauseType::ECT_BUILDING, building_type_name,
-                                             source_objects, building_type->Effects(),
+                                             source_objects, building_type.Effects(),
                                              only_meter_effects,
                                              context, potential_targets,
                                              potential_ids_set,

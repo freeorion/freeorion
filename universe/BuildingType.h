@@ -4,6 +4,7 @@
 
 #include "CommonParams.h"
 #include "../util/AppInterface.h"
+#include "../util/ContentMap.h"
 #include "../util/Enum.h"
 #include "../util/Export.h"
 #include "../util/Pending.h"
@@ -167,7 +168,7 @@ private:
 //! Holds all FreeOrion BuildingType%s.  Types may be looked up by name.
 class BuildingTypeManager {
 public:
-    using container_type = std::map<std::string, std::unique_ptr<BuildingType>, std::less<>>;
+    using container_type = ContentMap<BuildingType>;
     using iterator = container_type::const_iterator;
     using const_iterator = iterator;
 

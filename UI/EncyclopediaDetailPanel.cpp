@@ -382,7 +382,7 @@ namespace {
         else if (dir_name == "ENC_BUILDING_TYPE") {
             for (const auto& [building_name, building_type] : GetBuildingTypeManager()) {
                 if (!exclude_custom_categories_from_dir_name ||
-                    !HasCustomCategory(building_type->Tags()))
+                    !HasCustomCategory(building_type.Tags()))
                 {
                     auto& us_name{UserString(building_name)};
                     retval.emplace_back(std::piecewise_construct,
@@ -743,7 +743,7 @@ namespace {
 
             // building types
             for (auto& [building_name, building_type] : GetBuildingTypeManager())
-                if (HasCustomCategory(building_type->Tags(), dir_name))
+                if (HasCustomCategory(building_type.Tags(), dir_name))
                     dir_entries.emplace_back(std::piecewise_construct,
                                              std::forward_as_tuple(UserString(building_name)),
                                              std::forward_as_tuple(VarText::BUILDING_TYPE_TAG, building_name));
