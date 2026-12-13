@@ -986,7 +986,33 @@ BOOST_AUTO_TEST_CASE(parse_policies) {
     BOOST_REQUIRE(policies_opt);
 
     const auto policies = *std::move(policies_opt);
-    BOOST_CHECK_EQUAL(0, policies.size());
+    BOOST_CHECK_EQUAL(1, policies.size());
+
+    const auto policies_it = policies.find("PLC_ARTISAN_WORKSHOPS");
+    BOOST_REQUIRE(policies_it != policies.end());
+
+    BOOST_CHECK_EQUAL("PLC_ARTISAN_WORKSHOPS", policies_it->first);
+
+    const auto& policy = policies_it->second;
+
+    BOOST_CHECK_EQUAL("PLC_ARTISAN_WORKSHOPS", policy.Name());
+    BOOST_CHECK_EQUAL("PLC_ARTISAN_WORKSHOPS_DESC", policy.Description());
+    BOOST_CHECK_EQUAL("PLC_ARTISAN_WORKSHOPS_SHORT_DESC", policy.ShortDescription());
+    BOOST_CHECK_EQUAL("SOCIAL_CATEGORY", policy.Category());
+    BOOST_CHECK_EQUAL("icons/policies/social_artisans.png", policy.Graphic());
+
+    BOOST_CHECK(std::vector<std::string>{} == policy.Prerequisites());
+    std::vector<std::string> test_exclusions{"PLC_CONFORMANCE", "PLC_INDOCTRINATION", "PLC_TERROR_SUPPRESSION"};
+    BOOST_CHECK(test_exclusions == policy.Exclusions());
+
+    BOOST_CHECK(std::vector<UnlockableItem>{} == policy.UnlockedItems());
+
+    const auto& effects = policy.Effects();
+    BOOST_REQUIRE_EQUAL(4, effects.size());
+    BOOST_CHECK_EQUAL(7996874, effects[0].GetCheckSum());
+    BOOST_CHECK_EQUAL(34728, effects[1].GetCheckSum());
+    BOOST_CHECK_EQUAL(1515956, effects[2].GetCheckSum());
+    BOOST_CHECK_EQUAL(3553583, effects[3].GetCheckSum());
 }
 
 BOOST_AUTO_TEST_SUITE_END()
