@@ -113,51 +113,51 @@ public:
         /** the type of key used to sort rows */
         using SortKeyType = const std::string&;
 
-        Row() : Row(ListBox::DEFAULT_ROW_WIDTH, ListBox::DEFAULT_ROW_HEIGHT) {}
-        Row(X w, Y h);
+        explicit Row(X w = ListBox::DEFAULT_ROW_WIDTH,
+                     Y h = ListBox::DEFAULT_ROW_HEIGHT);
 
         void CompleteConstruction() override;
 
         /** Returns the string by which this row may be sorted. */
-        virtual SortKeyType SortKey(std::size_t column) const;
-        auto                size() const noexcept { return m_cells.size(); };   ///< returns the number of Controls in this Row
-        bool                empty() const noexcept { return m_cells.empty(); }; ///< returns true iff there are 0 Controls in this Row
+        virtual SortKeyType SortKey(uint8_t column) const;
+        auto                size() const noexcept { return m_cells.size(); };       ///< returns the number of Controls in this Row
+        bool                empty() const noexcept { return m_cells.empty(); };     ///< returns true iff there are 0 Controls in this Row
 
         /** Returns the Control in the \a nth cell of this Row
           * \throw std::range_error throws when size() <= \a n */
-        Control*       at(std::size_t n) { return m_cells.at(n).get(); }
-        const Control* at(std::size_t n) const { return m_cells.at(n).get(); }
+        Control*       at(uint8_t n) { return m_cells.at(n).get(); }
+        const Control* at(uint8_t n) const { return m_cells.at(n).get(); }
 
-        Alignment    RowAlignment() const noexcept { return m_row_alignment; }         ///< vertical alignment of this Row
-        Alignment    ColAlignment(std::size_t n) const { return m_col_alignments[n]; } ///< horizontal alignment of the Control in the \a nth cell of this Row; not range checked
-        X            ColWidth(std::size_t n) const { return m_col_widths[n]; };        ///< width of the \a nth cell of this Row; not range checked
-        auto         Margin() const noexcept { return m_margin; }                      ///< amount of space left between the contents of adjacent cells, in pixels
+        Alignment    RowAlignment() const noexcept { return m_row_alignment; }      ///< vertical alignment of this Row
+        Alignment    ColAlignment(uint8_t n) const { return m_col_alignments[n]; }  ///< horizontal alignment of the Control in the \a nth cell of this Row; not range checked
+        X            ColWidth(uint8_t n) const { return m_col_widths[n]; };         ///< width of the \a nth cell of this Row; not range checked
+        auto         Margin() const noexcept { return m_margin; }                   ///< amount of space left between the contents of adjacent cells, in pixels
         bool         IsNormalized() const noexcept { return m_is_normalized; }
 
         void         Render() override {}
 
-        void         push_back(std::shared_ptr<Control> c); ///< adds a given Control to the end of the Row; this Control becomes property of the Row
-        void         clear();               ///< removes and deletes all cells in this Row
-        void         resize(std::size_t n); ///< resizes the Row to have \a n cells
+        void         push_back(std::shared_ptr<Control> c);                 ///< adds a given Control to the end of the Row; this Control becomes property of the Row
+        void         clear();                                               ///< removes and deletes all cells in this Row
+        void         resize(uint8_t n);                                     ///< resizes the Row to have \a n cells
 
-        void         SetCell(std::size_t n, std::shared_ptr<Control> c);        ///< sets the Control in the \a nth cell of this Row, deleting any preexisting Control; not range checked
-        void         RemoveCell(std::size_t n);                                 ///< Control in the \a nth cell of this Row, and sets the contents of the cell to 0; not range checked
-        void         SetRowAlignment(Alignment align);                          ///< sets the vertical alignment of this Row
-        void         SetColAlignment(std::size_t n, Alignment align);           ///< sets the horizontal alignment of the Control in the \a nth cell of this Row; not range checked
-        void         SetColWidth(std::size_t n, X width);                       ///< sets the width of the \a nth cell of this Row; not range checked
-        void         SetColAlignments(const std::vector<Alignment>& aligns);    ///< sets the horizontal alignment of all the Controls in this Row; not range checked
-        void         ClearColAlignments();                                      ///< clears the horizontal alignments of the cells in this Row
-        void         SetColWidths(const std::vector<X>& widths);                ///< sets all the widths of the cells of this Row; not range checked
-        void         ClearColWidths();                                          ///< clears the minimum widths of the cells of this Row.
-        void         SetColStretches(const std::vector<double>& stretches);     ///< sets all column stretches.
-        void         SetMargin(unsigned int margin);                            ///< sets the amount of space left between the contents of adjacent cells, in pixels
-        void         SetNormalized(bool normalized);                            ///< set normalized.  Used by ListBox to track normalization.
+        void         SetCell(uint8_t n, std::shared_ptr<Control> c);        ///< sets the Control in the \a nth cell of this Row, deleting any preexisting Control
+        void         RemoveCell(uint8_t);                                   ///< Control in the \a nth cell of this Row, and sets the contents of the cell to 0
+        void         SetRowAlignment(Alignment align);                      ///< sets the vertical alignment of this Row
+        void         SetColAlignment(uint8_t, Alignment align);             ///< sets the horizontal alignment of the Control in the \a nth cell of this Row; not range checked
+        void         SetColWidth(uint8_t n, X width);                       ///< sets the width of the \a nth cell of this Row; not range checked
+        void         SetColAlignments(const std::vector<Alignment>& aligns);///< sets the horizontal alignment of all the Controls in this Row; not range checked
+        void         ClearColAlignments();                                  ///< clears the horizontal alignments of the cells in this Row
+        void         SetColWidths(const std::vector<X>& widths);            ///< sets all the widths of the cells of this Row; not range checked
+        void         ClearColWidths();                                      ///< clears the minimum widths of the cells of this Row.
+        void         SetColStretches(const std::vector<double>& stretches); ///< sets all column stretches.
+        void         SetMargin(unsigned int margin);                        ///< sets the amount of space left between the contents of adjacent cells, in pixels
+        void         SetNormalized(bool normalized);                        ///< set normalized.  Used by ListBox to track normalization.
 
         boost::signals2::signal<void(Pt, GG::Flags<GG::ModKey>)> RightClickedSignal;
 
     protected:
         /** Add elements to m_col_widths, m_col_stretches and m_col_alignments until they reach size nn. */
-        void GrowWidthsStretchesAlignmentsTo(std::size_t nn);
+        void GrowWidthsStretchesAlignmentsTo(uint8_t nn);
         void RClick(Pt pt, GG::Flags<GG::ModKey> mod) override;
 
         std::vector<std::shared_ptr<Control>>   m_cells;            ///< the Controls in this Row (each may be null)
@@ -213,7 +213,7 @@ public:
     bool           Empty() const noexcept { return m_rows.empty(); }
     const_iterator begin() const noexcept { return m_rows.begin(); }
     const_iterator end() const noexcept { return m_rows.end(); }
-    const Row&     GetRow(std::size_t n) const;                            ///< row at index \a n; not range-checked.  \note This function is O(n).
+    const Row&     GetRow(uint8_t n) const;                            ///< row at index \a n; not range-checked.  \note This function is O(n).
     iterator       Caret() const noexcept { return m_caret; }              ///< row that has the caret
     const auto&    Selections() const noexcept { return m_selections; }    ///< set row indexes that is currently selected
     bool           Selected(iterator it) const;                            ///< returns true if row \a it is selected
@@ -244,9 +244,9 @@ public:
         the user; it may be < 0 or >= NumCols(). */
     std::size_t     SortCol() const noexcept { return m_sort_col; }
 
-    X               ColWidth(std::size_t n) const;     ///< returns the width of column \a n in pixels; not range-checked
-    Alignment       ColAlignment(std::size_t n) const; ///< returns the alignment of column \a n; must be ALIGN_LEFT, ALIGN_CENTER, or ALIGN_RIGHT; not range-checked
-    double          ColStretch(std::size_t n) const;   ///< Return the stretch factor of column \a n.
+    X               ColWidth(uint8_t n) const;     ///< returns the width of column \a n in pixels; not range-checked
+    Alignment       ColAlignment(uint8_t n) const; ///< returns the alignment of column \a n; must be ALIGN_LEFT, ALIGN_CENTER, or ALIGN_RIGHT; not range-checked
+    double          ColStretch(uint8_t n) const;   ///< Return the stretch factor of column \a n.
     Alignment       RowAlignment(iterator it) const;   ///< returns the alignment of row \a it; must be ALIGN_TOP, ALIGN_VCENTER, or ALIGN_BOTTOM; not range-checked
 
     /** Returns true iff \p type is allowed to be dropped over this ListBox
@@ -333,7 +333,7 @@ public:
     iterator    begin() noexcept;                       ///< returns an iterator to the first list row
     iterator    end() noexcept;                         ///< returns an iterator to the imaginary row one past the last one
 
-    Row& GetRow(std::size_t n);                         ///< returns a reference to the Row at row index \a n; not range-checked.  \note This function is O(n).
+    Row& GetRow(uint8_t n);                             ///< returns a reference to the Row at row index \a n; not range-checked.  \note This function is O(n).
 
     void SetCaret(iterator it);                         ///< sets the position of the caret to \a it
     void BringRowIntoView(iterator it);                 ///< moves the scrollbars so that row \a it is visible
@@ -352,9 +352,9 @@ public:
     void SetColHeaders(std::shared_ptr<Row> r);         ///< sets the row used as headings for the columns; this Row becomes property of the ListBox.
     void RemoveColHeaders();                            ///< removes any columns headings set
 
-    void SetColWidth(std::size_t n, X w);               ///< sets the width of column \n to \a w; not range-checked
-    void SetNumCols(std::size_t n);                     ///< sets the number of columns in the ListBox to \a n; if no column widths exist before this call, proportional widths are calulated and set, otherwise no column widths are set
-    void SetSortCol(std::size_t n);                     ///< sets the index of the column used to sort rows when sorting is enabled; not range-checked
+    void SetColWidth(uint8_t n, X w);                   ///< sets the width of column \n to \a w; not range-checked
+    void SetNumCols(uint8_t n);                         ///< sets the number of columns in the ListBox to \a n; if no column widths exist before this call, proportional widths are calculated and set, otherwise no column widths are set
+    void SetSortCol(uint8_t n);                         ///< sets the index of the column used to sort rows when sorting is enabled; not range-checked
 
     /** Sets the comparison function used to sort a given pair of Rows during
         row sorting.  Note that \a sort_cmp is assumed to produce an ascending
@@ -378,10 +378,10 @@ public:
     void ManuallyManageColProps();
 
     /** Sets the alignment of column \a n to \a align; not range-checked */
-    void SetColAlignment(std::size_t n, Alignment align);
+    void SetColAlignment(uint8_t n, Alignment align);
 
     /** Sets the stretch of column \a n to \a stretch; not range-checked */
-    void SetColStretch(std::size_t n, double stretch);
+    void SetColStretch(uint8_t n, double stretch);
 
     /** Sets the alignment of row \a it to \a align; not range-checked */
     void SetRowAlignment(iterator it, Alignment align);
@@ -493,7 +493,7 @@ private:
     void        ClickAtRow(iterator it, Flags<ModKey> mod_keys);        ///< handles to a mouse-click or spacebar-click on \a it, modified by \a keys
     void        NormalizeRow(Row* row) const;                           ///< adjusts a Row so that it has the same number of cells as other rows, and that each cell has the correct width and alignment
     iterator    FirstRowShownWhenBottomIs(iterator bottom_row);         ///< Returns the first row shown when the last row shown is \a bottom_row
-    std::size_t FirstColShownWhenRightIs(std::size_t right_col, X client_width); ///< Returns the index of the first column shown when the last column shown is \a right_col
+    uint8_t     FirstColShownWhenRightIs(uint8_t right_col, X client_width); ///< Returns the index of the first column shown when the last column shown is \a right_col
 
     struct SelectionCache;
     /** Cache the selected, clicked and last browsed rows.*/
@@ -545,8 +545,8 @@ private:
 
     GG::Pt          m_first_row_offset = {X(BORDER_THICK), Y(BORDER_THICK)};///< scrolled offset of the first row.
     iterator        m_first_row_shown = m_rows.end();   ///< index of row at top of visible area (always begin() for non-empty ListBox with LIST_NOSCROLL set)
-    std::size_t     m_first_col_shown = 0;              ///< like above, but index of column at left
-    std::size_t     m_num_cols = 1;                     ///< the number of columns
+    uint8_t         m_first_col_shown = 0;              ///< like above, but index of column at left
+    uint8_t         m_num_cols = 1;                     ///< the number of columns
     std::vector<X>  m_col_widths;                       ///< the width of each of the columns goes here
 
     std::vector<Alignment>  m_col_alignments;               ///< the horizontal alignment of each of the columns goes here
@@ -558,7 +558,7 @@ private:
     Flags<ListBoxStyle>     m_style = LIST_NONE;        ///< composed of ListBoxStyles enums (see GUIBase.h)
 
     std::shared_ptr<Row>    m_header_row = Wnd::Create<Row>();  ///< row of header text/graphics
-    std::size_t             m_sort_col = 0;                     ///< the index of the column data used to sort the list
+    uint8_t                 m_sort_col = 0;                     ///< the index of the column data used to sort the list
 
     using sort_func_t = std::function<bool (const Row&, const Row&, std::size_t)>;
     sort_func_t             m_sort_cmp;                 ///< the predicate used to sort the values in the m_sort_col column of two rows

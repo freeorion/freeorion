@@ -854,13 +854,13 @@ void DropDownList::SetStyle(Flags<ListBoxStyle> s)
     LB()->SetStyle(s);
 }
 
-void DropDownList::SetNumCols(std::size_t n)
+void DropDownList::SetNumCols(uint8_t n)
 { LB()->SetNumCols(n); }
 
-void DropDownList::SetSortCol(std::size_t n)
+void DropDownList::SetSortCol(uint8_t n)
 { LB()->SetSortCol(n); }
 
-void DropDownList::SetColWidth(std::size_t n, X w)
+void DropDownList::SetColWidth(uint8_t n, X w)
 { LB()->SetColWidth(n, w); }
 
 void DropDownList::LockColWidths()
@@ -872,13 +872,13 @@ void DropDownList::UnLockColWidths()
 void DropDownList::ManuallyManageColProps()
 { LB()->ManuallyManageColProps(); }
 
-void DropDownList::SetColAlignment(std::size_t n, Alignment align) 
+void DropDownList::SetColAlignment(uint8_t n, Alignment align) 
 { LB()->SetColAlignment(n, align); }
 
 void DropDownList::SetRowAlignment(iterator it, Alignment align)
 { LB()->SetRowAlignment(it, align); }
 
-void DropDownList::SetColStretch(std::size_t n, double stretch)
+void DropDownList::SetColStretch(uint8_t n, double stretch)
 { LB()->SetColStretch(n, stretch); }
 
 void DropDownList::NormalizeRowsOnInsert(bool enable)
