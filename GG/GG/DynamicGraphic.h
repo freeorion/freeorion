@@ -33,22 +33,17 @@ class Texture;
     be laid out in rows from right to left, top to bottom, like text.  The
     location of each frame is calculated by DynamicGraphic; the user just
     needs to lay out the frames in the right order in the Texture(s) and give
-    them to DynamicGraphic.  If a Texture is to be used that has "dead space"
-    where there are no frames, that space must be at the end of the Texture,
-    and the number of frames in the Texture should be supplied when the
-    Texture is added.  When laying out the frames in the textures, the user
+    them to DynamicGraphic.  When laying out the frames in the textures, the user
     can leave a margin between the frames and between the frames and the edge
     of the overall image, to make Texture creation and editing easier.  The
     width of this margin must be supplied to DynamicGraphic's ctor, and is
     constant once set.  The margin applies to the top and left of \a each
     image, so the margins at the right and bottom edges of the texture are
-    optional.  The multiple-Texture ctor assumes that all Textures but the
-    last are packed with frames; if you need to specify multiple Textures with
-    dead space, construct with an empty \a textures parameter and use
-    AddFrames().  Note that DynamicGraphic doesn't have "animated" in its
-    name; it can replay images at any speed, and moreover it can be used as a
-    sort of slideshow, and doesn't necessarily need to be animated at
-    all. \note This is a situation in which the "last+1" idiom used throughout
+    optional.  The ctor assumes that all Textures are packed with frames.
+    Note that DynamicGraphic doesn't have "animated" in its name; it can
+    replay images at any speed, and moreover it can be used as a sort of
+    slideshow, and doesn't necessarily need to be animated at all.
+    \note This is a situation in which the "last+1" idiom used throughout
     GG does not apply; when you set the end frame index to N, the last frame
     to be shown will be N, not N - 1. Also, while this control does not need
     to be the same size as the frames replayed within it, the size of the
@@ -70,16 +65,11 @@ public:
         signal.*/
     typedef boost::signals2::signal<void (std::size_t)> EndFrameSignalType;
 
-    /** Ctor taking a vector of GG::Textures and the number of frames in those
-        Textures.  The default \a frames value ALL_FRAMES indicates all
-        possible area is considered to contain valid frames.  Regardless of
-        the value of \a frames, all Textures but the last are assumed to have
-        the maximum number of frames based on their sizes.  This ctor allows
-        specification of a frame size different from the size of the
-        DynamicGraphic's size. */
-    DynamicGraphic(X x, Y y, X w, Y h, bool loop, X frame_width, Y frame_height, unsigned int margin,
-                   std::vector<std::shared_ptr<Texture>> textures,
-                   Flags<GraphicStyle> style = GRAPHIC_NONE, std::size_t frames = ALL_FRAMES,
+    /** Ctor taking a vector of GG::Textures. Textures are assumed to have
+        the maximum number of frames based on their sizes. */
+    DynamicGraphic(X x, Y y, X w, Y h, bool loop, X frame_width, Y frame_height,
+                   unsigned int margin, std::vector<std::shared_ptr<Texture>> textures,
+                   Flags<GraphicStyle> style = GRAPHIC_NONE,
                    Flags<WndFlag> flags = NO_WND_FLAGS);
 
     std::size_t  Frames() const;      ///< returns the total number of frames in all the Textures that make up the animated sequence
@@ -109,31 +99,13 @@ public:
 
     void Render() override;
 
-    /** Adds a set of frames from Texture \a texture to the animation.  If \a
-        frames == ALL_FRAMES, the Texture is assumed to contain the maximum
-        possible number of frames based on its size and the frame size.
-        \warning Calling code <b>must not</b> delete \a texture; \a texture
-        becomes the property of a shared_ptr inside the DynamicGraphic.
-        \throw GG::DynamicGraphic::CannotAddFrame Throws if \a texture is not
-        large enough to contain any frames.*/
-    void AddFrames(const Texture* texture, std::size_t frames = ALL_FRAMES);
+private:
+    /** Adds a set of frames from Texture \a texture to the animation.
+        All Textures are assumed to have the maximum number of frames
+        based on their sizes. */
+    void AddFrames(std::vector<std::shared_ptr<Texture>> textures);
 
-    /** Adds a set of frames from Texture \a texture to the animation.  If \a
-        frames == ALL_FRAMES, the Texture is assumed to contain the maximum
-        possible number of frames based on its size and the frame size.
-        \throw GG::DynamicGraphic::CannotAddFrame Throws if \a texture is not
-        large enough to contain any frames.*/
-    void AddFrames(std::shared_ptr<Texture> texture, std::size_t frames = ALL_FRAMES);
-
-    /** Adds a set of frames from Texture \a texture to the animation.  If \a
-        frames == ALL_FRAMES, the Textures are assumed to contain the
-        maximum possible number of frames based on its size and the frame
-        size.  Regardless of the value of \a frames, all Textures but the last
-        are assumed to have the maximum number of frames based on their sizes.
-        \throw GG::DynamicGraphic::CannotAddFrame Throws if no texture in \a
-        textures is large enough to contain any frames.*/
-    void AddFrames(std::vector<std::shared_ptr<Texture>> textures, std::size_t frames = ALL_FRAMES);
-
+public:
     void Play();                    ///< starts the animation of the image
     void Pause();                   ///< stops playback without adjusting the frame index
     void NextFrame();               ///< increments the frame index by 1.  If Looping() == true and the next frame would be be past the last, the first frame is shown.  Pauses playback.
@@ -164,11 +136,11 @@ public:
     /** Sets the index of the last frame to be shown during playback ( value
         is locked to range [0, Frames()] ).  \note when playing backwards this
         will be the first frame shown. */
-    void  SetEndFrame(std::size_t idx);
+    void SetEndFrame(std::size_t idx);
 
     /** Sets the style flags, and perfroms sanity checking \see
         GraphicStyle */
-    void  SetStyle(Flags<GraphicStyle> style);
+    void SetStyle(Flags<GraphicStyle> style);
 
     /** The base class for DynamicGraphic exceptions. */
     GG_ABSTRACT_EXCEPTION(Exception);
@@ -188,22 +160,14 @@ protected:
         std::size_t frames = 0;                 ///< the number of frames in this texture
     };
 
-    std::size_t FramesInTexture(const Texture* t) const;   ///< returns the maximum number of frames that could be stored in \a t given the size of the control and Margin()
-    auto& Textures() const noexcept { return m_textures; } ///< returns the shared_ptrs to texture objects with all animation frames
-
-    std::size_t  CurrentTexture() const;    ///< returns the current Texture being shown (part of it, anyway); INVALID_INDEX if none
-    std::size_t  CurrentSubTexture() const; ///< returns the current frame being shown within Texture number CurrTexture(); INVALID_INDEX if none
-    unsigned int FirstFrameTime() const;    ///< returns the time index in ms that the first frame in the sequence was shown during the current playback; INVALID_TIME if none
-    unsigned int LastFrameTime() const;     ///< returns the time index in ms of the most recent frame shown (should be m_curr_frame); INVALID_TIME if none
-
-    const unsigned int m_margin;            ///< the number of pixels placed between frames and between the frames and the Texture edges
+    const unsigned int m_margin = 0;        ///< the number of pixels placed between frames and between the frames and the Texture edges
     const X            m_frame_width;       ///< the width of each frame 
     const Y            m_frame_height;      ///< the height of each frame 
 
 private:
-    void ValidateStyle();             ///< ensures that the style flags are consistent
+    void ValidateStyle();               ///< ensures that the style flags are consistent
 
-    std::vector<FrameSet> m_textures; ///< shared_ptrs to texture objects with all animation frames
+    std::vector<FrameSet> m_textures;   ///< shared_ptrs to texture objects with all animation frames
 
     double       m_FPS = 1.0;           ///< current rate of playback in FPS
     bool         m_playing = true;      ///< set to true if playback is happening
@@ -211,11 +175,11 @@ private:
     std::size_t  m_curr_texture = 0;    ///< the current Texture being shown (part of it, anyway); INVALID_INDEX if none
     std::size_t  m_curr_subtexture = 0; ///< the current frame being shown within Texture number \a m_curr_texture; INVALID_INDEX if none
     std::size_t  m_frames = 0;          ///< the total number of frames in the animation
-    std::size_t  m_curr_frame = 0;      ///< the current absolute frame being shown; INVALID_INDEX if none
-    unsigned int m_first_frame_time = 0;///< the time index in ms that the first frame in the sequence was shown during the current playback; INVALID_TIME if none
-    unsigned int m_last_frame_time = 0; ///< the time index in ms of the most recent frame shown (should be m_curr_frame); INVALID_TIME if none
-    std::size_t  m_first_frame_idx = 0; ///< the index of the first frame shown during playback, usually 0
-    std::size_t  m_last_frame_idx = 0;  ///< the index of the last frame shown during playback. usually m_frames - 1
+    std::size_t  m_curr_frame = INVALID_INDEX;      ///< the current absolute frame being shown; INVALID_INDEX if none
+    unsigned int m_first_frame_time = 0;            ///< the time index in ms that the first frame in the sequence was shown during the current playback; INVALID_TIME if none
+    unsigned int m_last_frame_time = 0;             ///< the time index in ms of the most recent frame shown (should be m_curr_frame); INVALID_TIME if none
+    std::size_t  m_first_frame_idx = INVALID_INDEX; ///< the index of the first frame shown during playback, usually 0
+    std::size_t  m_last_frame_idx = INVALID_INDEX;  ///< the index of the last frame shown during playback. usually m_frames - 1
 
     Flags<GraphicStyle> m_style;
 };
