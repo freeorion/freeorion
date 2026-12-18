@@ -60,6 +60,27 @@ static func _disabled_color(clr: Color) -> Color:
 	return retval
 
 
+# Analogue of AdjustBrightness
+# adjusts the intensity of the color up or down by \a amount units per color
+# channel; leaves alpha unchanged if \a jointly_capped is true then, if the
+# original \a amount would out any of the rgb channel values above 255,
+# \a amount for all channels is reduced so that the highest resulting rgb
+# channel value is 255. */
+static func _adjust_brightness_i(color: Color, amount: int, jointly_capped: bool = false) -> Color:
+	var amount_norm := float(amount) / 255.0
+
+	if jointly_capped:
+		var max_val := maxf(maxf(color.r, color.g), color.b)
+		amount_norm = minf(amount_norm, 1.0 - max_val)
+
+	return Color(
+		clampf(color.r + amount_norm, 0.0, 1.0),
+		clampf(color.g + amount_norm, 0.0, 1.0),
+		clampf(color.b + amount_norm, 0.0, 1.0),
+		color.a
+	)
+
+
 func _draw() -> void:
 	var center := Vector2(_radius, size.y * 0.5)
 
@@ -77,6 +98,8 @@ func _draw() -> void:
 
 	if checked:
 		var inside_color := color_to_use
+		var outside_color := _adjust_brightness_i(color_to_use, 50)
+		draw_circle(center, _radius - 2.0, outside_color)
 		draw_circle(center, _radius - 4.0, inside_color)
 	else:
 		pass
