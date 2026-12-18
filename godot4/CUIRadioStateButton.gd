@@ -68,7 +68,7 @@ func _draw() -> void:
 	var border_color_to_use := BORDER_COLOR
 	if disabled:
 		border_color_to_use = DISABLED_BORDER_COLOR
-	elif _hovered:
+	elif _hovered and not checked:
 		border_color_to_use = HOVER_BORDER_COLOR
 
 	# Outer ring: FlatCircle(bn_ul, bn_lr, GG::CLR_ZERO, border_color_to_use, 1)
