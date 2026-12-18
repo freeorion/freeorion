@@ -102,4 +102,7 @@ func _draw() -> void:
 		draw_circle(center, _radius - 2.0, outside_color)
 		draw_circle(center, _radius - 4.0, inside_color)
 	else:
-		pass
+		var inside_color := _adjust_brightness_i(border_color_to_use, -75)
+		var outside_color := _adjust_brightness_i(inside_color, 40)
+		draw_circle(center, _radius - 2.0, outside_color)
+		draw_circle(center, _radius - 3.0, inside_color)
