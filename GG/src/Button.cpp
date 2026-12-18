@@ -553,11 +553,15 @@ void RadioButtonGroup::RemoveButton(StateButton* button)
             break;
         }
     }
-    assert(index < m_button_slots.size());
+    if (index == NO_BUTTON || index >= m_button_slots.size())
+        return;
 
     const int CELLS_PER_BUTTON = m_expand_buttons ? 1 : 2;
     auto layout = GetLayout();
+    if (!layout)
+        return;
     layout->Remove(m_button_slots[index].button.get());
+
     for (std::size_t i = index + 1; i < m_button_slots.size(); ++i) {
         layout->Remove(m_button_slots[i].button.get());
         if (m_orientation == Orientation::VERTICAL) {
@@ -637,7 +641,9 @@ void RadioButtonGroup::ConnectSignals()
 
 void RadioButtonGroup::SetCheckImpl(std::size_t index, bool signal)
 {
-    assert(m_checked_button == NO_BUTTON || m_checked_button < m_button_slots.size());
+    if (m_checked_button != NO_BUTTON && m_checked_button >= m_button_slots.size())
+        return;
+
     if (m_checked_button != NO_BUTTON)
         m_button_slots[m_checked_button].button->SetCheck(false);
     if (index != NO_BUTTON)
