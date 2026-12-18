@@ -3,6 +3,9 @@ extends Control
 var _turn_base_left := 0.0
 var _turn_base_top := 0.0
 var _turn_base_width := 0.0
+var _icon_row_base_left := 0.0
+var _icon_row_base_right := 0.0
+var _icon_row_base_top := 0.0
 
 
 func _ready() -> void:
@@ -10,6 +13,11 @@ func _ready() -> void:
 	_turn_base_left = btn.offset_left
 	_turn_base_top = btn.offset_top
 	_turn_base_width = btn.offset_right - btn.offset_left
+
+	var icon_row: HBoxContainer = $ToolBar/IconButtons
+	_icon_row_base_left = icon_row.offset_left
+	_icon_row_base_right = icon_row.offset_right
+	_icon_row_base_top = icon_row.offset_top
 
 	GlobalFreeOrionNode.start_game.connect(_on_freeorion_start_game)
 	GlobalFreeOrionNode.turn_update.connect(_on_freeorion_turn_update)
@@ -52,6 +60,17 @@ func _apply_safe_area() -> void:
 	btn.offset_left = _turn_base_left + shift
 	btn.offset_right = btn.offset_left + _turn_base_width
 
+	var window := get_window()
+	var icon_shift := _icon_button_shift(
+		_icon_row_base_right,
+		_icon_row_base_top,
+		SafeArea.corner_radius(window, SafeArea.CORNER_TOP_RIGHT),
+		SafeArea.margins(window).z
+	)
+	var icon_row: HBoxContainer = $ToolBar/IconButtons
+	icon_row.offset_left = _icon_row_base_left - icon_shift
+	icon_row.offset_right = _icon_row_base_right - icon_shift
+
 
 func _safe_area_inset() -> float:
 	var window := get_window()
@@ -61,6 +80,11 @@ func _safe_area_inset() -> float:
 			SafeArea.corner_radius(window, SafeArea.CORNER_TOP_LEFT), _turn_base_top
 		)
 	)
+
+
+func _icon_button_shift(base_right: float, top: float, radius: float, safe_right: float) -> float:
+	var margin := maxf(maxf(-base_right, safe_right), SafeArea.corner_clearance(radius, top))
+	return margin + base_right
 
 
 func _on_btn_menu_pressed() -> void:
