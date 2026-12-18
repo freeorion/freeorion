@@ -8,6 +8,9 @@ const WND_BG_STYLE := preload("res://assets/resources/WndOuter.tres")
 
 const STATE_BUTTON_BRIGHTENING_SCALE_FACTOR := 1.25
 
+# compensate for baseline-vs-ink geometry
+const TEXT_Y_ADJUST := 5.0
+
 # amount to move clr in the direction of gray
 const DISABLED_COLOR_GRAY_FACTOR := 0.75
 
@@ -28,13 +31,21 @@ const CHECKED_INSIDE_COLOR := Color(0, 127.0 / 255.0, 0, 1)
 
 @export var checked := false
 var _hovered := false
+var _size_y := 0.0
+var _caption := ""
 
 @onready var _font_size: float = get_theme_font_size("font_size", "Button")
 @onready var _radius: float = _font_size / 2.0
+@onready var _text_x: float = _font_size * (1.0 + 0.5)
 
 
 func _ready() -> void:
-	pass
+	_size_y = size.y
+	# temporary not allow control to compress to zero
+	custom_minimum_size.y = _size_y
+	custom_minimum_size.x = size.x
+	_caption = tr(text)
+	text = ""
 
 
 func _on_mouse_entered() -> void:
@@ -106,3 +117,16 @@ func _draw() -> void:
 		var outside_color := _adjust_brightness_i(inside_color, 40)
 		draw_circle(center, _radius - 2.0, outside_color)
 		draw_circle(center, _radius - 3.0, inside_color)
+
+	if not _caption.is_empty():
+		var font := get_theme_font("font", "Button")
+		var text_top := _size_y * 0.5 + TEXT_Y_ADJUST
+		draw_string(
+			font,
+			Vector2(_text_x, text_top),
+			_caption,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1.0,
+			_font_size,
+			Color(1, 1, 1)
+		)
