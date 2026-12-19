@@ -52,7 +52,7 @@ namespace parse {
     /* P in policies<P> should be ContentMap<Policy>. This avoids having to include
        the government header here. */
     template <typename P>
-    FO_PARSE_API P policies(const std::filesystem::path& path);
+    FO_PARSE_API P policies(const PythonParser& parser, const std::filesystem::path& path, bool& success);
     template <typename P> void policies(auto) = delete;
 
     /** Parse all species in directory \p path, store them with their name in \p
