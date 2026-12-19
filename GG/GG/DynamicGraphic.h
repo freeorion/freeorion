@@ -158,6 +158,14 @@ protected:
     {
         std::shared_ptr<const Texture> texture; ///< the texture with the frames in it
         std::size_t frames = 0;                 ///< the number of frames in this texture
+
+#if !defined(__cpp_aggregate_paren_init) || (__cpp_aggregate_paren_init < 201902L)
+        explicit FrameSet(std::shared_ptr<const Texture>&& texture_ = nullptr,
+                          std::size_t frames_ = 0) noexcept :
+            texture(std::move(texture_)),
+            frames(frames)
+        {}
+#endif
     };
 
     const unsigned int m_margin = 0;        ///< the number of pixels placed between frames and between the frames and the Texture edges
