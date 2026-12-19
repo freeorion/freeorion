@@ -393,7 +393,7 @@ public:
         GetLayout()->PreRender();
     }
 
-    SortKeyType SortKey(std::size_t) const noexcept override
+    SortKeyType SortKey(uint8_t) const noexcept override
     { return m_filename; }
 
     GG::X DirectoryNameSize() {
@@ -442,7 +442,7 @@ public:
         GetLayout()->PreRender();
     }
 
-    SortKeyType SortKey(std::size_t) const noexcept override
+    SortKeyType SortKey(uint8_t) const noexcept override
     { return m_full_preview.preview.save_time; }
 
 private:

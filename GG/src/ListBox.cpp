@@ -172,16 +172,17 @@ ListBox::Row::Row(X w, Y h) :
 void ListBox::Row::CompleteConstruction()
 { SetLayout(Wnd::Create<DeferredLayout>(X0, Y0, Width(), Height(), 1, 1, m_margin, m_margin)); }
 
-ListBox::Row::SortKeyType ListBox::Row::SortKey(std::size_t col) const
+ListBox::Row::SortKeyType ListBox::Row::SortKey(uint8_t col) const
 {
     if (col >= m_cells.size())
         return EMPTY_STRING;
 
-    const TextControl* text_control = dynamic_cast<const TextControl*>(at(col));
+    const auto* control = m_cells[col].get();
+    const TextControl* text_control = dynamic_cast<const TextControl*>(control);
     return text_control ? text_control->Text() : EMPTY_STRING;
 }
 
-void ListBox::Row::GrowWidthsStretchesAlignmentsTo(std::size_t nn) {
+void ListBox::Row::GrowWidthsStretchesAlignmentsTo(uint8_t nn) {
     if (m_col_widths.size() < nn) {
         m_col_widths.resize(nn, X(5));
         m_col_alignments.resize(nn, ALIGN_NONE);
@@ -191,6 +192,8 @@ void ListBox::Row::GrowWidthsStretchesAlignmentsTo(std::size_t nn) {
 
 void ListBox::Row::push_back(std::shared_ptr<Control> c)
 {
+    if (m_cells.size() >= std::numeric_limits<uint8_t>::max())
+        return; // no space left!
     const auto layout = GetLayout();
 
     if (!layout) {
@@ -217,41 +220,38 @@ void ListBox::Row::clear()
     SetLayout(Wnd::Create<DeferredLayout>(X0, Y0, Width(), Height(), 1, 1, m_margin, m_margin));
 }
 
-void ListBox::Row::resize(std::size_t n)
+void ListBox::Row::resize(uint8_t n)
 {
-    if (n == m_cells.size())
+    std::size_t n_sz = n;
+    if (n_sz == m_cells.size())
         return;
 
     const auto layout = GetLayout();
-    for (auto& cell : m_cells)
-        layout->Remove(cell.get());
+    if (layout) {
+        for (auto& cell : m_cells)
+            layout->Remove(cell.get());
+    }
 
     const std::size_t old_size = m_cells.size();
+    const auto default_width = m_col_widths.empty() ? X(5) : m_col_widths.back();
 
+    // reset removed cells and resize to requested size...
     for (std::size_t ii = n; ii < old_size; ++ii)
         m_cells[ii].reset();
-    m_cells.resize(n, nullptr);
-    m_col_widths.resize(n);
-    m_col_alignments.resize(n);
-    m_col_stretches.resize(n);
-    for (std::size_t ii = old_size; ii < n; ++ii) {
-        m_col_widths[ii] = old_size ? m_col_widths[old_size - 1] : X(5); // assign new cells reasonable default widths
-        m_col_alignments[ii] = ALIGN_NONE;
-        m_col_stretches[ii] = 0.0;
-    }
+    m_cells.resize(n_sz, nullptr);
+    m_col_widths.resize(n_sz, default_width);
+    m_col_alignments.resize(n_sz, ALIGN_NONE);
+    m_col_stretches.resize(n_sz, 0.0);
 
     DetachChildren();
     SetLayout(layout);
+    if (!layout)
+        return;
+    if (m_cells.empty())
+        return;
 
-    bool nonempty_cell_found = false;
-    for (auto& control : m_cells) {
-        if (control) {
-            nonempty_cell_found = true;
-            break;
-        }
-    }
-
-    if (!nonempty_cell_found)
+    static constexpr auto is_empty_cell = [](const auto& ctrl) -> bool { return !ctrl.get(); };
+    if (std::all_of(m_cells.begin(), m_cells.end(), is_empty_cell))
         return;
 
     layout->ResizeLayout(1, m_cells.size());
@@ -269,35 +269,37 @@ void ListBox::Row::resize(std::size_t n)
     }
 }
 
-void ListBox::Row::SetCell(std::size_t n, std::shared_ptr<Control> c)
+void ListBox::Row::SetCell(uint8_t n, std::shared_ptr<Control> c)
 {
-    if (c == m_cells[n])
+    std::size_t n_sz = n;
+    if (n_sz >= m_cells.size())
+        return;
+    auto& cell{m_cells[n_sz]};
+    if (c == cell)
         return;
 
     const auto layout = GetLayout();
     if (!layout)
         return;
 
-    if (m_cells.size() > n) {
-        auto& cell{m_cells[n]};
-        layout->Remove(cell.get());
-        cell.reset(); // probably redundant; will be overwritten below...
-    }
+    layout->Remove(cell.get());
 
-    m_cells[n] = c;
+    cell = c; // no move, as maybe used below
     if (!c)
         return;
 
-    if (layout->Columns() <= n)
-        layout->ResizeLayout(1, n + 1);
-    layout->Add(std::move(c), 0, n, m_row_alignment | m_col_alignments[n]);
+    if (layout->Columns() <= n_sz)
+        layout->ResizeLayout(1, n_sz + 1);
+    layout->Add(std::move(c), 0, n_sz, m_row_alignment | m_col_alignments[n_sz]);
 }
 
-void ListBox::Row::RemoveCell(std::size_t n)
+void ListBox::Row::RemoveCell(uint8_t n)
 {
-    if (m_cells.size() <= n)
+    std::size_t n_sz = n;
+    if (m_cells.size() <= n_sz)
         return;
-    auto& cell{m_cells[n]};
+
+    auto& cell{m_cells[n_sz]};
     if (const auto layout = GetLayout())
         layout->Remove(cell.get());
     cell.reset();
@@ -314,39 +316,47 @@ void ListBox::Row::SetRowAlignment(Alignment align)
     for (std::size_t ii = 0; ii < m_cells.size(); ++ii) {
         if (m_cells[ii])
             layout->Add(m_cells[ii], 0, ii,
-                        (m_row_alignment
-                         | (m_col_alignments.empty() ? ALIGN_NONE : m_col_alignments[ii])));
+                        (m_row_alignment | (m_col_alignments.empty() ? ALIGN_NONE : m_col_alignments[ii])));
     }
 }
 
-void ListBox::Row::SetColAlignment(std::size_t n, Alignment align)
+void ListBox::Row::SetColAlignment(uint8_t n, Alignment align)
 {
-    GrowWidthsStretchesAlignmentsTo(n + 1);
-    if (align == m_col_alignments[n])
+    if (n == std::numeric_limits<uint8_t>::max())
         return;
+    std::size_t n_sz = n;
 
-    m_col_alignments[n] = align;
+    GrowWidthsStretchesAlignmentsTo(n_sz + 1);
+    if (align == m_col_alignments[n_sz])
+        return;
+    m_col_alignments[n_sz] = align;
+
     const auto layout = GetLayout();
     if (!layout)
         return;
-    ValidateLayoutSize(*layout, n + 1);
-    if (m_cells[n])
-        layout->SetChildAlignment(m_cells[n].get(), m_row_alignment | align);
+
+    ValidateLayoutSize(*layout, n_sz + 1);
+    if (m_cells[n_sz])
+        layout->SetChildAlignment(m_cells[n_sz].get(), m_row_alignment | align);
 }
 
-void ListBox::Row::SetColWidth(std::size_t n, X width)
+void ListBox::Row::SetColWidth(uint8_t n, X width)
 {
-    GrowWidthsStretchesAlignmentsTo(n + 1);
-    if (width == m_col_widths[n])
+    if (n == std::numeric_limits<uint8_t>::max())
+        return;
+    std::size_t n_sz = n;
+
+    GrowWidthsStretchesAlignmentsTo(n_sz + 1);
+    if (width == m_col_widths[n_sz])
         return;
 
-    m_col_widths[n] = width;
+    m_col_widths[n_sz] = width;
 
     const auto layout = GetLayout();
     if (!layout)
         return;
-    ValidateLayoutSize(*layout, n + 1);
-    layout->SetMinimumColumnWidth(n, width);
+    ValidateLayoutSize(*layout, n_sz + 1);
+    layout->SetMinimumColumnWidth(n_sz, width);
 }
 
 void ListBox::Row::SetColAlignments(const std::vector<Alignment>& aligns)
@@ -356,13 +366,14 @@ void ListBox::Row::SetColAlignments(const std::vector<Alignment>& aligns)
 
     m_col_alignments = aligns;
     m_col_alignments.resize(m_cells.size(), ALIGN_NONE);
+
     const auto layout = GetLayout();
     if (!layout)
         return;
     ValidateLayoutSize(*layout, m_col_alignments.size());
     for (std::size_t ii = 0; ii < m_cells.size(); ++ii) {
-        if (m_cells[ii])
-            layout->SetChildAlignment(m_cells[ii].get(), m_row_alignment | m_col_alignments[ii]);
+        if (const auto* const cell = m_cells[ii].get())
+            layout->SetChildAlignment(cell, m_row_alignment | m_col_alignments[ii]);
     }
 }
 
@@ -373,7 +384,7 @@ void ListBox::Row::ClearColAlignments()
 
     m_col_alignments.clear();
     auto layout = GetLayout();
-    for (auto& control : m_cells) {
+    for (const auto& control : m_cells) {
         if (control)
             layout->SetChildAlignment(control.get(), m_row_alignment);
     }
@@ -385,7 +396,8 @@ void ListBox::Row::SetColWidths(const std::vector<X>& widths)
         return;
 
     m_col_widths = widths;
-    m_col_widths.resize(m_cells.size(), GG::X(5));
+    m_col_widths.resize(m_cells.size(), X(5));
+
     const auto layout = GetLayout();
     if (!layout)
         return;
@@ -400,6 +412,7 @@ void ListBox::Row::ClearColWidths()
         return;
 
     m_col_widths.clear();
+
     const auto layout = GetLayout();
     if (!layout)
         return;
@@ -415,6 +428,7 @@ void ListBox::Row::SetColStretches(const std::vector<double>& stretches)
 
     m_col_stretches = stretches;
     m_col_stretches.resize(m_cells.size(), 0.0);
+
     const auto layout = GetLayout();
     if (!layout)
         return;
@@ -427,13 +441,12 @@ void ListBox::Row::SetMargin(unsigned int margin)
 {
     if (margin == m_margin)
         return;
-
     m_margin = margin;
-    const auto layout = GetLayout();
-    if (!layout)
-        return;
-    layout->SetBorderMargin(margin);
-    layout->SetCellMargin(margin);
+
+    if (const auto layout = GetLayout()) {
+        layout->SetBorderMargin(margin);
+        layout->SetCellMargin(margin);
+    }
 }
 
 void ListBox::Row::SetNormalized(bool normalized)
@@ -541,7 +554,7 @@ Pt ListBox::ClientUpperLeft() const noexcept
 Pt ListBox::ClientLowerRight() const noexcept
 { return LowerRight() - Pt(static_cast<int>(BORDER_THICK) + RightMargin(), static_cast<int>(BORDER_THICK) + BottomMargin()); }
 
-const ListBox::Row& ListBox::GetRow(std::size_t n) const
+const ListBox::Row& ListBox::GetRow(uint8_t n) const
 {
     assert(n < m_rows.size());
     return **std::next(m_rows.begin(), n);
@@ -585,16 +598,16 @@ std::size_t ListBox::LastVisibleCol() const
     return (ii_last_visible ? (ii_last_visible - 1) : 0);
 }
 
-X ListBox::ColWidth(std::size_t n) const
+X ListBox::ColWidth(uint8_t n) const
 { return m_col_widths[n]; }
 
-Alignment ListBox::ColAlignment(std::size_t n) const
+Alignment ListBox::ColAlignment(uint8_t n) const
 { return m_col_alignments[n]; }
 
 Alignment ListBox::RowAlignment(iterator it) const
 { return (*it)->RowAlignment(); }
 
-double ListBox::ColStretch(std::size_t n) const
+double ListBox::ColStretch(uint8_t n) const
 { return m_col_stretches[n]; }
 
 bool ListBox::AllowedDropType(const std::string& type) const
@@ -1031,7 +1044,7 @@ ListBox::iterator ListBox::begin() noexcept
 ListBox::iterator ListBox::end() noexcept
 { return m_rows.end(); }
 
-ListBox::Row& ListBox::GetRow(std::size_t n)
+ListBox::Row& ListBox::GetRow(uint8_t n)
 {
     assert(n < m_rows.size());
     return **std::next(m_rows.begin(), n);
@@ -1164,20 +1177,26 @@ void ListBox::SetStyle(Flags<ListBoxStyle> s)
 
 void ListBox::SetColHeaders(std::shared_ptr<Row> r)
 {
-    Y client_height = ClientHeight();
+    const Y client_height = ClientHeight();
     DetachChildAndReset(m_header_row);
     if (r) {
         m_header_row = std::move(r);
+        static constexpr std::size_t MAX_HEADER_ROW_SZ = static_cast<std::size_t>(std::numeric_limits<uint8_t>::max());
+        if (m_header_row->size() > MAX_HEADER_ROW_SZ)
+            m_header_row->resize(MAX_HEADER_ROW_SZ); // drop excess rows
+        const auto header_sz = m_header_row->size();
+
         // if this column header is being added to an empty listbox, the listbox takes on some of the
         // attributes of the header, similar to the insertion of a row into an empty listbox; see Insert()
         if (m_manage_column_props && m_rows.empty() && m_col_widths.empty()) {
-            m_num_cols = m_header_row->size();
-            m_col_widths.resize(m_header_row->size(),
-                                ClientWidth() / static_cast<int>(m_header_row->size()));
+            m_num_cols = header_sz;
+            const auto hr_int = std::max(1, static_cast<int>(m_num_cols));
+            m_col_widths.resize(header_sz, ClientWidth() / hr_int);
             // put the remainder in the last column, so the total width == ClientWidth()
-            m_col_widths.back() += Value(ClientWidth()) % static_cast<int>(m_header_row->size());
-            m_col_alignments.resize(m_header_row->size(), AlignmentFromStyle(m_style));
-            m_col_stretches.resize(m_header_row->size(), 0.0);
+            if (!m_col_widths.empty())
+                m_col_widths.back() += Value(ClientWidth()) % hr_int;
+            m_col_alignments.resize(header_sz, AlignmentFromStyle(m_style));
+            m_col_stretches.resize(header_sz, 0.0);
         }
         m_header_row->MoveTo(Pt(X0, -m_header_row->Height()));
         AttachChild(m_header_row);
@@ -1192,18 +1211,19 @@ void ListBox::SetColHeaders(std::shared_ptr<Row> r)
 void ListBox::RemoveColHeaders()
 { SetColHeaders(nullptr); }
 
-void ListBox::SetNumCols(std::size_t n)
+void ListBox::SetNumCols(uint8_t n)
 {
-    assert(n);
     m_num_cols = n;
     if (m_manage_column_props) {
-        if (m_col_widths.size()) {
-            m_col_widths.resize(n);
+        if (!m_col_widths.empty()) {
+            m_col_widths.resize(n, X(5));
             m_col_alignments.resize(n, ALIGN_NONE);
             m_col_stretches.resize(n, 0.0);
         } else {
-            m_col_widths.resize(n, ClientSize().x / static_cast<int>(n));
-            m_col_widths.back() += Value(ClientSize().x) % static_cast<int>(n);
+            const auto int_n = std::max(1, static_cast<int>(n));
+            m_col_widths.resize(n, ClientSize().x / int_n);
+            if (!m_col_widths.empty())
+                m_col_widths.back() += (Value(ClientSize().x) % int_n);
             Alignment alignment = ALIGN_NONE;
             if (m_style & LIST_LEFT)
                 alignment = ALIGN_LEFT;
@@ -1222,25 +1242,34 @@ void ListBox::SetNumCols(std::size_t n)
     RequirePreRender();
 }
 
-void ListBox::SetColWidth(std::size_t n, X w)
+void ListBox::SetColWidth(uint8_t n, X w)
 {
-    if (m_num_cols < n + 1)
-        m_num_cols = n + 1;
-    if (m_col_widths.size() < n + 1)
-        m_col_widths.resize(n + 1);
+    if (n >= std::numeric_limits<uint8_t>::max()) // largest allowed size is uint8_t max, so that index is definitely out of range
+        return;
+    std::size_t n_sz = n;
 
-    m_col_widths[n] = w;
-    for (auto& row : m_rows) {
+    if (m_num_cols < n_sz + 1)
+        m_num_cols = n_sz + 1;
+
+    if (m_col_widths.size() < n_sz + 1)
+        m_col_widths.resize(n_sz + 1);
+
+    m_col_widths[n_sz] = w;
+    for (auto& row : m_rows)
         row->SetColWidth(n, w);
-    }
+
     AdjustScrolls(false);
 }
 
-void ListBox::SetSortCol(std::size_t n)
+void ListBox::SetSortCol(uint8_t n)
 {
-    bool needs_resort = m_sort_col != n && !(m_style & LIST_NOSORT);
-    if (m_num_cols < n + 1)
-        m_num_cols = n + 1;
+    if (n == std::numeric_limits<uint8_t>::max())
+        return;
+    std::size_t n_sz = n;
+
+    bool needs_resort = (m_sort_col != n) && !(m_style & LIST_NOSORT);
+    if (m_num_cols < n_sz + 1)
+        m_num_cols = n_sz + 1;
 
     m_sort_col = n;
     if (needs_resort)
@@ -1269,30 +1298,38 @@ void ListBox::UnLockColWidths()
 void ListBox::ManuallyManageColProps()
 { m_manage_column_props = false; }
 
-void ListBox::SetColAlignment(std::size_t n, Alignment align)
+void ListBox::SetColAlignment(uint8_t n, Alignment align)
 {
-    if (m_num_cols < n + 1)
-        m_num_cols = n + 1;
-    if (m_col_alignments.size() < n + 1)
-        m_col_alignments.resize(n + 1);
+    if (n == std::numeric_limits<uint8_t>::max())
+        return;
+    std::size_t n_sz = n;
 
-    m_col_alignments[n] = align;
+    if (m_num_cols < n_sz + 1)
+        m_num_cols = n_sz + 1;
+    if (m_col_alignments.size() < n_sz + 1)
+        m_col_alignments.resize(n_sz + 1);
+
+    m_col_alignments[n_sz] = align;
     for (auto& row : m_rows) {
         row->SetColAlignment(n, align);
     }
 }
 
-void ListBox::SetColStretch(std::size_t n, double x)
+void ListBox::SetColStretch(uint8_t n, double x)
 {
-    if (m_num_cols < n + 1)
-        m_num_cols = n + 1;
-    if (m_col_stretches.size() < n + 1)
-        m_col_stretches.resize(n + 1);
+    if (n == std::numeric_limits<uint8_t>::max())
+        return;
+    std::size_t n_sz = n;
 
-    m_col_stretches[n] = x;
+    if (m_num_cols < n_sz + 1)
+        m_num_cols = n_sz + 1;
+    if (m_col_stretches.size() < n_sz + 1)
+        m_col_stretches.resize(n_sz + 1);
+
+    m_col_stretches[n_sz] = x;
     for (auto& row : m_rows) {
         if (auto layout = row->GetLayout())
-            layout->SetColumnStretch(n, x);
+            layout->SetColumnStretch(n_sz, x);
     }
 }
 
@@ -2288,20 +2325,20 @@ ListBox::iterator ListBox::FirstRowShownWhenBottomIs(iterator bottom_row)
 {
     Y available_space = ClientHeight() - (*bottom_row)->Height();
     iterator it = bottom_row;
-    while (it != m_rows.begin() && (*std::prev(it))->Height() <= available_space) {
+    while (it != m_rows.begin() && (*std::prev(it))->Height() <= available_space)
         available_space -= (*--it)->Height();
-    }
     return it;
 }
 
-std::size_t ListBox::FirstColShownWhenRightIs(std::size_t right_col, X client_width)
+uint8_t ListBox::FirstColShownWhenRightIs(uint8_t right_col, X client_width)
 {
-    if (right_col == static_cast<std::size_t>(-1))
+    if (m_col_widths.empty())
         return 0;
+    if (right_col >= m_col_widths.size())
+        right_col = static_cast<uint8_t>(m_col_widths.size() - 1u);
     X available_space = client_width - m_col_widths[right_col];
     std::size_t i = right_col;
-    while (0 < i && m_col_widths[i - 1] <= available_space) {
+    while (0 < i && m_col_widths[i - 1] <= available_space)
         available_space -= m_col_widths[--i];
-    }
     return i;
 }

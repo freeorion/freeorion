@@ -602,7 +602,8 @@ void GG::BeginScissorClipping(Pt ul, Pt lr)
 
 void GG::EndScissorClipping()
 {
-    assert(!g_scissor_clipping_rects.empty());
+    if (g_scissor_clipping_rects.empty())
+        return;
     g_scissor_clipping_rects.pop_back();
     if (g_scissor_clipping_rects.empty()) {
         if (g_stencil_bit)
@@ -684,7 +685,8 @@ void GG::BeginStencilClipping(Pt inner_ul, Pt inner_lr, Pt outer_ul, Pt outer_lr
 
 void GG::EndStencilClipping()
 {
-    assert(g_stencil_bit);
+    if (!g_stencil_bit)
+        return;
     --g_stencil_bit;
     if (!g_stencil_bit) {
         if (!g_scissor_clipping_rects.empty())

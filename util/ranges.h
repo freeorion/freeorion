@@ -37,10 +37,6 @@ inline constexpr auto& range_distance = std::ranges::distance;
 # include <span>
 # include <boost/range/adaptors.hpp>
 # include <boost/range/algorithm.hpp>
-# include <boost/range/begin.hpp>
-# include <boost/range/end.hpp>
-# include <boost/range/empty.hpp>
-# include <boost/algorithm/cxx11/copy_if.hpp>
 
 # if !defined(__GNUC__)
 inline const auto& range_filter = boost::adaptors::filtered;
@@ -107,7 +103,7 @@ inline const auto& range_reverse = boost::adaptors::reversed;
 static constexpr struct range_keys_t {} range_keys{};
 auto operator|(auto&& r, const range_keys_t&)
 {
-    if constexpr (std::is_reference_v<decltype(*boost::begin(r))>)
+    if constexpr (std::is_reference_v<decltype(*std::begin(r))>)
         return boost::adaptors::keys(std::forward<decltype(r)>(r));
     else
         return std::forward<decltype(r)>(r) | boost::adaptors::transformed([](auto&& p) -> decltype(auto) {
@@ -138,7 +134,6 @@ template <typename Rng, typename Pred>
 inline auto range_find_if(Rng&& rng, Pred&& pred)
 { return std::find_if(std::begin(rng), std::end(rng), std::forward<Pred>(pred)); }
 
-
 template <typename Rng, typename Val>
 inline auto range_find(Rng&& rng, Val&& val)
 {
@@ -149,7 +144,6 @@ inline auto range_find(Rng&& rng, Val&& val)
         return range_find_if(std::forward<Rng>(rng), is_val);
     }
 }
-
 
 template <typename Rng>
 inline const auto range_empty(Rng&& rng)
@@ -172,31 +166,35 @@ template <typename Rng, typename Pred>
 inline const auto range_none_of(Rng&& rng, Pred&& pred)
 { return std::none_of(std::begin(rng), std::end(rng), std::forward<Pred>(pred)); }
 
-template <typename... Args>
-inline auto range_copy(Args&&... args) { return boost::range::copy(std::forward<Args>(args)...); }
+template <typename Rng, typename... Args>
+inline auto range_copy(Rng&& rng, Args&&... args)
+{ return std::copy(std::begin(rng), std::end(rng), std::forward<Args>(args)...); }
 
-template <typename... Args>
-inline auto range_copy_if(Args&&... args) { return boost::algorithm::copy_if(std::forward<Args>(args)...); }
+template <typename Rng, typename... Args>
+inline auto range_copy_if(Rng&& rng, Args&&... args)
+{ return std::copy_if(std::begin(rng), std::end(rng), std::forward<Args>(args)...); }
 
 template <typename T, std::size_t E, typename... Args>
 inline const auto range_copy_if(std::span<T, E> s, Args&&... args)
-{ return boost::algorithm::copy_if(s.begin(), s.end(), std::forward<Args>(args)...); }
+{ return std::copy_if(std::begin(s), std::end(s), std::forward<Args>(args)...); }
 
-
+// can't use std::min/max_element because libc++ requires forward iterators, which boost range adapters don't model
 template <typename... Args>
 inline auto range_max_element(Args&&... args) { return boost::range::max_element(std::forward<Args>(args)...); }
 template <typename... Args>
 inline auto range_min_element(Args&&... args) { return boost::range::min_element(std::forward<Args>(args)...); }
+
+template <typename Rng>
+inline auto range_end(Rng&& rng) { return std::end(rng); }
+template <typename Rng, typename... Args>
+inline auto range_count_if(Rng&& rng, Args&&... args) { return std::count_if(std::begin(rng), std::end(rng), std::forward<Args>(args)...); }
+template <typename Rng, typename... Args>
+inline auto range_count(Rng&& rng, Args&&... args) { return std::count(std::begin(rng), std::end(rng), std::forward<Args>(args)...); }
+template <typename Rng>
+inline auto range_distance(Rng&& rng) { return std::distance(std::begin(rng), std::end(rng)); }
+
 template <typename... Args>
 inline auto range_equal(Args&&... args) { return boost::range::equal_range(std::forward<Args>(args)...); }
-template <typename... Args>
-inline auto range_end(Args&&... args) { return boost::end(std::forward<Args>(args)...); }
-template <typename... Args>
-inline auto range_count_if(Args&&... args) { return boost::count_if(std::forward<Args>(args)...); }
-template <typename... Args>
-inline auto range_count(Args&&... args) { return boost::count(std::forward<Args>(args)...); }
-template <typename... Args>
-inline auto range_distance(Args&&... args) { return boost::distance(std::forward<Args>(args)...); }
 
 struct range_drop {
     const std::size_t drop = 1u;
@@ -205,7 +203,7 @@ struct range_drop {
 inline auto constexpr operator|(auto&& r, range_drop drop) {
     auto begin_it = r.begin();
     const auto end_it = r.end();
-    const auto sz = static_cast<std::size_t>(boost::distance(r));
+    const auto sz = static_cast<std::size_t>(range_distance(r));
     std::advance(begin_it, std::min(sz, drop.drop));
     using it_t = std::decay_t<decltype(begin_it)>;
     return boost::iterator_range<it_t>(begin_it, end_it);

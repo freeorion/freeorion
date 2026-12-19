@@ -13,8 +13,7 @@
     associated with it. */
 class FieldIcon final : public GG::Control {
 public:
-    FieldIcon(int field_id);
-    ~FieldIcon() = default;
+    explicit FieldIcon(int field_id);
     void CompleteConstruction() override;
 
     /** Checks to see if point lies inside in-system fleet buttons before
@@ -38,7 +37,6 @@ public:
     void MouseLeave() override;
     void MouseWheel(GG::Pt pt, int move, GG::Flags<GG::ModKey> mod_keys) override;
     void Refresh();
-    void SetSelected(bool selected = true);   //!< shows/hides the selection indicator over this field
 
     mutable boost::signals2::signal<void (int)> MouseEnteringSignal;
     mutable boost::signals2::signal<void (int)> MouseLeavingSignal;
@@ -50,9 +48,7 @@ public:
 private:
     int                                 m_field_id;             //!< the Field associated with this FieldIcon
     std::shared_ptr<GG::Texture>        m_texture;
-    std::shared_ptr<GG::DynamicGraphic> m_selection_indicator;  //!< shown to indicate system is selected in sidepanel;
     std::shared_ptr<GG::StaticGraphic>  m_mouseover_indicator;  //!< shown when the mouse cursor is over the system;
-    bool                                m_selected = false;     //!< is this icon presently selected / should it show m_selected_indicator
     std::shared_ptr<GG::Label>          m_name;                 //!< the control that holds the name of the system;
 };
 
