@@ -36,8 +36,10 @@ namespace parse {
     { return {}; }
 
     template <>
-    ContentMap<Policy> policies(const std::filesystem::path& path)
-    { return {}; }
+    ContentMap<Policy> policies(const PythonParser& parser, const std::filesystem::path& path, bool& success) {
+        success = true;
+        return {};
+    }
 
     species_type species(const PythonParser& parser, const std::filesystem::path& path, bool& success) {
         success = true;
@@ -108,7 +110,7 @@ namespace parse {
 
 template FO_PARSE_API TechManager::TechParseTuple parse::techs<TechManager::TechParseTuple>(const PythonParser& parser, const std::filesystem::path& path, bool& success);
 
-template FO_PARSE_API ContentMap<Policy> parse::policies<ContentMap<Policy>>(const std::filesystem::path& path);
+template FO_PARSE_API ContentMap<Policy> parse::policies<ContentMap<Policy>>(const PythonParser& parser, const std::filesystem::path& path, bool& success);
 
 PythonParser::PythonParser(PythonCommon& _python) :
     m_python(_python)
