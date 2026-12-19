@@ -383,7 +383,7 @@ namespace parse {
             ErrorLogger() << "Background parse path doesn't exist: " << PathToString(rdir / "scripting/buildings");
 
         if (IsExistingDir(rdir / "scripting/policies"))
-            GetPolicyManager().SetPolicies(Pending::StartAsyncParsing(parse::policies<ContentMap<Policy>>, rdir / "scripting/policies"));
+            GetPolicyManager().SetPolicies(Pending::ParseSynchronously(parse::policies<ContentMap<Policy>>, python, rdir / "scripting/policies"));
         else
             ErrorLogger() << "Background parse path doesn't exist: " << PathToString(rdir / "scripting/policies");
 

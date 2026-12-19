@@ -221,7 +221,7 @@ namespace {
 
 namespace parse {
     template <typename P>
-    P policies(const std::filesystem::path& path) {
+    P policies(const PythonParser& parser, const std::filesystem::path& path, bool& success) {
         static_assert(std::is_same_v<P, ContentMap<Policy>>);
         ContentMap<Policy> policies_;
 
@@ -230,6 +230,7 @@ namespace parse {
         for (const auto& file : ListDir(path, IsFOCScript))
             detail::parse_file<grammar, start_rule_payload>(GetLexer(), file, policies_);
 
+        success = true;
         return policies_;
     }
 }
@@ -238,5 +239,5 @@ namespace parse {
 // This allows Tech.h to only be included in this .cpp file and not Parse.h
 // which recompiles all parsers if Tech.h changes.
 template FO_PARSE_API ContentMap<Policy> parse::policies<ContentMap<Policy>>(
-    const std::filesystem::path& path);
+    const PythonParser& parser, const std::filesystem::path& path, bool& success);
 

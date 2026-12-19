@@ -978,7 +978,7 @@ BOOST_AUTO_TEST_CASE(parse_ship_hulls) {
 BOOST_AUTO_TEST_CASE(parse_policies) {
     PythonParser parser(m_python);
 
-    auto policies_p = Pending::StartAsyncParsing(parse::policies<ContentMap<Policy>>, m_scripting_dir / "policies");
+    auto policies_p = Pending::ParseSynchronously(parse::policies<ContentMap<Policy>>, parser, m_scripting_dir / "policies");
     auto policies_opt = Pending::WaitForPendingUnlocked(std::move(policies_p));
 
     BOOST_REQUIRE(policies_opt);
