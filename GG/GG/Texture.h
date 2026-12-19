@@ -97,8 +97,10 @@ public:
         path.  \throw GG::Texture::BadFile Throws if the texture creation
         fails. */
     void Load(const std::filesystem::path& path, bool mipmap = false);
-    void Load(auto, bool) = delete; // disable implicit conversion
-    void Load(auto) = delete;
+    template <typename T>
+    void Load(T, bool) = delete; // disable implicit conversion
+    template <typename T>
+    void Load(T) = delete;
 
     /** Frees any currently-held memory and creates a texture from supplied
         array \a image.  \throw GG::Texture::Exception Throws applicable
@@ -237,13 +239,16 @@ public:
         If the texture is not present in the manager's pool, it will be loaded
         from disk. */
     std::shared_ptr<Texture> GetTexture(const std::filesystem::path& path, bool mipmap = false);
-    std::shared_ptr<Texture> GetTexture(auto, bool) = delete; // disable implicit conversions
-    std::shared_ptr<Texture> GetTexture(auto) = delete;
+    template <typename T>
+    std::shared_ptr<Texture> GetTexture(T, bool) = delete; // disable implicit conversions
+    template <typename T>
+    std::shared_ptr<Texture> GetTexture(T) = delete;
 
     /** Returns if file \a path is a supported texture format. */
     static bool IsSupportedTextureFilenameExtension(const std::filesystem::path& path);
     static bool IsSupportedTextureFilenameExtension(std::string_view extension) noexcept;
-    static bool IsSupportedTextureFilenameExtension(auto) = delete; // disable implicit conversions
+    template <typename T>
+    static bool IsSupportedTextureFilenameExtension(T) = delete; // disable implicit conversions
 
     /** Returns a shared_ptr to the texture created/stored with name \a texture_name
         or nullptr if not present in the manager's pool. */
@@ -258,13 +263,14 @@ public:
         \a name, if it exists.  \note Due to shared_ptr semantics, the
         texture may not be deleted until much later. */
     void                     FreeTexture(const std::string& name);
-
-    void                     FreeTexture(auto) = delete; // disable implicit conversions
+    template <typename T>
+    void                     FreeTexture(T) = delete; // disable implicit conversions
 
 private:
     TextureManager() = default;
     std::shared_ptr<Texture> LoadTexture(const std::filesystem::path& path, bool mipmap);
-    std::shared_ptr<Texture> LoadTexture(auto, bool) = delete; // disable implicit conversions
+    template <typename T>
+    std::shared_ptr<Texture> LoadTexture(T, bool) = delete; // disable implicit conversions
 
     /** Indexed by string, not path, because some textures may be stored by a
         name and not loaded from a path. */

@@ -337,19 +337,23 @@ public:
       * generated if \a mipmap is true. */
     static std::shared_ptr<Texture> GetTexture(const std::filesystem::path& path, bool mipmap = false)
     { return GetTextureManager().GetTexture(path, mipmap); }
-    static std::shared_ptr<Texture> GetTexture(auto, bool) = delete; // disable implicit conversions
-    static std::shared_ptr<Texture> GetTexture(auto) = delete;
+    template <typename T>
+    static std::shared_ptr<Texture> GetTexture(T, bool) = delete; // disable implicit conversions
+    template <typename T>
+    static std::shared_ptr<Texture> GetTexture(T) = delete;
 
     /** Returns if file \a path is a supported texture format. */
     static bool IsSupportedTextureFilenameExtension(const std::filesystem::path& path)
     { return TextureManager::IsSupportedTextureFilenameExtension(path); }
-    static bool IsSupportedTextureFilenameExtension(auto) = delete; // disable implicit conversion
+    template <typename T>
+    static bool IsSupportedTextureFilenameExtension(T) = delete; // disable implicit conversion
 
     /** Removes the desired texture from the managed pool; since shared_ptr
       * are used, the texture may be deleted much later. */
     static void FreeTexture(const std::filesystem::path& path)
     { GetTextureManager().FreeTexture(path); }
-    static void FreeTexture(auto) = delete; // disable implicit conversion
+    template <typename T>
+    static void FreeTexture(T) = delete; // disable implicit conversion
 
     /** Sets the currently-installed style factory. */
     void SetStyleFactory(std::unique_ptr<StyleFactory>&& factory) noexcept;
@@ -375,7 +379,7 @@ public:
     bool SetPrevFocusWndInCycle();                          ///< sets the focus Wnd to the next INTERACTIVE Wnd in a cycle determined by Wnd parent-child relationships
     bool SetNextFocusWndInCycle();                          ///< sets the focus Wnd to the next in the cycle.
 
-    static GUI*  GetGUI() noexcept { return s_gui; }        ///< allows any GG code access to GUI framework by calling GUI::GetGUI()
+    static GUI* GetGUI() noexcept { return s_gui; }         ///< allows any GG code access to GUI framework by calling GUI::GetGUI()
 
     /** If \p wnd is visible recursively call PreRenderWindow() on all \p wnd's children and then
         call \p wnd->PreRender().  The order guarantees that when wnd->PreRender() is called all
