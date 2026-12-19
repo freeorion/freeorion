@@ -44,7 +44,7 @@
     (capacity)                                  \
     (Capacity)                                  \
     (Capital)                                   \
-    (Capture)                                   \
+ /* (Capture) */                                \
     (carrier)                                   \
     (category)                                  \
     (ceil)                                      \
@@ -383,7 +383,7 @@
     (resource)                                  \
     (ResourceSupplyConnected)                   \
     (ResupplyableBy)                            \
-    (Retain)                                    \
+ /* (Retain) */                                 \
  /* (RMS) */                                    \
     (RootCandidate)                             \
     (round)                                     \
