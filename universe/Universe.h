@@ -17,6 +17,7 @@
 #include <boost/thread/shared_mutex.hpp>
 #include "ConstantsFwd.h"
 #include "EnumsFwd.h"
+#include "FleetPlan.h"
 #include "ObjectMap.h"
 #include "UnlockableItem.h"
 #include "UniverseObject.h"
@@ -31,8 +32,6 @@ class ShipDesign;
 class System;
 class Pathfinder;
 class IDAllocator;
-class FleetPlan;
-class MonsterFleetPlan;
 struct ScriptingContext;
 
 
