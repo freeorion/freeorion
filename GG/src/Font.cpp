@@ -2437,7 +2437,8 @@ namespace {
             [[nodiscard]] constexpr auto raw_size() const noexcept { return b_data.size(); };
 
             constexpr void reserve(std::size_t) noexcept {}
-            constexpr void harmonizeBufferType(auto&&) noexcept {}
+            template <typename T>
+            constexpr void harmonizeBufferType(T&&) noexcept {}
             constexpr void dropServerBuffer() noexcept {}
 
             template <std::size_t ArrN>
@@ -2472,7 +2473,8 @@ namespace {
             [[nodiscard]] constexpr auto raw_size() const noexcept { return b_data.size(); };
 
             constexpr void reserve(std::size_t) noexcept {}
-            constexpr void harmonizeBufferType(auto&&) noexcept {}
+            template <typename T>
+            constexpr void harmonizeBufferType(T&&) noexcept {}
             constexpr void dropServerBuffer() noexcept {}
 
         private:
