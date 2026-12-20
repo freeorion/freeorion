@@ -125,6 +125,7 @@ jobs:
         run: |
           ccache --show-stats || true
       - name: Run C++ unit tests
+        timeout-minutes: 10
         env:
           FO_TEST_HOSTLESS_GAMES: 1
           ASAN_OPTIONS: ${{ matrix.asan && 'detect_leaks=0:abort_on_error=1' || ''}}
