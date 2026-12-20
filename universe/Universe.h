@@ -21,6 +21,7 @@
 #include "ObjectMap.h"
 #include "UnlockableItem.h"
 #include "UniverseObject.h"
+#include "ValueRef.h"
 #include "../util/Export.h"
 #include "../util/Pending.h"
 
@@ -50,12 +51,6 @@ namespace Effect {
     using SourcesEffectsTargetsAndCause = std::pair<SourcedEffectsGroup, TargetsAndCause>;
     using SourcesEffectsTargetsAndCausesVec = std::vector<SourcesEffectsTargetsAndCause>;
 }
-
-namespace ValueRef {
-    template <typename T>
-    struct ValueRef;
-}
-
 
 /** The Universe class contains the majority of FreeOrion gamestate: All the
   * UniverseObjects in a game, and (of less importance) all ShipDesigns in a

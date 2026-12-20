@@ -9,6 +9,7 @@
 #include "System.h"
 #include "UniverseObjectVisitor.h"
 #include "Universe.h"
+#include "ScriptingContext.h"
 #include "ValueRef.h"
 #include "../Empire/EmpireManager.h"
 #include "../Empire/Empire.h"

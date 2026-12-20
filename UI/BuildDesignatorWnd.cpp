@@ -21,6 +21,7 @@
 #include "../universe/ShipHull.h"
 #include "../universe/ShipPart.h"
 #include "../universe/Conditions.h"
+#include "../universe/ScriptingContext.h"
 #include "../universe/ValueRef.h"
 #include "../client/human/GGHumanClientApp.h"
 

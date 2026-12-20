@@ -4,6 +4,7 @@
 #include "Government.h"
 #include "../universe/Planet.h"
 #include "../universe/Species.h"
+#include "../universe/ScriptingContext.h"
 #include "../universe/ValueRef.h"
 #include "../util/AppInterface.h"
 #include "../util/GameRules.h"

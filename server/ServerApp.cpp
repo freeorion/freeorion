@@ -35,6 +35,7 @@
 #include "../universe/System.h"
 #include "../universe/Tech.h"
 #include "../universe/UnlockableItem.h"
+#include "../universe/ScriptingContext.h"
 #include "../universe/ValueRef.h"
 #include "../util/Directories.h"
 #include "../util/GameRules.h"
