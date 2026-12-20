@@ -3,6 +3,7 @@
 #include "../universe/Effect.h"
 #include "../universe/UniverseObject.h"
 #include "../universe/ObjectMap.h"
+#include "../universe/ScriptingContext.h"
 #include "../universe/ValueRef.h"
 #include "../universe/UnlockableItem.h"
 #include "../util/OptionsDB.h"

@@ -27,6 +27,7 @@
 #include "Tech.h"
 #include "UniverseObject.h"
 #include "UnlockableItem.h"
+#include "ScriptingContext.h"
 #include "ValueRef.h"
 #include "../Empire/EmpireManager.h"
 #include "../Empire/Empire.h"

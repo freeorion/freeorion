@@ -9,6 +9,7 @@
 #include "../universe/Ship.h"
 #include "../universe/ShipDesign.h"
 #include "../universe/ShipPart.h"
+#include "../universe/ScriptingContext.h"
 #include "../universe/ValueRef.h"
 
 // This knows about combat bouts, fighter launches, combatTargets conditions,

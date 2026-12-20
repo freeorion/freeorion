@@ -15,6 +15,7 @@
 #include "../universe/Effects.h"
 #include "../universe/Tech.h"
 #include "../universe/UnlockableItem.h"
+#include "../universe/ScriptingContext.h"
 #include "../universe/ValueRef.h"
 #include "../Empire/Empire.h"
 #include "TechTreeLayout.h"

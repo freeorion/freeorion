@@ -424,5 +424,10 @@ public:
     const DiploStatusMap&                          diplo_statuses{::Empires().GetDiplomaticStatuses()};
 };
 
+namespace ValueRef {
+    template <typename T>
+    T ValueRef<T>::Eval() const
+    { return Eval(::ScriptingContext{}); }
+}
 
 #endif

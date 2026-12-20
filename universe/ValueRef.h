@@ -1,11 +1,13 @@
 #ifndef _ValueRef_h_
 #define _ValueRef_h_
 
-#include "ScriptingContext.h"
+#include "EnumsFwd.h"
 #include "../util/Enum.h"
 #include "../util/Export.h"
 #include "../util/i18n.h"
 #include <type_traits>
+
+struct ScriptingContext;
 
 namespace ValueRef {
 
@@ -100,8 +102,7 @@ struct FO_COMMON_API ValueRef : public ValueRefBase
     /** Evaluates the expression tree with a default context.  Useful for
       * evaluating expressions that do not depend on source, target, or
       * candidate objects. */
-    [[nodiscard]] T Eval() const
-    { return Eval(::ScriptingContext{}); }
+    [[nodiscard]] T Eval() const;
 
     /** Evaluates the expression tree and return the results; \a context
       * is used to fill in any instances of the "Value" variable or references

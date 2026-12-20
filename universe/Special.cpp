@@ -4,6 +4,7 @@
 #include "Condition.h"
 #include "Effect.h"
 #include "UniverseObject.h"
+#include "ScriptingContext.h"
 #include "ValueRef.h"
 #include "../util/AppInterface.h"
 #include "../util/CheckSums.h"
