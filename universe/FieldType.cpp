@@ -74,6 +74,8 @@ FieldType::FieldType(std::string&& name, std::string&& description,
     m_graphic(std::move(graphic))
 {}
 
+FieldType::~FieldType() = default;
+
 bool FieldType::operator==(const FieldType& rhs) const {
     if (&rhs == this)
         return true;

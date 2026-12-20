@@ -27,7 +27,7 @@ public:
     FieldType(FieldType&&) = delete;
     FieldType& operator=(const FieldType&) = delete;
     FieldType& operator=(FieldType&&) = delete;
-
+    ~FieldType();
     bool operator==(const FieldType& rhs) const;
 
     //! Returns the unique name for this type of field
