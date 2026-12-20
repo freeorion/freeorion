@@ -67,6 +67,8 @@ public:
          std::vector<UnlockableItem>&& unlocked_items,
          std::string&& graphic);
 
+    ~Tech();
+
     bool operator==(const Tech& rhs) const;
     Tech(const Tech&) = delete;
     Tech(Tech&&);

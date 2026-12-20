@@ -108,6 +108,8 @@ Tech::TechInfo::TechInfo(std::string& name_, std::string& description_,
 
 Tech::TechInfo::~TechInfo() = default;
 
+Tech::~Tech() = default;
+
 ///////////////////////////////////////////////////////////
 // Tech                                                  //
 ///////////////////////////////////////////////////////////
