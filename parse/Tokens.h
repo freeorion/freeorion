@@ -58,7 +58,7 @@
     (Construction)                              \
     (consumption)                               \
     (ContainedBy)                               \
-    (ContainerID)                               \
+ /* (ContainerID) */                            \
     (Contains)                                  \
     (Core)                                      \
     (cos)                                       \
@@ -207,18 +207,18 @@
 #define TOKEN_SEQ_6                             \
     (label)                                     \
     (Large)                                     \
-    (LastColonizedByEmpire)                     \
-    (LastInvadedByEmpire)                       \
+ /* (LastColonizedByEmpire) */                  \
+ /* (LastInvadedByEmpire) */                    \
     (LastTurnActiveInBattle)                    \
     (LastTurnAnnexed)                           \
     (LastTurnAttackedByShip)                    \
     (LastTurnBattleHere)                        \
     (LastTurnColonized)                         \
     (LastTurnConquered)                         \
-    (LastTurnMoveOrdered)                       \
+ /* (LastTurnMoveOrdered) */                    \
  /* (LatestTurnPolicyAdopted) */                \
     (LastTurnResupplied)                        \
-    (LaunchedFrom)                              \
+ /* (LaunchedFrom) */                           \
     (LeastHappySpecies)                         \
     (LocalCandidate)                            \
     (location)                                  \
@@ -270,7 +270,7 @@
     (Name)                                      \
     (Named)                                     \
     (Native)                                    \
-    (NearestSystemID)                           \
+ /* (NearestSystemID) */                        \
     (Neutron)                                   \
  /* (NextBestPlanetType) */                     \
     (NextBetterPlanetType)                      \
@@ -295,8 +295,8 @@
     (NumberOf)                                  \
     (NumPartClassesInShipDesign)                \
  /* (NumPoliciesAdopted) */                     \
-    (NumShips)                                  \
-    (NumStarlanes)
+ /* (NumShips) */                               \
+ /* (NumStarlanes) */
 
 #define TOKEN_SEQ_8                             \
     (object)                                    \
@@ -309,15 +309,15 @@
     (opinion)                                   \
     (Or)                                        \
     (Orange)                                    \
-    (Orbit)                                     \
+ /* (Orbit) */                                  \
     (OrderedAlternativesOf)                     \
     (OrderedBombardedBy)                        \
-    (OrderedColonizePlanetID)                   \
+ /* (OrderedColonizePlanetID) */                \
     (OriginalType)                              \
     (OutpostsOwned)                             \
     (OwnedBy)                                   \
     (Owner)                                     \
-    (OwnerBeforeLastConquered)                  \
+ /* (OwnerBeforeLastConquered) */               \
     (OwnerHasShipPartAvailable)                 \
     (OwnerHasTech)                              \
     (parameters)                                \
@@ -353,7 +353,7 @@
     (priority)                                  \
     (probability)                               \
     (ProducedByEmpire)                          \
-    (ProducedByEmpireID)                        \
+ /* (ProducedByEmpireID) */                     \
     (Producible)                                \
  /* (Product) */                                \
     (ProductionCenter)                          \
@@ -574,7 +574,7 @@
     (turn)                                      \
     (Turn)                                      \
  /* (TurnPolicyAdopted) */                      \
-    (TurnsSinceAnnexation)                      \
+ /* (TurnsSinceAnnexation) */                   \
     (TurnsSinceColonization)                    \
     (TurnsSinceFocusChange)                     \
     (TurnsSinceLastConquered)                   \
