@@ -16,13 +16,13 @@ namespace parse::detail {
         boost::spirit::qi::_val_type _val;
 
         variable_name
-            %=   tok.PlanetType_
-            |    tok.OriginalType_
-            |    tok.NextCloserToOriginalPlanetType_
-            |    tok.NextBestPlanetType_
+            %= /*tok.PlanetType_
+            | */ tok.OriginalType_
+         /* |    tok.NextCloserToOriginalPlanetType_ */
+         /* |    tok.NextBestPlanetType_ */
             |    tok.NextBetterPlanetType_
-            |    tok.ClockwiseNextPlanetType_
-            |    tok.CounterClockwiseNextPlanetType_
+         /* |    tok.ClockwiseNextPlanetType_
+            |    tok.CounterClockwiseNextPlanetType_ */
             ;
 
         enum_expr
