@@ -49,7 +49,7 @@
     (category)                                  \
     (ceil)                                      \
     (class)                                     \
-    (ClockwiseNextPlanetType)                   \
+ /* (ClockwiseNextPlanetType) */                \
     (closeto)                                   \
     (Colony)                                    \
     (CombatBout)                                \
@@ -64,7 +64,7 @@
     (cos)                                       \
     (Count)                                     \
     (CountUnique)                               \
-    (CounterClockwiseNextPlanetType)            \
+ /* (CounterClockwiseNextPlanetType) */         \
     (CreateBuilding)                            \
     (CreatedOnTurn)                             \
     (CreateField)                               \
@@ -272,9 +272,9 @@
     (Native)                                    \
     (NearestSystemID)                           \
     (Neutron)                                   \
-    (NextBestPlanetType)                        \
+ /* (NextBestPlanetType) */                     \
     (NextBetterPlanetType)                      \
-    (NextCloserToOriginalPlanetType)            \
+ /* (NextCloserToOriginalPlanetType) */         \
     (NextLargerPlanetSize)                      \
     (NextSmallerPlanetSize)                     \
     (NextOlderStarType)                         \
@@ -339,7 +339,7 @@
     (PlanetEnvironment)                         \
     (PlanetID)                                  \
     (planetsize)                                \
-    (PlanetType)                                \
+ /* (PlanetType) */                             \
     (PlanetTypeDifference)                      \
     (Playable)                                  \
     (Policy)                                    \
