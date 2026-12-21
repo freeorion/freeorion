@@ -42,25 +42,25 @@ inline const auto& range_filter = boost::adaptors::filtered;
 inline const auto& range_transform = boost::adaptors::transformed;
 inline const auto& range_reverse = boost::adaptors::reversed;
 template <typename... Args>
-inline auto range_find_if(Args... args) { return boost::range::find_if(std::forward<Args>(args)...); }
+inline auto range_find_if(Args&&... args) { return boost::range::find_if(std::forward<Args>(args)...); }
 
 template <typename... Args>
 inline const auto range_empty(Args&&... args) { return boost::empty(std::forward<Args>(args)...); }
 
 template <typename... Args>
-inline const auto range_any_of(Args... args) { return boost::algorithm::any_of(std::forward<Args>(args)...); }
+inline const auto range_any_of(Args&&... args) { return boost::algorithm::any_of(std::forward<Args>(args)...); }
 template <typename... Args>
-inline auto range_copy(Args... args) { return boost::range::copy(std::forward<Args>(args)...); }
+inline auto range_copy(Args&&... args) { return boost::range::copy(std::forward<Args>(args)...); }
 template <typename... Args>
-inline auto range_copy_if(Args... args) { return boost::algorithm::copy_if(std::forward<Args>(args)...); }
+inline auto range_copy_if(Args&&... args) { return boost::algorithm::copy_if(std::forward<Args>(args)...); }
 template <typename... Args>
-inline auto range_max_element(Args... args) { return boost::range::max_element(std::forward<Args>(args)...); }
+inline auto range_max_element(Args&&... args) { return boost::range::max_element(std::forward<Args>(args)...); }
 template <typename... Args>
-inline auto range_min_element(Args... args) { return boost::range::min_element(std::forward<Args>(args)...); }
+inline auto range_min_element(Args&&... args) { return boost::range::min_element(std::forward<Args>(args)...); }
 template <typename... Args>
-inline auto range_equal(Args... args) { return boost::range::equal_range(std::forward<Args>(args)...); }
+inline auto range_equal(Args&&... args) { return boost::range::equal_range(std::forward<Args>(args)...); }
 template <typename... Args>
-inline auto range_end(Args... args) { return boost::end(std::forward<Args>(args)...); }
+inline auto range_end(Args&&... args) { return boost::end(std::forward<Args>(args)...); }
 
 struct range_drop {
     const std::size_t drop = 1u;
