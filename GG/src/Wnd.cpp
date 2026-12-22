@@ -1053,9 +1053,6 @@ void Wnd::HandleEvent(const WndEvent& event)
         case WndEvent::EventType::LosingFocus:
             LosingFocus();
             break;
-        case WndEvent::EventType::TimerFiring:
-            TimerFiring(event.Ticks(), event.GetTimer());
-            break;
         default:
             break;
         }

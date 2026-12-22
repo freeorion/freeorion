@@ -122,7 +122,7 @@ public:
     void MouseWheel(GG::Pt pt, int move, GG::Flags<GG::ModKey> mod_keys) override;
     void KeyPress(GG::Key key, uint32_t key_code_point, GG::Flags<GG::ModKey> mod_keys) override;
     void KeyRelease(GG::Key key, uint32_t key_code_point, GG::Flags<GG::ModKey> mod_keys) override;
-    void TimerFiring(unsigned int ticks, GG::Timer* timer) override;
+    void TimerFiring() override;
 
     void DoLayout();
 
