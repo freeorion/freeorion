@@ -1564,7 +1564,7 @@ void MapWnd::CompleteConstruction() {
     ConnectKeyboardAcceleratorSignals();
 
     m_timeout_clock.Stop();
-    m_timeout_clock.Connect(this);
+    m_timeout_clock.Connect(weak_from_this());
 }
 
 void MapWnd::DoLayout() {
@@ -6030,19 +6030,16 @@ void MapWnd::TimerFiring(unsigned int, GG::Timer*) {
     int hour_part = remaining_sec.count() / 3600;
 
     if (hour_part == 0) {
-        if (min_part == 0) {
+        if (min_part == 0)
             m_timeout_remain->SetText(boost::io::str(FlexibleFormat(UserString("MAP_TIMEOUT_SECONDS")) % sec_part));
-        } else {
+        else
             m_timeout_remain->SetText(boost::io::str(FlexibleFormat(UserString("MAP_TIMEOUT_MINS_SECS")) % min_part % sec_part));
-        }
     } else {
          m_timeout_remain->SetText(boost::io::str(FlexibleFormat(UserString("MAP_TIMEOUT_HRS_MINS")) % hour_part % min_part));
     }
 
-    if (!m_timeout_clock.Running()) {
-        m_timeout_clock.Reset(GetApp().Ticks());
-        m_timeout_clock.Start();
-    }
+    if (!m_timeout_clock.Running())
+        m_timeout_clock.Restart();
 }
 
 void MapWnd::PushWndStack(std::shared_ptr<GG::Wnd> wnd) {

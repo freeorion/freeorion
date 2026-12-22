@@ -24,6 +24,7 @@
 #include <GG/ClrConstants.h>
 #include <GG/Control.h>
 #include <GG/Timer.h>
+#include <boost/signals2/signal.hpp>
 
 
 namespace GG {

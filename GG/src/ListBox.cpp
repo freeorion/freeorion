@@ -485,7 +485,7 @@ void ListBox::CompleteConstruction()
     ValidateStyle();
     SetChildClippingMode(ChildClippingMode::ClipToClient);
     m_auto_scroll_timer.Stop();
-    m_auto_scroll_timer.Connect(this);
+    m_auto_scroll_timer.Connect(weak_from_this());
 
     InstallEventFilter(shared_from_this());
 
@@ -1523,10 +1523,8 @@ void ListBox::DragDropHere(Pt pt, std::map<const Wnd*, bool>& drop_wnds_acceptab
             }
         }
         if (acceptable_drop) {
-            if (!m_auto_scroll_timer.Running()) {
-                m_auto_scroll_timer.Reset(GUI::GetGUI()->Ticks());
-                m_auto_scroll_timer.Start();
-            }
+            if (!m_auto_scroll_timer.Running())
+                m_auto_scroll_timer.Restart();
         } else {
             DragDropLeave();
         }
