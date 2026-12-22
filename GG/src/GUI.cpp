@@ -1801,10 +1801,9 @@ void GUI::PreRender()
 void GUI::Render()
 {
     // update timers
-    int ticks = Ticks();
-    for (auto& timer : m_impl->m_timers) {
-        timer->Update(ticks);
-    }
+    const auto ticks = Ticks();
+    for (auto& timer : m_impl->m_timers)
+        if (timer) timer->Update(ticks);
 
     Enter2DMode();
     // render normal windows back-to-front

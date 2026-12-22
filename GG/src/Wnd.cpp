@@ -953,11 +953,11 @@ void Wnd::HandleEvent(const WndEvent& event)
     }
 
     // remove any expired pointers from filter list.
+    const auto is_expired = [](const auto& weak) noexcept { return weak.expired(); };
 #if defined(__cpp_lib_erase_if)
-    std::erase_if(m_filters, [](const auto& weak) { return weak.expired(); });
+    std::erase_if(m_filters, is_expired);
 #else
-    m_filters.erase(std::remove_if(m_filters.begin(), m_filters.end(),
-                                   [](const auto& weak) { return weak.expired(); }),
+    m_filters.erase(std::remove_if(m_filters.begin(), m_filters.end(), is_expired),
                     m_filters.end());
 #endif
 

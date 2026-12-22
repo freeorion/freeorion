@@ -16,28 +16,19 @@
 using namespace GG;
 
 namespace {
-    void FiredSignalEcho(unsigned int ticks, Timer* timer)
-    {
-        std::cerr << "GG SIGNAL : Timer::FiredSignal(ticks=" << ticks
-                    << ", timer=" << timer << ")\n";
+    unsigned int Now() {
+        if (const auto gui = GUI::GetGUI())
+            return gui->Ticks();
+        return 0;
     }
 }
 
-Timer::Timer()
-{
-    GUI::GetGUI()->RegisterTimer(*this);
-    if (INSTRUMENT_ALL_SIGNALS)
-        FiredSignal.connect(&FiredSignalEcho);
-}
-
-Timer::Timer(unsigned int interval, unsigned int start_time) :
+Timer::Timer(uint32_t interval) :
     m_interval(interval),
-    m_running(true),
-    m_last_fire(start_time ? start_time : GUI::GetGUI()->Ticks())
+    m_last_fire(Now())
 {
-    GUI::GetGUI()->RegisterTimer(*this);
-    if (INSTRUMENT_ALL_SIGNALS)
-        FiredSignal.connect(&FiredSignalEcho);
+    if (auto gui = GUI::GetGUI())
+        gui->RegisterTimer(*this);
 }
 
 Timer::~Timer()
@@ -46,36 +37,33 @@ Timer::~Timer()
         gui->RemoveTimer(*this);
 }
 
-void Timer::Reset(unsigned int start_time)
-{ m_last_fire = start_time ? start_time : GUI::GetGUI()->Ticks(); }
+void Timer::Reset()
+{ m_last_fire = Now(); }
 
-void Timer::SetInterval(unsigned int interval)
-{ m_interval = interval; }
+void Timer::Connect(std::weak_ptr<Wnd> wnd)
+{ m_target_wnd = std::move(wnd); }
 
-void Timer::Connect(Wnd* wnd)
-{
-    Disconnect(wnd);
-    m_wnd_connections[wnd] = FiredSignal.connect(
-        boost::bind(&Wnd::TimerFiring, wnd, boost::placeholders::_1, boost::placeholders::_2));
+namespace {
+    static_assert([]() {
+        static constexpr uint32_t last{uint32_t{0xFFFFFFFF} - uint32_t{500u}};
+        static constexpr uint32_t tick{100};
+        static constexpr uint32_t diff = tick - last;
+        return diff == 601u; // tick vs. interval rollover OK
+    }());
 }
 
-void Timer::Disconnect(Wnd* wnd)
+void Timer::Update(uint32_t ticks)
 {
-    ConnectionMap::iterator it = m_wnd_connections.find(wnd);
-    if (it != m_wnd_connections.end()) {
-        it->second.disconnect();
-        m_wnd_connections.erase(it);
-    }
-}
+    if (!m_running)
+        return;
 
-void Timer::Start()
-{ m_running = true; }
+    // If ticks rolls past 0,interval should still work due to unsigned overflow
+    const auto since_last_fire = ticks - m_last_fire;
+    if (since_last_fire < m_interval)
+        return;
 
-void Timer::Stop()
-{ m_running = false; }
+    m_last_fire = ticks;
 
-void Timer::Update(unsigned int ticks)
-{
-    if (m_running && m_interval < ticks - m_last_fire)
-        FiredSignal(ticks, this);
+    if (auto shared_wnd = m_target_wnd.lock())
+        shared_wnd->TimerFiring(ticks, this);
 }

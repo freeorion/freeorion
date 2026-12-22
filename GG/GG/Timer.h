@@ -15,57 +15,42 @@
 #ifndef _GG_Timer_h_
 #define _GG_Timer_h_
 
-
-#include <set>
-#include <boost/signals2/signal.hpp>
 #include <GG/Base.h>
-
+#include <memory>
 
 namespace GG {
 
 class Wnd;
 
-/** \brief Timer provides a means for one or more Wnds to receive periodic
-    notifications of the passage of time.
+/** \brief Timer notifies a Wnd when Update is called after an interval has elapsed.
 
-    The rate at which the Timer fires is not realtime.  That is, there are no
-    guarantees on the interval between firings other than that a minimum of
-    Interval() ms will have elapsed. */
+    Interval is not realtime; a notification can only occur when Update is called. */
 class GG_API Timer
 {
 public:
-    /** Emitted when the timer fires */
-    typedef boost::signals2::signal<void (unsigned int, Timer*)> FiredSignalType;
-
-    /** Basic ctor.  Takes an interval and a start time in ms; if the start
-        time is ommitted, the start time will be immediate. */
-    explicit Timer(unsigned int interval, unsigned int start_time = 0);
+    /** Takes an interval between notifications */
+    explicit Timer(uint32_t interval);
+    Timer(const Timer&) = delete;
 
     ~Timer();
 
-    unsigned int Interval() const noexcept { return m_interval; } ///< Returns the interval in ms between firings of the timer
-    bool Running() const noexcept { return m_running; };          ///< Returns true iff the timer is operating.  When false, this indicates that no firings will occur until Start() is called.
+    uint32_t Interval() const noexcept { return m_interval; } ///< interval in ms between notifications by the timer
+    bool Running() const noexcept { return m_running; };          ///< true iff the timer is operating.  When false, this indicates that no notifications will occur until Start() is called.
 
-    void Reset(unsigned int start_time = 0); ///< Resets the last-firing time of the timer to \a start_time (in ms), or the current time if \a start_time is ommitted.
-    void SetInterval(unsigned int interval); ///< Sets the interval in ms between firings of the timer
-    void Connect(Wnd* wnd);         ///< Connects this timer to \a wnd, meaning that \a wnd will be notified when the timer fires.
-    void Disconnect(Wnd* wnd);      ///< Disconnects this timer from \a wnd.
-    void Start();                   ///< Starts the timer firing; does not reset the timer.
-    void Stop();                    ///< Stops the timer firing until Start() is called.
-    void Update(unsigned int ticks); ///< Signals listeners iff the timer is running and the last time it fired is is more than Interval() ms ago.
+    void Reset();                               ///< Resets the last-firing time of the timer to the current time.
+    void SetInterval(uint32_t interval) noexcept { m_interval = interval; } ///< Sets notification interval
+    void Connect(std::weak_ptr<Wnd> wnd);       ///< Connects this timer to \a wnd, meaning that \a wnd will be notified when the timer fires.
+    void Start() noexcept { m_running = true; } ///< Starts the timer firing; does not reset the timer.
+    void Stop() noexcept { m_running = false; } ///< Stops the timer firing until Start() is called.
+    void Restart() { Reset(); Start(); }
 
-    mutable FiredSignalType FiredSignal; ///< The fired signal object for this Timer
+    void Update(uint32_t ticks);                ///< Signals connected Wnd iff the timer is running and the last time it fired is is more the interval ago.
 
 private:
-    typedef std::map<Wnd*, boost::signals2::scoped_connection> ConnectionMap;
-
-    Timer();
-    Timer(const Timer&) = delete;
-
-    ConnectionMap  m_wnd_connections;
-    unsigned int   m_interval = 0;
-    bool           m_running = true;
-    unsigned int   m_last_fire = 0;
+    std::weak_ptr<Wnd>  m_target_wnd;
+    uint32_t            m_interval = 0;
+    uint32_t            m_last_fire = 0;
+    bool                m_running = true;
 };
 
 }
