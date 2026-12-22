@@ -3,7 +3,28 @@ Changelog
 
 Notable changes to the FreeOrion project will be documented in this file.
 
+[v0.5.1.3] - 2027-01-05
+---------------
+
+### Bugfixes / Improvements
+
+- Fix Windows x64 installer to include x64 Visual C++ redist
+- Fix Windows x64 installer name
+- Fix Windows crashes
+- Fix copy/paste/cut/select-all hotkeys not working in edit controls before the map window is created e.g. multiplayer connection and password dialogs
+- Fix server freeze during universe generation when no AI players are added
+- Fix flak cannons not firing in combat with Charge policy
+- Fix crash when hovering over buildings on a planet
+- Fix command line options being ignored due to duplicate unrecognized option entries
+- Fix startup crash due to static initialization order of FOCS parser regexes
+- Fix server crash on socket initialization on MacOS 27
+- Fix typo in AI code that disabled the "invade with bases" AI behavior
+- Outposts no longer receive +5 influence from The Hunt policy
+- Fix rendering artifacts, improve rendering performance in starlines and texts
+- Fix MacOS builds requiring a newer system version than advertised.
+
 [v0.5.1.2] - 2026-02-26
+---------------
 
 ### Bugfixes / Improvements
 
