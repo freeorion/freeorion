@@ -453,7 +453,7 @@ protected:
     void DragDropHere(Pt pt, std::map<const Wnd*, bool>& drop_wnds_acceptable, Flags<ModKey> mod_keys) override;
     void DragDropLeave() override;
     void CancellingChildDragDrop(const std::vector<const Wnd*>& wnds) override;
-    void TimerFiring(unsigned int ticks, Timer* timer) override;
+    void TimerFiring() override;
 
     bool EventFilter(Wnd* w, const WndEvent& event) override;
 

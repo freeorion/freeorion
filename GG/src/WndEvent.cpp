@@ -76,7 +76,6 @@ std::string_view EventTypeName(const WndEvent& event) noexcept {
     case WndEvent::EventType::TextInput:       return "(TextInput)";
     case WndEvent::EventType::GainingFocus:    return "(GainingFocus)";
     case WndEvent::EventType::LosingFocus:     return "(LosingFocus)";
-    case WndEvent::EventType::TimerFiring:     return "(TimerFiring)";
     default:                                   return "(Unknown Event Type)";
     }
 }

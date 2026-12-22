@@ -96,8 +96,7 @@ public:
         KeyRelease,
         TextInput,
         GainingFocus,
-        LosingFocus,
-        TimerFiring
+        LosingFocus
     };
 
     WndEvent(EventType type, Pt pt, Flags<ModKey> mod_keys) :

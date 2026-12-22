@@ -65,5 +65,5 @@ void Timer::Update(uint32_t ticks)
     m_last_fire = ticks;
 
     if (auto shared_wnd = m_target_wnd.lock())
-        shared_wnd->TimerFiring(ticks, this);
+        shared_wnd->TimerFiring();
 }

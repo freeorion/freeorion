@@ -6009,16 +6009,18 @@ void MapWnd::Sanitize() {
 }
 
 void MapWnd::ResetTimeoutClock(int timeout_seconds) {
+    using namespace std::chrono;
     m_timeout_time = timeout_seconds <= 0 ?
-                     std::chrono::time_point<std::chrono::high_resolution_clock>() :
-                     std::chrono::high_resolution_clock::now() + std::chrono::high_resolution_clock::duration(std::chrono::seconds(timeout_seconds));
+                     time_point<high_resolution_clock>() :
+                     high_resolution_clock::now() + high_resolution_clock::duration(seconds(timeout_seconds));
 
-    TimerFiring(0, &m_timeout_clock);
+    TimerFiring();
 }
 
-void MapWnd::TimerFiring(unsigned int, GG::Timer*) {
-    const auto remaining = m_timeout_time - std::chrono::high_resolution_clock::now();
-    const auto remaining_sec = std::chrono::duration_cast<std::chrono::seconds>(remaining);
+void MapWnd::TimerFiring() {
+    using namespace std::chrono;
+    const auto remaining = m_timeout_time - high_resolution_clock::now();
+    const auto remaining_sec = duration_cast<seconds>(remaining);
     if (remaining_sec.count() <= 0) {
         m_timeout_clock.Stop();
         m_timeout_remain->SetText("");
