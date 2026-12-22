@@ -68,7 +68,7 @@
     (CreateBuilding)                            \
     (CreatedOnTurn)                             \
     (CreateField)                               \
-    (CreatePlanet)                              \
+ /* (CreatePlanet) */                           \
     (CreateShip)                                \
     (CreateSystem)                              \
     (CreationTurn)                              \
