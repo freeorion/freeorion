@@ -36,13 +36,20 @@ using namespace GG;
 
 namespace {
     template <typename T>
-    constexpr T PowerOfTwo(T input)
+    constexpr T NextPowerOfTwo(T input)
     {
+        static_assert(std::is_enum_v<T>);
+        using under_t = std::underlying_type_t<T>;
+        constexpr under_t limit_max = std::numeric_limits<under_t>::max();
+        static_assert(limit_max > 2);
+        constexpr T pow2_under_limit{(limit_max >> under_t{1u}) + under_t{1u}};
+
         T value{1};
-        while (value < input)
+        while ((value < input) && (value < pow2_under_limit))
             value *= 2;
         return value;
     }
+    static_assert(NextPowerOfTwo(X{1'000'000'000}) == X{1'073'741'824});
 }
 
 ///////////////////////////////////////
@@ -334,8 +341,8 @@ void Texture::InitFromRawData(X width, Y height, const uint8_t* image, GLenum fo
     if (m_opengl_id)
         Clear();
 
-    X GL_texture_width = PowerOfTwo(width);
-    Y GL_texture_height = PowerOfTwo(height);
+    X GL_texture_width = NextPowerOfTwo(width);
+    Y GL_texture_height = NextPowerOfTwo(height);
 
     glGenTextures(1, &m_opengl_id);
     glBindTexture(GL_TEXTURE_2D, m_opengl_id);
