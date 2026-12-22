@@ -44,7 +44,7 @@ namespace parse { namespace detail {
         using phoenix::construct;
         using phoenix::push_back;
 
-        create_planet
+     /* create_planet
             =   (   omit_[tok.CreatePlanet_]
                 >   label(tok.type_)       > planet_type_rules.expr
                 >   label(tok.planetsize_) > planet_size_rules.expr
@@ -55,7 +55,7 @@ namespace parse { namespace detail {
                     deconstruct_movable_(_2, _pass),
                     deconstruct_movable_(_3, _pass),
                     deconstruct_movable_vector_(_4, _pass))) ]
-            ;
+            ; */
 
         create_building
             =   (   omit_[tok.CreateBuilding_]
@@ -168,8 +168,8 @@ namespace parse { namespace detail {
             ;
 
         start
-            %=  create_planet
-            |   create_building
+            %= /*create_planet
+            | */create_building
             |   create_ship_1
             |   create_ship_2
             |   create_field_1
@@ -178,7 +178,7 @@ namespace parse { namespace detail {
             |   create_system_2
             ;
 
-        create_planet.name("CreatePlanet");
+     /* create_planet.name("CreatePlanet"); */
         create_building.name("CreateBuilding");
         create_ship_1.name("CreateShip");
         create_ship_2.name("CreateShip");
@@ -188,7 +188,7 @@ namespace parse { namespace detail {
         create_system_2.name("CreateSystem");
 
 #if DEBUG_EFFECT_PARSERS
-        debug(create_planet);
+     /* debug(create_planet); */
         debug(create_building);
         debug(create_ship_1);
         debug(create_ship_2);
