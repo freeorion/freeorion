@@ -201,11 +201,6 @@ public:
     /** Returns true iff any modal Wnds are open. */
     bool                                    ModalWndsOpen() const;
 
-    /** Saves \a wnd to file \a filename during the next render cycle.  If \a
-        wnd is not rendered during the render cycle, or PNG support is not
-        enabled, this is a no-op. */
-    void                                    SaveWndAsPNG(const Wnd* wnd, const std::string& filename) const;
-
     //! Executes main event handler/render loop
     virtual void    Run() = 0;
 
