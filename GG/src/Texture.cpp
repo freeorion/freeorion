@@ -50,6 +50,7 @@ namespace {
         return value;
     }
     static_assert(NextPowerOfTwo(X{1'000'000'000}) == X{1'073'741'824});
+    static_assert(NextPowerOfTwo(X1) == X1);
 }
 
 ///////////////////////////////////////
@@ -336,13 +337,35 @@ void Texture::InitFromRawData(X width, Y height, const uint8_t* image, GLenum fo
                               uint8_t bytes_per_pixel, bool mipmap)
 {
     if (!image)
-        return;
+        throw InsufficientResources("No image data provided");
 
     if (m_opengl_id)
         Clear();
 
+    if (width < X1 || height < Y1)
+        throw InsufficientResources("Requested OpenGL texture is too small");
+
+    if (bytes_per_pixel < 1u)
+        throw InsufficientResources("Zero bytes per pixel not possible");
+
+    {
+        GLint GL_TEX_MAX_SIZE{1};
+        glGetIntegerv(GL_MAX_TEXTURE_SIZE, &GL_TEX_MAX_SIZE);
+
+        if (Value(width) > GL_TEX_MAX_SIZE || Value(height) > GL_TEX_MAX_SIZE)
+            throw InsufficientResources("Requested OpenGL texture is too large");
+    }
+
     X GL_texture_width = NextPowerOfTwo(width);
     Y GL_texture_height = NextPowerOfTwo(height);
+
+    {
+        uint64_t wu64 = static_cast<uint64_t>(Value(GL_texture_width));
+        uint64_t hu64 = static_cast<uint64_t>(Value(GL_texture_height));
+        static constexpr uint64_t intmaxu64{std::numeric_limits<int>::max()};
+        if (wu64 * hu64 >= intmaxu64 / bytes_per_pixel)
+            throw InsufficientResources("Requested OpenGL texture is too large");
+    }
 
     glGenTextures(1, &m_opengl_id);
     glBindTexture(GL_TEXTURE_2D, m_opengl_id);
@@ -360,11 +383,14 @@ void Texture::InitFromRawData(X width, Y height, const uint8_t* image, GLenum fo
     }
 
     glTexImage2D(GL_PROXY_TEXTURE_2D, 0, format, Value(GL_texture_width), Value(GL_texture_height), 0, format, type, nullptr);
-    GLint checked_format;
-    glGetTexLevelParameteriv(GL_PROXY_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &checked_format);
-    if (!checked_format)
-        throw InsufficientResources("Insufficient resources to create requested OpenGL texture");
-    bool image_is_power_of_two = width == GL_texture_width && height == GL_texture_height;
+    {
+        GLint checked_format;
+        glGetTexLevelParameteriv(GL_PROXY_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &checked_format);
+        if (!checked_format)
+            throw InsufficientResources("Insufficient resources to create requested OpenGL texture");
+    }
+
+    const bool image_is_power_of_two = (width == GL_texture_width) && (height == GL_texture_height);
     if (image_is_power_of_two) {
         glTexImage2D(GL_TEXTURE_2D, 0, format, Value(width), Value(height), 0, format, type, image);
     } else {
