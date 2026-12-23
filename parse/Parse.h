@@ -45,7 +45,7 @@ namespace ValueRef {
 
 namespace parse {
     FO_PARSE_API ContentMap<BuildingType> buildings(const PythonParser& parser, const std::filesystem::path& path, bool& success);
-    FO_PARSE_API std::map<std::string, std::unique_ptr<FieldType>, std::less<>> fields(const PythonParser& parser, const std::filesystem::path& path, bool& success);
+    FO_PARSE_API ContentMap<FieldType> fields(const PythonParser& parser, const std::filesystem::path& path, bool& success);
     FO_PARSE_API std::map<std::string, std::unique_ptr<ValueRef::ValueRefBase>, std::less<>> named_value_refs(const PythonParser& parser, const std::filesystem::path& path, bool& success);
     FO_PARSE_API std::map<std::string, std::unique_ptr<Special>, std::less<>> specials(const std::filesystem::path& path);
 

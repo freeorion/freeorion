@@ -516,7 +516,7 @@ namespace {
         else if (dir_name == "ENC_FIELD_TYPE") {
             for (const auto& [field_name, field] : GetFieldTypeManager()) {
                 if (!exclude_custom_categories_from_dir_name ||
-                    !HasCustomCategory(field->Tags()))
+                    !HasCustomCategory(field.Tags()))
                 {
                     auto& us_name{UserString(field_name)};
                     retval.emplace_back(std::piecewise_construct,
@@ -762,7 +762,7 @@ namespace {
 
             // field types
             for (auto& [field_name, field_type] : GetFieldTypeManager())
-                if (HasCustomCategory(field_type->Tags(), dir_name))
+                if (HasCustomCategory(field_type.Tags(), dir_name))
                     dir_entries.emplace_back(std::piecewise_construct,
                                              std::forward_as_tuple(UserString(field_name)),
                                              std::forward_as_tuple(VarText::FIELD_TYPE_TAG, field_name));

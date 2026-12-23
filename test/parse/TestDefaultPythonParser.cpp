@@ -303,7 +303,7 @@ BOOST_AUTO_TEST_CASE(parse_fields_full) {
         BOOST_REQUIRE_MESSAGE(fields.end() != field_it, "Missing " << field_name);
 
         BOOST_TEST_MESSAGE("Dump " << field_name << ":");
-        DumpEntity(*(field_it->second));
+        DumpEntity(field_it->second);
 
         if (const char *field_checksum_str = std::getenv("FO_CHECKSUM_FIELDS_VALUE")) {
             uint32_t field_checksum = boost::lexical_cast<uint32_t>(field_checksum_str);

@@ -1891,7 +1891,7 @@ void Universe::GetEffectsAndTargets(std::map<int, Effect::SourcesEffectsTargetsA
             continue;
 
         DispatchEffectsGroupScopeEvaluations(EffectsCauseType::ECT_FIELD, field_type_name,
-                                             source_objects, field_type->Effects(),
+                                             source_objects, field_type.Effects(),
                                              only_meter_effects,
                                              context, potential_targets,
                                              potential_ids_set,

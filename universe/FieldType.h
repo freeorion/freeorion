@@ -7,6 +7,7 @@
 #include <set>
 #include <string>
 #include <vector>
+#include "../util/ContentMap.h"
 #include "../util/Export.h"
 #include "../util/Pending.h"
 
@@ -72,7 +73,7 @@ private:
 
 class FieldTypeManager {
 public:
-    using container_type = std::map<std::string, std::unique_ptr<FieldType>, std::less<>>;
+    using container_type = ContentMap<FieldType>;
     using iterator = container_type::const_iterator;
 
     //! Returns the field type with the name \a name; you should use the free

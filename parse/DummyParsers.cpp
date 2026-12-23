@@ -22,7 +22,7 @@ namespace parse {
         return {};
     }
 
-    std::map<std::string, std::unique_ptr<FieldType>, std::less<>> fields(const PythonParser& parser, const std::filesystem::path& path, bool& success) {
+    ContentMap<FieldType> fields(const PythonParser& parser, const std::filesystem::path& path, bool& success) {
         success = true;
         return {};
     }
