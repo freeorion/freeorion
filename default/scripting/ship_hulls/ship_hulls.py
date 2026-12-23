@@ -57,6 +57,10 @@ MODERATE_VISION = EffectsGroup(
 
 GOOD_VISION = EffectsGroup(scope=IsSource, accountinglabel="GOOD_VISION_LABEL", effects=SetDetection(value=Value + 50))
 
+VERY_GOOD_VISION = EffectsGroup(
+    scope=IsSource, accountinglabel="VERY_GOOD_VISION_LABEL", effects=SetDetection(value=Value + 100)
+)
+
 
 """Macro to set vision bonus to separate values with same label
 
