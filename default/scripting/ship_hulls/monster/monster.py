@@ -5,14 +5,17 @@ from focs._conditions import (
     InSystem,
     IsBuilding,
     IsSource,
+    Number,
     Object,
     OwnedBy,
     Planet,
     Random,
     Stationary,
+    Stealth,
     System,
     Turn,
     Unowned,
+    WithinDistance,
     WithinStarlaneJumps,
 )
 from focs._effects import EffectsGroup, SetDestination, SetShield, SetStealth
@@ -59,6 +62,29 @@ def MONSTER_MOVE(probability: float, not_owned: bool):
         effects=SetDestination(destination=destination),
     )
 
+
+HUNT_PLANETS = EffectsGroup(
+    scope=Object(id=Source.FleetID)
+    & Fleet
+    & Number(
+        low=1,
+        condition=Planet()
+        & OwnedBy(affiliation=AnyEmpire)
+        & Stealth(high=Source.Detection)
+        & WithinDistance(distance=Source.Detection, condition=IsSource),
+    ),
+    activation=Unowned,
+    stackinggroup="MONSTER_FLEET_MOVE_STACK",
+    effects=SetDestination(
+        destination=System
+        & Contains(
+            Planet()
+            & OwnedBy(affiliation=AnyEmpire)
+            & Stealth(high=Source.Detection)
+            & WithinDistance(distance=Source.Detection, condition=IsSource)
+        )
+    ),
+)
 
 GAS_GIANT_STEALTH_BONUS = EffectsGroup(
     scope=IsSource,
