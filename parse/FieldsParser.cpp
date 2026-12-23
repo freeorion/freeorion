@@ -23,7 +23,7 @@
 extern "C" BOOST_SYMBOL_EXPORT PyObject* PyInit__fields();
 
 namespace {
-    using start_rule_payload = std::map<std::string, std::unique_ptr<FieldType>, std::less<>>;
+    using start_rule_payload = ContentMap<FieldType>;
 
     struct py_grammar {
         const PythonParser& parser;
@@ -86,15 +86,14 @@ namespace {
 
         py_grammar& p = boost::python::extract<py_grammar&>(scope.attr("__grammar"))();
 
-        auto fieldtype_ptr = std::make_unique<FieldType>(
-            std::string{name},
-            std::move(description),
-            stealth,
-            std::move(tags),
-            std::move(effectsgroups),
-            std::move(graphic));
-
-        p.field_types.emplace(std::move(name), std::move(fieldtype_ptr));
+        p.field_types.emplace(std::piecewise_construct,
+            std::forward_as_tuple(name),
+            std::forward_as_tuple(std::string{name},
+                std::move(description),
+                stealth,
+                std::move(tags),
+                std::move(effectsgroups),
+                std::move(graphic)));
 
         return boost::python::object();
     }

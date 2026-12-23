@@ -803,12 +803,12 @@ BOOST_AUTO_TEST_CASE(parse_fields) {
     BOOST_REQUIRE(fields_it != fields.end());
     
     const auto& field = fields_it->second;
-    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT", field->Name());
-    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT_DESC", field->Description());
-    BOOST_CHECK_EQUAL(0.0, field->Stealth());
-    BOOST_CHECK_EQUAL("nebulae/nebula9.png", field->Graphic());
+    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT", field.Name());
+    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT_DESC", field.Description());
+    BOOST_CHECK_EQUAL(0.0, field.Stealth());
+    BOOST_CHECK_EQUAL("nebulae/nebula9.png", field.Graphic());
 
-    const auto& effects = field->Effects();
+    const auto& effects = field.Effects();
     BOOST_REQUIRE_EQUAL(4, effects.size());
     BOOST_CHECK_EQUAL(4025364, effects[0].GetCheckSum());
     BOOST_CHECK_EQUAL(4025672, effects[1].GetCheckSum());
