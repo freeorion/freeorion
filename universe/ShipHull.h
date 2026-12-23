@@ -4,6 +4,7 @@
 
 #include "CommonParams.h"
 #include "ConstantsFwd.h"
+#include "../util/ContentMap.h"
 #include "../util/Enum.h"
 #include "../util/Pending.h"
 
@@ -190,7 +191,7 @@ namespace CheckSums {
 //! Holds FreeOrion hull types
 class FO_COMMON_API ShipHullManager {
 public:
-    using container_type = std::map<std::string, std::unique_ptr<ShipHull>, std::less<>>;
+    using container_type = ContentMap<ShipHull>;
     using iterator = container_type::const_iterator;
     using const_iterator = iterator;
 

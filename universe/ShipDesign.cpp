@@ -558,7 +558,7 @@ ShipDesign::MaybeInvalidDesign(std::string hull, std::vector<std::string> parts,
         const auto hull_it = GetShipHullManager().begin();
         if (hull_it != GetShipHullManager().end()) {
             hull = hull_it->first;
-            ship_hull = hull_it->second.get();
+            ship_hull = std::addressof(hull_it->second);
             if (produce_log)
                 WarnLogger() << "Invalid ShipDesign hull falling back to: " << hull;
         } else {

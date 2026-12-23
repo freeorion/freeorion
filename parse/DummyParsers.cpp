@@ -59,7 +59,7 @@ namespace parse {
     std::map<std::string, std::unique_ptr<ShipPart>, std::less<>> ship_parts(const std::filesystem::path& path)
     { return {}; }
 
-    std::map<std::string, std::unique_ptr<ShipHull>, std::less<>> ship_hulls(const PythonParser& parser, const std::filesystem::path& path, bool& success)
+    ContentMap<ShipHull> ship_hulls(const PythonParser& parser, const std::filesystem::path& path, bool& success)
     {
         success = true;
         return {};
