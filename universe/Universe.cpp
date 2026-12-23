@@ -1836,7 +1836,7 @@ void Universe::GetEffectsAndTargets(std::map<int, Effect::SourcesEffectsTargetsA
             continue;
 
         DispatchEffectsGroupScopeEvaluations(EffectsCauseType::ECT_SHIP_HULL, ship_hull_name,
-                                             source_objects, ship_hull->Effects(),
+                                             source_objects, ship_hull.Effects(),
                                              only_meter_effects,
                                              context, potential_targets,
                                              potential_ids_set,

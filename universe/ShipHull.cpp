@@ -487,7 +487,7 @@ ShipHullManager::ShipHullManager() {
 const ShipHull* ShipHullManager::GetShipHull(std::string_view name) const {
     CheckPendingShipHulls();
     auto it = m_hulls.find(name);
-    return it != m_hulls.end() ? it->second.get() : nullptr;
+    return it != m_hulls.end() ? std::addressof(it->second) : nullptr;
 }
 
 ShipHullManager& ShipHullManager::GetShipHullManager() {
@@ -533,7 +533,7 @@ void ShipHullManager::CheckPendingShipHulls() const {
     TraceLogger() << [this]() {
         std::string retval("Hull Types:");
         for (const auto& entry : m_hulls)
-            retval.append("\n\t" + entry.second->Name());
+            retval.append("\n\t" + entry.second.Name());
         return retval;
     }();
 

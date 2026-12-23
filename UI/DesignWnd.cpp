@@ -1131,7 +1131,7 @@ void ShipDesignManager::StartGame(int empire_id, bool is_new_game) {
 
     // Initialize the hull ordering from the ShipHullManager
     for (const auto& [hull_name, ship_hull] : GetShipHullManager()) {
-        if (ship_hull && ship_hull->Producible())
+        if (ship_hull.Producible())
             displayed_designs->InsertHullBefore(hull_name);
     }
 

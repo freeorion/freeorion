@@ -329,7 +329,7 @@ namespace {
         else if (dir_name == "ENC_SHIP_HULL") {
             for (auto& [hull_name, hull] : GetShipHullManager()) {
                 if (!exclude_custom_categories_from_dir_name ||
-                    !HasCustomCategory(hull->Tags()))
+                    !HasCustomCategory(hull.Tags()))
                 {
                     auto& us_name{UserString(hull_name)};
                     retval.emplace_back(std::piecewise_construct,
@@ -728,7 +728,7 @@ namespace {
 
             // hull types
             for (auto& [hull_name, hull_type] : GetShipHullManager())
-                if (HasCustomCategory(hull_type->Tags(), dir_name))
+                if (HasCustomCategory(hull_type.Tags(), dir_name))
                     dir_entries.emplace_back(std::piecewise_construct,
                                              std::forward_as_tuple(UserString(hull_name)),
                                              std::forward_as_tuple(VarText::SHIP_HULL_TAG, hull_name));
