@@ -894,9 +894,9 @@ bool ClientUI::ZoomToContent(const std::string& name, bool reverse_lookup) {
                 return ZoomToBuildingType(building_name);
         }
 
-        for (const auto& special_name : SpecialNames())
+        for (const auto& special_name : GetSpecialsManager().AllSpecials() | range_keys)
             if (boost::iequals(name, UserString(special_name)))
-                return ZoomToSpecial(std::string{special_name}); // TODO: pass just the string_view
+                return ZoomToSpecial(special_name);
 
         for (const auto& hull_name : GetShipHullManager() | range_keys) {
             if (boost::iequals(name, UserString(hull_name)))

@@ -150,7 +150,7 @@ void MessageWndEdit::FindGameWords() {
             m_game_words.insert(UserString(design->Name()));
     }
      // add specials names
-    for (const auto& special_name : SpecialNames()) {
+    for (const auto& special_name : GetSpecialsManager().AllSpecials() | range_keys) {
         if (!special_name.empty())
             m_game_words.insert(UserString(special_name));
     }

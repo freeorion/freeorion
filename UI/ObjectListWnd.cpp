@@ -20,6 +20,7 @@
 #include "../universe/Planet.h"
 #include "../universe/Building.h"
 #include "../universe/Field.h"
+#include "../universe/Special.h"
 #include "../universe/Species.h"
 #include "../universe/Conditions.h"
 #include "../universe/ValueRefs.h"
@@ -53,8 +54,6 @@ namespace std {
 #    define CONSTEXPR_STRING
 #  endif
 #endif
-
-std::vector<std::string_view> SpecialNames();
 
 namespace {
     enum class VIS_DISPLAY : uint8_t { SHOW_VISIBLE, SHOW_PREVIOUSLY_VISIBLE, SHOW_DESTROYED };
@@ -966,7 +965,7 @@ private:
                 GG::Wnd::Create<StringRow>("", GG::Y(ClientUI::Pts())));
             m_string_drop->Select(row_it);
 
-            for (auto& special_name : SpecialNames()) {
+            for (const auto& special_name : GetSpecialsManager().AllSpecials() | range_keys) {
                 m_string_drop->Insert(GG::Wnd::Create<StringRow>(
                     std::string{special_name}, GG::Y(ClientUI::Pts())));
             }

@@ -38,7 +38,7 @@ namespace {
         std::string graphic;
     };
 
-    void insert_special(std::map<std::string, std::unique_ptr<Special>, std::less<>>& specials,
+    void insert_special(ContentMap<Special>& specials,
                         const special_data& special_pod,
                         std::string& name, std::string& description,
                         boost::optional<parse::detail::value_ref_payload<double>>& stealth,
@@ -47,18 +47,17 @@ namespace {
                         boost::optional<parse::detail::condition_payload>& location,
                         bool& pass)
     {
-        auto special_ptr = std::make_unique<Special>(
-            std::move(name), std::move(description),
-            (stealth ? stealth->OpenEnvelope(pass) : nullptr),
-            (effects ? OpenEnvelopes(*effects, pass) : std::vector<std::unique_ptr<Effect::EffectsGroup>>{}),
-            (special_pod.spawn_rate ? *special_pod.spawn_rate : 1.0),
-            (special_pod.spawn_limit ? *special_pod.spawn_limit : 9999),
-            (initial_capacity ? initial_capacity->OpenEnvelope(pass) : nullptr),
-            (location ? location->OpenEnvelope(pass) : nullptr),
-            special_pod.graphic);
-
-        auto& special_name{special_ptr->Name()};
-        specials.emplace(special_name, std::move(special_ptr));
+        auto name_copy{name};
+        specials.emplace(std::piecewise_construct,
+            std::forward_as_tuple(std::move(name_copy)),
+            std::forward_as_tuple(std::move(name), std::move(description),
+                (stealth ? stealth->OpenEnvelope(pass) : nullptr),
+                (effects ? OpenEnvelopes(*effects, pass) : std::vector<std::unique_ptr<Effect::EffectsGroup>>{}),
+                (special_pod.spawn_rate ? *special_pod.spawn_rate : 1.0),
+                (special_pod.spawn_limit ? *special_pod.spawn_limit : 9999),
+                (initial_capacity ? initial_capacity->OpenEnvelope(pass) : nullptr),
+                (location ? location->OpenEnvelope(pass) : nullptr),
+                special_pod.graphic));
     }
 
     BOOST_PHOENIX_ADAPT_FUNCTION(void, insert_special_, insert_special, 9)

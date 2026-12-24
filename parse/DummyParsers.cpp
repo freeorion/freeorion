@@ -32,7 +32,7 @@ namespace parse {
         return {};
     }
 
-    std::map<std::string, std::unique_ptr<Special>, std::less<>> specials(const std::filesystem::path& path)
+    ContentMap<Special> specials(const std::filesystem::path& path)
     { return {}; }
 
     template <>

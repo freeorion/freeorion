@@ -6,7 +6,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <boost/optional/optional.hpp>
+#include <optional>
+#include "../util/ContentMap.h"
 #include "../util/Export.h"
 #include "../util/Pending.h"
 
@@ -81,22 +82,21 @@ private:
   * If no such Special exists, 0 is returned instead. */
 [[nodiscard]] FO_COMMON_API const Special* GetSpecial(std::string_view name);
 
-/** Returns names of all specials. */
-[[nodiscard]] FO_COMMON_API std::vector<std::string_view> SpecialNames();
-
 
 /** Look up table for specials.*/
 class FO_COMMON_API SpecialsManager {
 public:
-    using SpecialsTypeMap = std::map<std::string, std::unique_ptr<Special>, std::less<>>;
+    using SpecialsTypeMap = ContentMap<Special>;
 
     [[nodiscard]] auto                          NumSpecials() const noexcept { return m_specials.size(); }
-    [[nodiscard]] std::vector<std::string_view> SpecialNames() const;
     [[nodiscard]] const Special*                GetSpecial(std::string_view name) const;
     [[nodiscard]] uint32_t                      GetCheckSum() const;
 
     /** Sets types to the value of \p future. */
     void SetSpecialsTypes(Pending::Pending<SpecialsTypeMap>&& future);
+
+    /** specials accessors */
+    [[nodiscard]] const SpecialsTypeMap& AllSpecials() const;
 
 private:
     /** Assigns any m_pending_types to m_specials. */
@@ -104,11 +104,9 @@ private:
 
     /** Future types being parsed by parser.  mutable so that it can
         be assigned to m_species_types when completed.*/
-    mutable boost::optional<Pending::Pending<SpecialsTypeMap>> m_pending_types = boost::none;
+    mutable std::optional<Pending::Pending<SpecialsTypeMap>> m_pending_types = std::nullopt;
 
-    mutable std::string                   m_concatenated_special_names;
-    mutable std::vector<std::string_view> m_special_names;
-    mutable std::vector<Special>          m_specials;
+    mutable SpecialsTypeMap               m_specials;
 };
 
 FO_COMMON_API SpecialsManager& GetSpecialsManager();
