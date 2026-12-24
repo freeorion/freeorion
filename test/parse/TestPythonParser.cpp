@@ -803,12 +803,12 @@ BOOST_AUTO_TEST_CASE(parse_fields) {
     BOOST_REQUIRE(fields_it != fields.end());
     
     const auto& field = fields_it->second;
-    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT", field->Name());
-    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT_DESC", field->Description());
-    BOOST_CHECK_EQUAL(0.0, field->Stealth());
-    BOOST_CHECK_EQUAL("nebulae/nebula9.png", field->Graphic());
+    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT", field.Name());
+    BOOST_CHECK_EQUAL("FLD_SUBSPACE_RIFT_DESC", field.Description());
+    BOOST_CHECK_EQUAL(0.0, field.Stealth());
+    BOOST_CHECK_EQUAL("nebulae/nebula9.png", field.Graphic());
 
-    const auto& effects = field->Effects();
+    const auto& effects = field.Effects();
     BOOST_REQUIRE_EQUAL(4, effects.size());
     BOOST_CHECK_EQUAL(4025364, effects[0].GetCheckSum());
     BOOST_CHECK_EQUAL(4025672, effects[1].GetCheckSum());
@@ -859,35 +859,35 @@ BOOST_AUTO_TEST_CASE(parse_ship_hulls) {
     BOOST_REQUIRE(ship_hulls_it != ship_hulls.end());
 
     const auto& ship_hull = ship_hulls_it->second;
-    BOOST_CHECK_EQUAL("SH_BASIC_SMALL", ship_hull->Name());
-    BOOST_CHECK_EQUAL("SH_BASIC_SMALL_DESC", ship_hull->Description());
-    BOOST_CHECK_EQUAL(75, ship_hull->Speed());
-    BOOST_CHECK_EQUAL(8, ship_hull->Fuel());
-    BOOST_CHECK_EQUAL(5, ship_hull->Stealth());
-    BOOST_CHECK_EQUAL(40, ship_hull->Structure());
-    BOOST_CHECK_EQUAL(0, ship_hull->Shields());
-    BOOST_CHECK_EQUAL(0, ship_hull->ColonyCapacity());
-    BOOST_CHECK_EQUAL(0, ship_hull->TroopCapacity());
-    BOOST_CHECK_EQUAL(0, ship_hull->Detection());
-    BOOST_CHECK_EQUAL(true, ship_hull->Producible());
-    BOOST_CHECK_EQUAL("hulls_design/basic-small-hull.png", ship_hull->Graphic());
-    BOOST_CHECK_EQUAL("icons/ship_hulls/basic-small-hull_small.png", ship_hull->Icon());
+    BOOST_CHECK_EQUAL("SH_BASIC_SMALL", ship_hull.Name());
+    BOOST_CHECK_EQUAL("SH_BASIC_SMALL_DESC", ship_hull.Description());
+    BOOST_CHECK_EQUAL(75, ship_hull.Speed());
+    BOOST_CHECK_EQUAL(8, ship_hull.Fuel());
+    BOOST_CHECK_EQUAL(5, ship_hull.Stealth());
+    BOOST_CHECK_EQUAL(40, ship_hull.Structure());
+    BOOST_CHECK_EQUAL(0, ship_hull.Shields());
+    BOOST_CHECK_EQUAL(0, ship_hull.ColonyCapacity());
+    BOOST_CHECK_EQUAL(0, ship_hull.TroopCapacity());
+    BOOST_CHECK_EQUAL(0, ship_hull.Detection());
+    BOOST_CHECK_EQUAL(true, ship_hull.Producible());
+    BOOST_CHECK_EQUAL("hulls_design/basic-small-hull.png", ship_hull.Graphic());
+    BOOST_CHECK_EQUAL("icons/ship_hulls/basic-small-hull_small.png", ship_hull.Icon());
 
-    const auto& slots = ship_hull->Slots();
+    const auto& slots = ship_hull.Slots();
     std::vector<ShipHull::Slot> test_slots{
         {ShipSlotType::SL_EXTERNAL, 0.50, 0.45}
     };
     BOOST_CHECK(test_slots == slots);
 
-    const auto& tags = ship_hull->Tags();
+    const auto& tags = ship_hull.Tags();
     BOOST_REQUIRE_EQUAL(2, tags.size());
     BOOST_CHECK_EQUAL("GREAT_FUEL_EFFICIENCY", tags[0]);
     BOOST_CHECK_EQUAL("PEDIA_HULL_LINE_GENERIC", tags[1]);
 
-    BOOST_CHECK_EQUAL(0, ship_hull->Exclusions().size());
+    BOOST_CHECK_EQUAL(0, ship_hull.Exclusions().size());
 
     // Location
-    const auto location = ship_hull->Location();
+    const auto location = ship_hull.Location();
     BOOST_REQUIRE(location != nullptr);
     BOOST_CHECK_EQUAL(false, location->InitialCandidatesAllMatch());
     BOOST_CHECK_EQUAL(true, location->RootCandidateInvariant());
@@ -906,7 +906,7 @@ BOOST_AUTO_TEST_CASE(parse_ship_hulls) {
     BOOST_CHECK_EQUAL(14121, location_opers[2]->GetCheckSum());
 
     // Effects
-    const auto& effects = ship_hull->Effects();
+    const auto& effects = ship_hull.Effects();
     const std::initializer_list<std::tuple<const char*, const char*, const char*, int,
             bool, bool, bool,
             const char*, uint32_t, size_t>> expected_effects{

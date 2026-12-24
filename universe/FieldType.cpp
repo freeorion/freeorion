@@ -135,7 +135,7 @@ FieldTypeManager::FieldTypeManager() {
 const FieldType* FieldTypeManager::GetFieldType(std::string_view name) const {
     CheckPendingFieldTypes();
     auto it = m_field_types.find(name);
-    return it != m_field_types.end() ? it->second.get() : nullptr;
+    return it != m_field_types.end() ? std::addressof(it->second) : nullptr;
 }
 
 FieldTypeManager::iterator FieldTypeManager::begin() const {

@@ -329,7 +329,7 @@ namespace {
         else if (dir_name == "ENC_SHIP_HULL") {
             for (auto& [hull_name, hull] : GetShipHullManager()) {
                 if (!exclude_custom_categories_from_dir_name ||
-                    !HasCustomCategory(hull->Tags()))
+                    !HasCustomCategory(hull.Tags()))
                 {
                     auto& us_name{UserString(hull_name)};
                     retval.emplace_back(std::piecewise_construct,
@@ -394,7 +394,7 @@ namespace {
 
         }
         else if (dir_name == "ENC_SPECIAL") {
-            for (auto special_name : SpecialNames()) {
+            for (const auto& special_name : GetSpecialsManager().AllSpecials() | range_keys) {
                 auto& us_name{UserString(special_name)};    // line before to avoid order of operations issues when moving from special_name
                 std::string tagged_text{LinkTaggedPresetText(VarText::SPECIAL_TAG, special_name, us_name).append("\n")};
                 retval.emplace_back(std::piecewise_construct,
@@ -516,7 +516,7 @@ namespace {
         else if (dir_name == "ENC_FIELD_TYPE") {
             for (const auto& [field_name, field] : GetFieldTypeManager()) {
                 if (!exclude_custom_categories_from_dir_name ||
-                    !HasCustomCategory(field->Tags()))
+                    !HasCustomCategory(field.Tags()))
                 {
                     auto& us_name{UserString(field_name)};
                     retval.emplace_back(std::piecewise_construct,
@@ -728,7 +728,7 @@ namespace {
 
             // hull types
             for (auto& [hull_name, hull_type] : GetShipHullManager())
-                if (HasCustomCategory(hull_type->Tags(), dir_name))
+                if (HasCustomCategory(hull_type.Tags(), dir_name))
                     dir_entries.emplace_back(std::piecewise_construct,
                                              std::forward_as_tuple(UserString(hull_name)),
                                              std::forward_as_tuple(VarText::SHIP_HULL_TAG, hull_name));
@@ -762,7 +762,7 @@ namespace {
 
             // field types
             for (auto& [field_name, field_type] : GetFieldTypeManager())
-                if (HasCustomCategory(field_type->Tags(), dir_name))
+                if (HasCustomCategory(field_type.Tags(), dir_name))
                     dir_entries.emplace_back(std::piecewise_construct,
                                              std::forward_as_tuple(UserString(field_name)),
                                              std::forward_as_tuple(VarText::FIELD_TYPE_TAG, field_name));

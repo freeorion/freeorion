@@ -80,7 +80,7 @@ namespace {
 
     const boost::phoenix::function<parse::detail::is_unique> is_unique_;
 
-    void insert_shiphull(std::map<std::string, std::unique_ptr<ShipHull>, std::less<>>& shiphulls,
+    void insert_shiphull(ContentMap<ShipHull>& shiphulls,
                          ShipHullStats& stats,
                          parse::detail::MovableEnvelope<CommonParams>& common_params,
                          parse::detail::MoreCommonParams& more_common_params,
@@ -88,30 +88,29 @@ namespace {
                          std::string& icon, std::string& graphic,
                          bool& pass)
     {
-        auto shiphull = std::make_unique<ShipHull>(
-            stats.fuel,
-            stats.speed,
-            stats.stealth,
-            stats.structure,
-            stats.default_fuel_effects,
-            stats.default_speed_effects,
-            stats.default_stealth_effects,
-            stats.default_structure_effects,
-            std::move(*common_params.OpenEnvelope(pass)),
-            std::move(more_common_params.name),
-            std::move(more_common_params.description),
-            std::move(more_common_params.exclusions),
-            (slots ? std::move(*slots) : std::vector<ShipHull::Slot>{}),
-            std::move(icon),
-            std::move(graphic));
-
-        auto& hull_name{shiphull->Name()};
-        shiphulls.emplace(hull_name, std::move(shiphull));
+        auto name_copy{more_common_params.name};
+        shiphulls.emplace(std::piecewise_construct,
+            std::forward_as_tuple(std::move(name_copy)),
+            std::forward_as_tuple(stats.fuel,
+                stats.speed,
+                stats.stealth,
+                stats.structure,
+                stats.default_fuel_effects,
+                stats.default_speed_effects,
+                stats.default_stealth_effects,
+                stats.default_structure_effects,
+                std::move(*common_params.OpenEnvelope(pass)),
+                std::move(more_common_params.name),
+                std::move(more_common_params.description),
+                std::move(more_common_params.exclusions),
+                (slots ? std::move(*slots) : std::vector<ShipHull::Slot>{}),
+                std::move(icon),
+                std::move(graphic)));
     }
 
     BOOST_PHOENIX_ADAPT_FUNCTION(void, insert_shiphull_, insert_shiphull, 8)
 
-    using start_rule_payload = std::map<std::string, std::unique_ptr<ShipHull>, std::less<>>;
+    using start_rule_payload = ContentMap<ShipHull>;
     using start_rule_signature = void(start_rule_payload&);
 
     struct grammar : public parse::detail::grammar<start_rule_signature> {
@@ -203,7 +202,7 @@ namespace {
         using slot_rule =  parse::detail::rule<ShipHull::Slot ()>;
 
         using hull_rule = parse::detail::rule<
-            void (std::map<std::string, std::unique_ptr<ShipHull>, std::less<>>&)
+            void (ContentMap<ShipHull>&)
         >;
 
         using start_rule = parse::detail::rule<start_rule_signature>;
@@ -338,37 +337,36 @@ namespace {
         auto icon = boost::python::extract<std::string>(kw["icon"])();
         auto graphic = boost::python::extract<std::string>(kw["graphic"])();
 
-        auto shiphull = std::make_unique<ShipHull>(
-            fuel,
-            speed,
-            stealth,
-            structure,
-            default_fuel_effects,
-            default_speed_effects,
-            default_stealth_effects,
-            default_structure_effects,
-            CommonParams{
-                std::move(production_cost),
-                std::move(production_time),
-                producible,
-                tags, // TODO: make this parameter by value and move?
-                std::move(location),
-                std::move(effectsgroups),
-                {},
-                {},
-                std::move(enqueue_location)
-            },
-            std::move(name),
-            std::move(description),
-            std::move(exclusions),
-            std::move(slots),
-            std::move(icon),
-            std::move(graphic));
-
         py_grammar& p = boost::python::extract<py_grammar&>(scope.attr("__grammar"))();
 
-        auto& hull_name{shiphull->Name()};
-        p.hulls.emplace(hull_name, std::move(shiphull));
+        auto name_copy{name};
+        p.hulls.emplace(std::piecewise_construct,
+            std::forward_as_tuple(std::move(name_copy)),
+            std::forward_as_tuple(fuel,
+                speed,
+                stealth,
+                structure,
+                default_fuel_effects,
+                default_speed_effects,
+                default_stealth_effects,
+                default_structure_effects,
+                CommonParams{
+                    std::move(production_cost),
+                    std::move(production_time),
+                    producible,
+                    tags, // TODO: make this parameter by value and move?
+                    std::move(location),
+                    std::move(effectsgroups),
+                    {},
+                    {},
+                    std::move(enqueue_location)
+                },
+                std::move(name),
+                std::move(description),
+                std::move(exclusions),
+                std::move(slots),
+                std::move(icon),
+                std::move(graphic)));
 
         return boost::python::object();
     }

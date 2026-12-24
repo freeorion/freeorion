@@ -303,7 +303,7 @@ BOOST_AUTO_TEST_CASE(parse_fields_full) {
         BOOST_REQUIRE_MESSAGE(fields.end() != field_it, "Missing " << field_name);
 
         BOOST_TEST_MESSAGE("Dump " << field_name << ":");
-        DumpEntity(*(field_it->second));
+        DumpEntity(field_it->second);
 
         if (const char *field_checksum_str = std::getenv("FO_CHECKSUM_FIELDS_VALUE")) {
             uint32_t field_checksum = boost::lexical_cast<uint32_t>(field_checksum_str);
@@ -374,10 +374,10 @@ BOOST_AUTO_TEST_CASE(parse_ship_hulls_full) {
     if (const char *ship_hull_name = std::getenv("FO_CHECKSUM_SHIP_HULLS_NAME")) {
         const auto ship_hull_it = ship_hulls.find(ship_hull_name);
         BOOST_REQUIRE_MESSAGE(ship_hulls.end() != ship_hull_it, "Missing " << ship_hull_name);
-        BOOST_REQUIRE_EQUAL(ship_hull_name, ship_hull_it->second->Name());
+        BOOST_REQUIRE_EQUAL(ship_hull_name, ship_hull_it->second.Name());
 
         BOOST_TEST_MESSAGE("Dump " << ship_hull_name << ":");
-        DumpEntity(*(ship_hull_it->second));
+        DumpEntity(ship_hull_it->second);
 
         if (const char *ship_hull_checksum_str = std::getenv("FO_CHECKSUM_SHIP_HULLS_VALUE")) {
             uint32_t ship_hull_checksum = boost::lexical_cast<uint32_t>(ship_hull_checksum_str);

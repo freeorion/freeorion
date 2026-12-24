@@ -22,25 +22,18 @@
                                             return false;                    \
                                         }   }
 
-std::vector<std::string_view> SpecialsManager::SpecialNames() const {
-    CheckPendingSpecialsTypes();
-    return m_special_names;
-}
 
 const Special* SpecialsManager::GetSpecial(std::string_view name) const {
     CheckPendingSpecialsTypes();
-    auto name_it = range_find(m_special_names, name);
-    if (name_it == m_special_names.end())
-        return nullptr;
-    auto offset = std::distance(m_special_names.begin(), name_it);
-    return std::addressof(m_specials[offset]);
+    const auto it = m_specials.find(name);
+    return it != m_specials.end() ? std::addressof(it->second) : nullptr;
 }
 
 uint32_t SpecialsManager::GetCheckSum() const {
     CheckPendingSpecialsTypes();
     uint32_t retval{0};
     for (auto const& special : m_specials)
-        CheckSums::CheckSumCombine(retval, special);
+        CheckSums::CheckSumCombine(retval, special.second);
     CheckSums::CheckSumCombine(retval, m_specials.size());
     DebugLogger() << "SpecialsManager checksum: " << retval;
     return retval;
@@ -49,37 +42,12 @@ uint32_t SpecialsManager::GetCheckSum() const {
 void SpecialsManager::SetSpecialsTypes(Pending::Pending<SpecialsTypeMap>&& future)
 { m_pending_types = std::move(future); }
 
-void SpecialsManager::CheckPendingSpecialsTypes() const {
-    if (!m_pending_types)
-        return;
+void SpecialsManager::CheckPendingSpecialsTypes() const
+{ Pending::SwapPending(m_pending_types, m_specials); }
 
-    std::scoped_lock lock(m_pending_types->m_mutex);
-    if (!m_pending_types)
-        return; // another thread in the meantime reset m_pending_types after transferring pending to stored
-
-    if (auto tt = Pending::WaitForPendingUnlocked(std::move(*m_pending_types))) { // moving from contained object should / does not reset the optional
-        // extract from optional
-        SpecialsTypeMap temp;
-        std::swap(*tt, temp);
-        // TODO: validate all passed in pointers before using
-
-        // copy to internal storage and make views
-        std::size_t special_names_sz = 0;
-        std::for_each(temp.begin(), temp.end(),
-                      [&special_names_sz](const auto& s) { special_names_sz += s.first.size(); });
-        m_concatenated_special_names.reserve(special_names_sz);
-        m_special_names.reserve(temp.size());
-        m_specials.reserve(temp.size());
-        std::for_each(temp.begin(), temp.end(), [this](SpecialsTypeMap::value_type& s) {
-            auto next_idx = m_concatenated_special_names.length();
-            m_concatenated_special_names.append(s.first);
-            m_special_names.push_back(
-                std::string_view{m_concatenated_special_names}.substr(next_idx, s.first.size()));
-            m_specials.push_back(std::move(*(s.second.release())));
-        });
-    }
-
-    m_pending_types.reset(); // after processing, set pending to empty so future calls to this function will early exit and any waiting on the mutex will exit when it is available to them
+const SpecialsManager::SpecialsTypeMap& SpecialsManager::AllSpecials() const {
+    CheckPendingSpecialsTypes();
+    return m_specials;
 }
 
 SpecialsManager& GetSpecialsManager() {
@@ -223,6 +191,3 @@ uint32_t Special::GetCheckSum() const {
 
 const Special* GetSpecial(std::string_view name)
 { return GetSpecialsManager().GetSpecial(std::string{name}); }
-
-std::vector<std::string_view> SpecialNames()
-{ return GetSpecialsManager().SpecialNames(); }
