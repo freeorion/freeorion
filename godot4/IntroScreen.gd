@@ -78,3 +78,13 @@ func _on_credits_pressed() -> void:
 	var credits_wnd := preload("res://CreditsWnd.tscn").instantiate()
 	credits_wnd.menu_left = $Menu.get_global_rect().position.x
 	add_child(credits_wnd)
+
+
+func _on_website_pressed() -> void:
+	var err: Error = OS.shell_open("https://freeorion.org")
+	if err != OK:
+		push_error("Couldn't open FreeOrion website: %s" % error_string(err))
+
+
+func _on_about_pressed() -> void:
+	pass

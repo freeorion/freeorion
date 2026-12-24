@@ -118,12 +118,10 @@ text = "INTRO_BTN_PEDIA"
 
 [node name="About" parent="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer" instance=ExtResource("2_cuibtn")]
 layout_mode = 2
-disabled = true
 text = "INTRO_BTN_ABOUT"
 
 [node name="Website" parent="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer" instance=ExtResource("2_cuibtn")]
 layout_mode = 2
-disabled = true
 text = "INTRO_BTN_WEBSITE"
 
 [node name="Credits" parent="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer" instance=ExtResource("2_cuibtn")]
@@ -153,5 +151,7 @@ script = ExtResource("6_vm6xm")
 
 [connection signal="pressed" from="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/QuickStart" to="." method="_on_quick_start_pressed"]
 [connection signal="pressed" from="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/MultiPlayer" to="." method="_on_multi_player_pressed"]
+[connection signal="pressed" from="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/About" to="." method="_on_about_pressed"]
+[connection signal="pressed" from="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/Website" to="." method="_on_website_pressed"]
 [connection signal="pressed" from="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/Credits" to="." method="_on_credits_pressed"]
 [connection signal="pressed" from="Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/ExitGame" to="." method="_on_exit_game_pressed"]
