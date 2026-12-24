@@ -275,7 +275,7 @@ namespace {
     auto GetAllSpecials() -> py::list
     {
         py::list py_specials;
-        for (const auto& special_name : SpecialNames())
+        for (const auto& special_name : GetSpecialsManager().AllSpecials() | range_keys)
             py_specials.append(py::object(std::string{special_name}));
         return py_specials;
     }

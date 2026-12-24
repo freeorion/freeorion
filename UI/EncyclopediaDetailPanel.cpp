@@ -394,7 +394,7 @@ namespace {
 
         }
         else if (dir_name == "ENC_SPECIAL") {
-            for (auto special_name : SpecialNames()) {
+            for (const auto& special_name : GetSpecialsManager().AllSpecials() | range_keys) {
                 auto& us_name{UserString(special_name)};    // line before to avoid order of operations issues when moving from special_name
                 std::string tagged_text{LinkTaggedPresetText(VarText::SPECIAL_TAG, special_name, us_name).append("\n")};
                 retval.emplace_back(std::piecewise_construct,

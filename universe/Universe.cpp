@@ -1677,8 +1677,7 @@ void Universe::GetEffectsAndTargets(std::map<int, Effect::SourcesEffectsTargetsA
         }
     }
     // dispatch condition evaluations
-    for (const auto& special_name : GetSpecialsManager().SpecialNames()) {
-        const Special* special = GetSpecial(special_name);
+    for (const auto& [special_name, special] : GetSpecialsManager().AllSpecials()) {
         auto specials_objects_it = specials_objects.find(special_name);
         if (specials_objects_it == specials_objects.end())
             continue;
@@ -1687,7 +1686,7 @@ void Universe::GetEffectsAndTargets(std::map<int, Effect::SourcesEffectsTargetsA
             continue;
 
         DispatchEffectsGroupScopeEvaluations(EffectsCauseType::ECT_SPECIAL, special_name,
-                                             source_objects, special->Effects(),
+                                             source_objects, special.Effects(),
                                              only_meter_effects,
                                              context, potential_targets,
                                              potential_ids_set,
