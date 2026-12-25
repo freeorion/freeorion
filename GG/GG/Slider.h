@@ -31,44 +31,44 @@ class WndEvent;
 
     This control class is templated so that arbitrary data types can be used
     with Slider.  All the built-in numeric types are supported by the code
-    here.  If you want to use some other type, such as an enum type, you need
-    to define operator+(), and operator-().  This control allows the user to
-    drag a tab to a desired setting; it is somewhat like a Scroll.  Sliders
-    can be either vertical or horizontal, but cannot switch between the two.
+    here.
+
+    This control allows the user to drag a tab to a desired setting; it is
+    somewhat like a Scroll.  Sliders can be either vertical or horizontal,
+    but cannot switch between the two.
+
     Unlike vertical Scrolls, whose values increase downward, vertical Sliders
-    increase upward by default.  Note that it is acceptable to define a range
-    that increases from min to max, or one that decreases from min to max;
-    both are legal. */
+    increase upward by default.
+
+    Ranges always increase from min to max; Values are swapped if passed in
+    out of order.
+  */
 template <typename T>
 class Slider : public Control
 {
+    static_assert(std::is_arithmetic_v<T>);
 public:
-    /**emitted whenever the slider is moved; the tab position and the upper
+    /** emitted whenever the slider is moved; the tab position and the upper
        and lower bounds of the slider's range are indicated, respectively */
-    typedef boost::signals2::signal<void (T, T, T)> SlidSignalType;
+    using SlidSignalType = boost::signals2::signal<void (T, T, T)>;
+
     /** emitted when the slider's tab is stopped after being dragged, the
         slider is adjusted using the keyboard, or the slider is moved
         programmatically; the tab position and the upper and lower bounds
         of the slider's range are indicated, respectively */
-    typedef boost::signals2::signal<void (T, T, T)> SlidAndStoppedSignalType;
+    using SlidAndStoppedSignalType = boost::signals2::signal<void (T, T, T)>;
 
     Slider(T min, T max, Orientation orientation, Clr color,
-           unsigned int tab_width, unsigned int line_width = 5, Flags<WndFlag> flags = INTERACTIVE);
+           unsigned int tab_width, unsigned int line_width = 5,
+           Flags<WndFlag> flags = INTERACTIVE);
     void CompleteConstruction() override;
 
     Pt MinUsableSize() const override;
 
-    T               Posn() const;           ///< returns the current tab position
-    std::pair<T, T> SliderRange() const;    ///< returns the defined possible range of control
-
-    /** Returns the current page size, or the amount that the slider
-        increments/decrements when a click occurs off of the tab.  If not set,
-        this defaults to 10% of the slider's range. */
-    T PageSize() const;
-
-    Orientation  GetOrientation() const; ///< returns the orientation of the slider (VERTICAL or HORIZONTAL)
-    unsigned int TabWidth() const;       ///< returns the width of the slider's tab, in pixels
-    unsigned int LineWidth() const;      ///< returns the width of the line along which the tab slides, in pixels
+    T PageSize() const noexcept { return m_page_sz; }
+    Orientation  GetOrientation() const noexcept { return m_orientation; } ///< the orientation of the slider (VERTICAL or HORIZONTAL)
+    unsigned int TabWidth() const noexcept { return m_tab_width; }         ///< width of the slider's tab, in pixels
+    unsigned int LineWidth() const noexcept { return m_line_width; }       ///< width of the line along which the tab slides, in pixels
 
     mutable SlidSignalType           SlidSignal;           ///< returns the slid signal object for this Slider
     mutable SlidAndStoppedSignalType SlidAndStoppedSignal; ///< returns the slid-and-stopped signal object for this Slider
@@ -78,21 +78,18 @@ public:
     void Disable(bool b = true) override;
     void SetColor(Clr c) noexcept override;
 
-    void SizeSlider(T min, T max); ///< sets the logical range of the control; \a min must not equal \a max
-    void SetMax(T max);            ///< sets the maximum value of the control
-    void SetMin(T min);            ///< sets the minimum value of the control
+    void SizeSlider(T min, T max, T page_size); ///< sets the logical range of the control; \a min probably should not equal \a max. Also sets the page size.
+    void SizeSlider(T min, T max) { SizeSlider(min, max, CalculatePageSize(min, max)); };
     void SlideTo(T p);             ///< slides the control to a certain spot
 
     /** Sets the size of a "page", or the amount that the slider
-        increments/decrements when a click occurs off of the tab.  If not set,
-        this defaults to 10% of the slider's range.  To disable clicks off the
-        tab, set the page size to 0. */
+        increments/decrements when a click occurs off of the tab.
+        Defaults to 10% of the slider's range.
+        To disable clicks off the tab, set the page size to 0. */
     void SetPageSize(T size);
 
-    static constexpr T INVALID_PAGE_SIZE = std::numeric_limits<T>::max();
-
 protected:
-    Button* Tab() const;                  ///< returns a pointer to the Button used as this control's sliding tab
+    Button* Tab() const noexcept { return m_tab.get(); } ///< Button used as this control's sliding tab
     T       PtToPosn(Pt pt) const; ///< maps an arbitrary screen point to its nearest logical slider position
 
     void LClick(Pt pt, Flags<ModKey> mod_keys) override;
@@ -101,21 +98,30 @@ protected:
 
     void MoveTabToPosn(); ///< moves the tab to the current logical position
 
+    static T CalculatePageSize(T min, T max);
+    T CalculatePageSize() const { return CalculatePageSize(m_range_min, m_range_max); }
+
 private:
     void SlideToImpl(T p, bool signal);
     void UpdatePosn();
 
     struct SlidEcho
     {
-        SlidEcho(const std::string& name);
-        void operator()(T pos, T min, T max);
-        std::string m_name;
+        SlidEcho(std::string name) noexcept :
+            m_name(std::move(name))
+        {}
+        void operator()(T pos, T min, T max) const {
+            std::cerr << "GG SIGNAL : " << m_name
+                      << "(pos=" << pos << " min=" << min
+                      << " max=" << max << ")\n";
+        }
+        const std::string m_name;
     };
 
     T                         m_posn{};
     T                         m_range_min{};
     T                         m_range_max{};
-    T                         m_page_sz = INVALID_PAGE_SIZE;
+    T                         m_page_sz{};
     Orientation               m_orientation = Orientation::VERTICAL;
     unsigned int              m_line_width = 1;
     unsigned int              m_tab_width = 1;
@@ -125,13 +131,14 @@ private:
 };
 
 template <typename T>
-Slider<T>::Slider(T min, T max, Orientation orientation,
-                  Clr color, int unsigned tab_width, int unsigned line_width,
+Slider<T>::Slider(T min, T max, Orientation orientation, Clr color,
+                  int unsigned tab_width, int unsigned line_width,
                   Flags<WndFlag> flags) :
     Control(X0, Y0, X1, Y1, flags),
-    m_posn(min),
-    m_range_min(min),
-    m_range_max(max),
+    m_posn(std::min(min, max)),
+    m_range_min(std::min(min, max)),
+    m_range_max(std::max(min, max)),
+    m_page_sz(CalculatePageSize(m_range_min, m_range_max)),
     m_orientation(orientation),
     m_line_width(line_width),
     m_tab_width(tab_width),
@@ -164,28 +171,44 @@ Pt Slider<T>::MinUsableSize() const
 }
 
 template <typename T>
-T Slider<T>::Posn() const
-{ return m_posn; }
+T Slider<T>::CalculatePageSize(T min, T max)
+{
+    if (min == max)
+        return 0;
+    if (min > max)
+        std::swap(min, max);
+    if constexpr (std::is_floating_point_v<T>)
+        return std::isnormal(max-min) ? ((max-min) / 10) : T{0};
 
-template <typename T>
-std::pair<T, T> Slider<T>::SliderRange() const
-{ return std::pair<T, T>(m_range_min, m_range_max); }
+    static constexpr T T_max = std::numeric_limits<T>::max();
+    static constexpr T T_safe_max = T_max / 2; // values under this magnitude can be added or subtracted safely
 
-template <typename T>
-T Slider<T>::PageSize() const
-{ return m_page_sz != INVALID_PAGE_SIZE ? m_page_sz : (m_range_max - m_range_min) / 10; }
+    if ((min >= 0 && max >= 0) || (min < 0 && max < 0)) {
+        // subtracting 0+ from 0+ can't under/overflow
+        // subtracting - from - can't under/overflow
+        if (std::is_integral_v<T> && max - min < 10)
+           return 1;
+        return (max - min) / 10;
 
-template <typename T>
-Orientation Slider<T>::GetOrientation() const
-{ return m_orientation; }
+    } else if (min < 0 && max == 0) {
+        // divide then negate, avoiding overflowing subtraction
+        if (std::is_integral_v<T> && min > -10)
+            return 1;
+        return -(min/10);
 
-template <typename T>
-unsigned int Slider<T>::TabWidth() const
-{ return m_tab_width; }
+    } else if ((min < 0 && max > T_safe_max) ||
+               (min < -T_safe_max && max > 0))
+    {
+        // for large separations, divide then subtract as close enough approximation
+        return (max / 10) - (min / 10);
 
-template <typename T>
-unsigned int Slider<T>::LineWidth() const
-{ return m_line_width; }
+    } else {
+        // small values are safe to just subract then divide
+        if (std::is_integral_v<T> && max - min < 10)
+            return 1;
+        return (max - min) / 10;
+    }
+}
 
 template <typename T>
 void Slider<T>::Render()
@@ -236,11 +259,12 @@ void Slider<T>::SetColor(Clr c) noexcept
 }
 
 template <typename T>
-void Slider<T>::SizeSlider(T min, T max)
+void Slider<T>::SizeSlider(T min, T max, T page_size)
 {
-    assert(m_range_min != m_range_max);
-    m_range_min = min;
-    m_range_max = max;
+    m_range_min = std::min(min, max);
+    m_range_max = std::max(min, max);
+    m_page_sz = (std::isnormal(page_size) && page_size >= 0) ? page_size : 0;
+
     if (m_posn < m_range_min)
         SlideToImpl(m_range_min, false);
     else if (m_range_max < m_posn)
@@ -250,48 +274,84 @@ void Slider<T>::SizeSlider(T min, T max)
 }
 
 template <typename T>
-void Slider<T>::SetMax(T max)
-{ SizeSlider(m_range_min, max); }
-
-template <typename T>
-void Slider<T>::SetMin(T min)
-{ SizeSlider(min, m_range_max); }
-
-template <typename T>
 void Slider<T>::SlideTo(T p)
 { SlideToImpl(p, false); }
 
 template <typename T>
 void Slider<T>::SetPageSize(T size)
-{ m_page_sz = size; }
-
-template <typename T>
-Button* Slider<T>::Tab() const
-{ return m_tab.get(); }
+{ m_page_sz = std::max<T>(0, size); }
 
 template <typename T>
 T Slider<T>::PtToPosn(Pt pt) const
 {
-    Pt ul = UpperLeft(), lr = LowerRight();
+    const Pt ul = UpperLeft(), lr = LowerRight();
     int line_min = 0;
     int line_max = 0;
     int pixel_nearest_to_pt_on_line = 0;
+
+    static constexpr auto clamp = [](auto v, auto a, auto b) // safety checks ordering of low and high bounds
+    { return std::clamp(v, std::min(a, b), std::max(a, b)); };
+
     if (m_orientation == Orientation::VERTICAL) {
-        line_min = Value(m_tab->Height() / 2);
-        line_max = Value(Height() - (m_tab->Height() - m_tab->Height() / 2));
-        pixel_nearest_to_pt_on_line = std::max(line_min, std::min(Value(lr.y - pt.y), line_max));
+        auto tab_height = m_tab->Height();
+        line_min = Value(tab_height / 2);
+        line_max = Value(Height() - (tab_height - tab_height/2));
+        pixel_nearest_to_pt_on_line = clamp(Value(lr.y - pt.y), line_min, line_max);
     } else {
-        line_min = Value(m_tab->Width() / 2);
-        line_max = Value(Width() - (m_tab->Width() - m_tab->Width() / 2));
-        pixel_nearest_to_pt_on_line = std::max(line_min, std::min(Value(pt.x - ul.x), line_max));
+        auto tab_width = m_tab->Width();
+        line_min = Value(tab_width / 2);
+        line_max = Value(Width() - (tab_width - tab_width/2));
+        pixel_nearest_to_pt_on_line = clamp(Value(pt.x - ul.x), line_min, line_max);
     }
-    double fractional_distance = static_cast<double>(pixel_nearest_to_pt_on_line) / static_cast<double>(line_max - line_min);
-    return m_range_min + static_cast<T>((m_range_max - m_range_min) * fractional_distance);
+    const double line_dist = static_cast<double>(line_max) - static_cast<double>(line_min); // may be negative!
+    const double normalized_line_dist = std::isnormal(line_dist) ?
+        (pixel_nearest_to_pt_on_line / line_dist) : 0.0; // rejects subnormals...
+
+    const double fractional_distance = clamp(normalized_line_dist, 0.0, 1.0);
+    const double range_max = static_cast<double>(m_range_max);
+    const double range_min = static_cast<double>(m_range_min);
+    const double range_offset = (range_max - range_min) * fractional_distance;
+    const double posn = range_min + range_offset;
+    const double clamped_posn = clamp(posn, range_min, range_max);
+    if (clamped_posn <= static_cast<double>(std::numeric_limits<T>::lowest()))
+        return std::numeric_limits<T>::lowest();
+    else if (clamped_posn >= static_cast<double>(std::numeric_limits<T>::max()))
+        return std::numeric_limits<T>::max();
+    else
+        return static_cast<T>(clamped_posn);
 }
 
 template <typename T>
 void Slider<T>::LClick(Pt pt, Flags<ModKey>)
-{ SlideToImpl(m_posn < PtToPosn(pt) ? m_posn + PageSize() : m_posn - PageSize(), true); }
+{
+    if (m_page_sz <= 0)
+        return;
+    const T posn = PtToPosn(pt);
+    if (posn == m_posn)
+        return;
+    const bool going_up = (m_posn < posn);
+    const bool going_down = !going_up;
+
+    static constexpr T T_max = std::numeric_limits<T>::max();
+    static constexpr T T_min = std::numeric_limits<T>::lowest();
+
+    if (going_up && ((m_posn >= m_range_max) ||
+                     (T_max - m_page_sz < m_posn)))
+    {
+        SlideToImpl(m_range_max, true);
+
+    } else if (going_down && ((m_posn <= m_range_min) ||
+                              (T_min + m_page_sz > m_posn)))
+    {
+        SlideToImpl(m_range_min, true);
+
+    } else if (going_up) {
+        SlideToImpl(std::min(m_posn + m_page_sz, m_range_max), true);
+
+    } else /* going down */ {
+        SlideToImpl(std::max(m_posn - m_page_sz, m_range_min), true);
+    }
+}
 
 template <typename T>
 void Slider<T>::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_keys)
@@ -305,26 +365,32 @@ void Slider<T>::KeyPress(Key key, uint32_t key_code_point, Flags<ModKey> mod_key
             SlideToImpl(m_range_max, true);
             break;
         case Key::GGK_UP:
-            if (m_orientation != Orientation::HORIZONTAL)
-                SlideToImpl(m_posn + (0 < (m_range_max - m_range_min) ? 1 : -1), true);
+            if (m_orientation != Orientation::HORIZONTAL &&
+                m_posn < m_range_max)
+            { SlideToImpl(m_posn + 1, true); }
             break;
         case Key::GGK_RIGHT:
-            if (m_orientation != Orientation::VERTICAL)
-                SlideToImpl(m_posn + (0 < (m_range_max - m_range_min) ? 1 : -1), true);
+            if (m_orientation != Orientation::VERTICAL &&
+                m_posn < m_range_max)
+            { SlideToImpl(m_posn + 1, true); }
             break;
         case Key::GGK_DOWN:
-            if (m_orientation != Orientation::HORIZONTAL)
-                SlideToImpl(m_posn - (0 < (m_range_max - m_range_min) ? 1 : -1), true);
+            if (m_orientation != Orientation::HORIZONTAL &&
+                m_posn > m_range_min)
+            { SlideToImpl(m_posn - 1, true); }
             break;
         case Key::GGK_LEFT:
-            if (m_orientation != Orientation::VERTICAL)
-                SlideToImpl(m_posn - (0 < (m_range_max - m_range_min) ? 1 : -1), true);
+            if (m_orientation != Orientation::VERTICAL &&
+                m_posn > m_range_min)
+            { SlideToImpl(m_posn - 1, true); }
             break;
         case Key::GGK_KP_PLUS:
-            SlideToImpl(m_posn + 1, true);
+            if (m_posn < m_range_max)
+                SlideToImpl(m_posn + 1, true);
             break;
         case Key::GGK_KP_MINUS:
-            SlideToImpl(m_posn - 1, true);
+            if (m_posn > m_range_min)
+                SlideToImpl(m_posn - 1, true);
             break;
         default:
             Control::KeyPress(key, key_code_point, mod_keys);
@@ -377,12 +443,16 @@ bool Slider<T>::EventFilter(Wnd* w, const WndEvent& event)
 template <typename T>
 void Slider<T>::MoveTabToPosn()
 {
-    assert((m_range_min <= m_posn && m_posn <= m_range_max) ||
-           (m_range_max <= m_posn && m_posn <= m_range_min));
-    double fractional_distance = static_cast<double>(m_posn - m_range_min) / (m_range_max - m_range_min);
-    int tab_width = m_orientation == Orientation::VERTICAL ? Value(m_tab->Height()) : Value(m_tab->Width());
-    int line_length = (m_orientation == Orientation::VERTICAL ? Value(Height()) : Value(Width())) - tab_width;
+    double range_dist = static_cast<double>(m_range_max) - static_cast<double>(m_range_min);
+    double min_pos_offset = static_cast<double>(m_posn) - static_cast<double>(m_range_min);
+    double fractional_distance = std::min(1.0, std::max(0.0, std::isnormal(range_dist) ? (min_pos_offset / range_dist) : 0.0));
+
+    int tab_width = m_orientation == Orientation::VERTICAL ?
+        Value(m_tab->Height()) : Value(m_tab->Width());
+    int line_length = (m_orientation == Orientation::VERTICAL ?
+                       Value(Height()) : Value(Width())) - tab_width;
     int pixel_distance = static_cast<int>(line_length * fractional_distance);
+
     if (m_orientation == Orientation::VERTICAL)
         m_tab->MoveTo(Pt(m_tab->RelativeUpperLeft().x, Height() - tab_width - pixel_distance));
     else
@@ -392,11 +462,27 @@ void Slider<T>::MoveTabToPosn()
 template <typename T>
 void Slider<T>::UpdatePosn()
 {
-    T old_posn = m_posn;
-    int line_length = m_orientation == Orientation::VERTICAL ? Value(Height() - m_tab->Height()) : Value(Width() - m_tab->Width());
-    int tab_posn = (m_orientation == Orientation::VERTICAL ? Value(Height() - m_tab->RelativeLowerRight().y) : Value(m_tab->RelativeUpperLeft().x));
-    double fractional_distance = static_cast<double>(tab_posn) / line_length;
-    m_posn = m_range_min + static_cast<T>((m_range_max - m_range_min) * fractional_distance);
+    const T old_posn = m_posn;
+    const int line_length = m_orientation == Orientation::VERTICAL ?
+        Value(Height() - m_tab->Height()) : Value(Width() - m_tab->Width());
+    const int tab_posn = (m_orientation == Orientation::VERTICAL ?
+                          Value(Height() - m_tab->RelativeLowerRight().y) : Value(m_tab->RelativeUpperLeft().x));
+    const double normalized_list_length = (line_length != 0) ? (static_cast<double>(tab_posn) / line_length) : 0.0;
+    const double fractional_tab_pos = std::min(1.0, std::max(0.0, normalized_list_length));
+
+    const double range_max = static_cast<double>(m_range_max);
+    const double range_min = static_cast<double>(m_range_min);
+    const double range_dist = range_max - range_min;
+    const double range_offset = (std::isnormal(range_dist) ? range_dist : 0) * fractional_tab_pos;
+    const double posn = range_min + range_offset;
+    const double clamped_posn = std::clamp(posn, range_min, range_max);
+    if (clamped_posn <= static_cast<double>(std::numeric_limits<T>::lowest()))
+        m_posn = std::numeric_limits<T>::lowest();
+    else if (clamped_posn >= static_cast<double>(std::numeric_limits<T>::max()))
+        m_posn = std::numeric_limits<T>::max();
+    else
+        m_posn = static_cast<T>(clamped_posn);
+
     if (m_posn != old_posn)
         SlidSignal(m_posn, m_range_min, m_range_max);
 }
@@ -404,30 +490,13 @@ void Slider<T>::UpdatePosn()
 template <typename T>
 void Slider<T>::SlideToImpl(T p, bool signal)
 {
-    T old_posn = m_posn;
-    if (0 < (m_range_max - m_range_min) ? p < m_range_min : p > m_range_min)
-        m_posn = m_range_min;
-    else if (0 < (m_range_max - m_range_min) ? m_range_max < p : m_range_max > p)
-        m_posn = m_range_max;
-    else
-        m_posn = p;
+    p = std::clamp(p, m_range_min, m_range_max);
+    const T old_posn = std::exchange(m_posn, p);
     MoveTabToPosn();
     if (signal && m_posn != old_posn) {
         SlidSignal(m_posn, m_range_min, m_range_max);
         SlidAndStoppedSignal(m_posn, m_range_min, m_range_max);
     }
-}
-
-template <typename T>
-Slider<T>::SlidEcho::SlidEcho(const std::string& name) :
-    m_name(name)
-{}
-
-template <typename T>
-void Slider<T>::SlidEcho::operator()(T pos, T min, T max)
-{
-    std::cerr << "GG SIGNAL : " << m_name
-              << "(pos=" << pos << " min=" << min << " max=" << max << ")\n";
 }
 
 }
