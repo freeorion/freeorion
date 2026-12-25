@@ -1,5 +1,12 @@
 #include "Parse.h"
 
+#include "PythonParserImpl.h"
+#include "ValueRefPythonParser.h"
+#include "ConditionPythonParser.h"
+#include "EffectPythonParser.h"
+#include "EnumPythonParser.h"
+#include "SourcePythonParser.h"
+
 #include "EffectParser.h"
 #include "../universe/Condition.h"
 #include "../universe/Effect.h"
@@ -9,6 +16,15 @@
 #include "../util/Directories.h"
 
 #include <boost/phoenix.hpp>
+
+#include <boost/python/class.hpp>
+#include <boost/python/def.hpp>
+#include <boost/python/docstring_options.hpp>
+#include <boost/python/import.hpp>
+#include <boost/python/make_function.hpp>
+#include <boost/python/module.hpp>
+#include <boost/python/raw_function.hpp>
+#include <boost/python/scope.hpp>
 
 #define DEBUG_PARSERS 0
 
@@ -20,6 +36,8 @@ namespace std {
     inline ostream& operator<<(ostream& os, const PolicyManager::PoliciesTypeMap::value_type&) { return os; }
 }
 #endif
+
+extern "C" BOOST_SYMBOL_EXPORT PyObject* PyInit__policies();
 
 namespace {
     const boost::phoenix::function<parse::detail::is_unique> is_unique_;
@@ -216,6 +234,46 @@ namespace {
         policy_rule                             policy;
         start_rule                              start;
     };
+
+    struct py_grammar {
+        const PythonParser& parser;
+        boost::python::object module;
+        start_rule_payload& policies;
+
+        py_grammar(const PythonParser& parser_, start_rule_payload& policies_) :
+            parser(parser_),
+            module(parser_.LoadModule(&PyInit__policies)),
+            policies(policies_)
+        {
+            parser.LoadValueRefsModule();
+            parser.LoadEffectsModule();
+            parser.LoadConditionsModule();
+            parser.LoadSourcesModule();
+            parser.LoadEnumsModule();
+
+            module.attr("__grammar") = boost::cref(*this);
+        }
+
+        ~py_grammar() {
+            parser.UnloadModule(module);
+        }
+    };
+
+    boost::python::object py_insert_policy_(boost::python::object scope,
+                                          const boost::python::dict& kw)
+    { return boost::python::object(); }
+}
+
+BOOST_PYTHON_MODULE(_policies) {
+    boost::python::docstring_options doc_options(true, true, false);
+
+    boost::python::class_<py_grammar, boost::python::bases<>, py_grammar, boost::noncopyable>("__Grammar", boost::python::no_init);
+
+    boost::python::object current_module = boost::python::scope();
+
+    boost::python::def("Policy", boost::python::raw_function(
+        [current_module](const boost::python::tuple&, const boost::python::dict& kw)
+        { return py_insert_policy_(current_module, kw); }));
 }
 
 
@@ -230,7 +288,12 @@ namespace parse {
         for (const auto& file : ListDir(path, IsFOCScript))
             detail::parse_file<grammar, start_rule_payload>(GetLexer(), file, policies_);
 
-        success = true;
+        bool file_success = true;
+        py_grammar p = py_grammar(parser, policies_);
+        for (const auto& file : ListDir(path, IsFOCPyScript))
+            file_success = py_parse::detail::parse_file(parser, file) && file_success;
+        
+        success = file_success;
         return policies_;
     }
 }
