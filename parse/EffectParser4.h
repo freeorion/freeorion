@@ -14,7 +14,7 @@ namespace parse { namespace detail {
 
         parse::int_arithmetic_rules                       int_rules;
         parse::double_parser_rules                        double_rules;
-        effect_parser_rule                                create_planet;
+     /* effect_parser_rule                                create_planet; */
         effect_parser_rule                                create_building;
         effect_parser_rule                                create_ship_1;
         effect_parser_rule                                create_ship_2;

@@ -49,7 +49,7 @@
     (category)                                  \
     (ceil)                                      \
     (class)                                     \
-    (ClockwiseNextPlanetType)                   \
+ /* (ClockwiseNextPlanetType) */                \
     (closeto)                                   \
     (Colony)                                    \
     (CombatBout)                                \
@@ -58,17 +58,17 @@
     (Construction)                              \
     (consumption)                               \
     (ContainedBy)                               \
-    (ContainerID)                               \
+ /* (ContainerID) */                            \
     (Contains)                                  \
     (Core)                                      \
     (cos)                                       \
     (Count)                                     \
     (CountUnique)                               \
-    (CounterClockwiseNextPlanetType)            \
+ /* (CounterClockwiseNextPlanetType) */         \
     (CreateBuilding)                            \
     (CreatedOnTurn)                             \
     (CreateField)                               \
-    (CreatePlanet)                              \
+ /* (CreatePlanet) */                           \
     (CreateShip)                                \
     (CreateSystem)                              \
     (CreationTurn)                              \
@@ -207,18 +207,18 @@
 #define TOKEN_SEQ_6                             \
     (label)                                     \
     (Large)                                     \
-    (LastColonizedByEmpire)                     \
-    (LastInvadedByEmpire)                       \
+ /* (LastColonizedByEmpire) */                  \
+ /* (LastInvadedByEmpire) */                    \
     (LastTurnActiveInBattle)                    \
     (LastTurnAnnexed)                           \
     (LastTurnAttackedByShip)                    \
     (LastTurnBattleHere)                        \
     (LastTurnColonized)                         \
     (LastTurnConquered)                         \
-    (LastTurnMoveOrdered)                       \
+ /* (LastTurnMoveOrdered) */                    \
  /* (LatestTurnPolicyAdopted) */                \
     (LastTurnResupplied)                        \
-    (LaunchedFrom)                              \
+ /* (LaunchedFrom) */                           \
     (LeastHappySpecies)                         \
     (LocalCandidate)                            \
     (location)                                  \
@@ -270,11 +270,11 @@
     (Name)                                      \
     (Named)                                     \
     (Native)                                    \
-    (NearestSystemID)                           \
+ /* (NearestSystemID) */                        \
     (Neutron)                                   \
-    (NextBestPlanetType)                        \
+ /* (NextBestPlanetType) */                     \
     (NextBetterPlanetType)                      \
-    (NextCloserToOriginalPlanetType)            \
+ /* (NextCloserToOriginalPlanetType) */         \
     (NextLargerPlanetSize)                      \
     (NextSmallerPlanetSize)                     \
     (NextOlderStarType)                         \
@@ -295,8 +295,8 @@
     (NumberOf)                                  \
     (NumPartClassesInShipDesign)                \
  /* (NumPoliciesAdopted) */                     \
-    (NumShips)                                  \
-    (NumStarlanes)
+ /* (NumShips) */                               \
+ /* (NumStarlanes) */
 
 #define TOKEN_SEQ_8                             \
     (object)                                    \
@@ -309,15 +309,15 @@
     (opinion)                                   \
     (Or)                                        \
     (Orange)                                    \
-    (Orbit)                                     \
+ /* (Orbit) */                                  \
     (OrderedAlternativesOf)                     \
     (OrderedBombardedBy)                        \
-    (OrderedColonizePlanetID)                   \
+ /* (OrderedColonizePlanetID) */                \
     (OriginalType)                              \
     (OutpostsOwned)                             \
     (OwnedBy)                                   \
     (Owner)                                     \
-    (OwnerBeforeLastConquered)                  \
+ /* (OwnerBeforeLastConquered) */               \
     (OwnerHasShipPartAvailable)                 \
     (OwnerHasTech)                              \
     (parameters)                                \
@@ -339,7 +339,7 @@
     (PlanetEnvironment)                         \
     (PlanetID)                                  \
     (planetsize)                                \
-    (PlanetType)                                \
+ /* (PlanetType) */                             \
     (PlanetTypeDifference)                      \
     (Playable)                                  \
     (Policy)                                    \
@@ -353,7 +353,7 @@
     (priority)                                  \
     (probability)                               \
     (ProducedByEmpire)                          \
-    (ProducedByEmpireID)                        \
+ /* (ProducedByEmpireID) */                     \
     (Producible)                                \
  /* (Product) */                                \
     (ProductionCenter)                          \
@@ -574,7 +574,7 @@
     (turn)                                      \
     (Turn)                                      \
  /* (TurnPolicyAdopted) */                      \
-    (TurnsSinceAnnexation)                      \
+ /* (TurnsSinceAnnexation) */                   \
     (TurnsSinceColonization)                    \
     (TurnsSinceFocusChange)                     \
     (TurnsSinceLastConquered)                   \
