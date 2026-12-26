@@ -31,7 +31,7 @@ public:
      * location at a single point in space. These functions check if locations
      * or objecs are within this field's area. */
     [[nodiscard]] bool                  InField(std::shared_ptr<const UniverseObject> obj) const;
-    [[nodiscard]] bool                  InField(double x, double y) const;
+    [[nodiscard]] bool                  InField(int32_t x, int32_t y) const;
 
     [[nodiscard]] std::size_t           SizeInMemory() const override;
 
@@ -41,7 +41,7 @@ public:
     void ResetTargetMaxUnpairedMeters() override;
     void ClampMeters() override;
 
-    Field(std::string field_type, double x, double y, double radius, int creation_turn);
+    Field(std::string field_type, int32_t x, int32_t y, double radius, int creation_turn);
     Field() : UniverseObject(UniverseObjectType::OBJ_FIELD) { AddMeters(std::array{MeterType::METER_SIZE, MeterType::METER_SPEED}); }
 
 private:

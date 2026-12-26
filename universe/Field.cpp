@@ -4,6 +4,7 @@
 #include "Enums.h"
 #include "FieldType.h"
 #include "Meter.h"
+#include "ValueRefs.h"
 #include "Universe.h"
 #include "../util/AppInterface.h"
 #include "../util/i18n.h"
@@ -12,7 +13,7 @@
 /////////////////////////////////////////////////
 // Field                                       //
 /////////////////////////////////////////////////
-Field::Field(std::string field_type, double x, double y, double radius, int creation_turn) :
+Field::Field(std::string field_type, int32_t x, int32_t y, double radius, int creation_turn) :
     UniverseObject{UniverseObjectType::OBJ_FIELD, "", x, y, ALL_EMPIRES, creation_turn},
     m_type_name(std::move(field_type))
 {
@@ -93,13 +94,30 @@ bool Field::ContainedBy(int object_id) const noexcept
 bool Field::InField(std::shared_ptr<const UniverseObject> obj) const
 { return obj && InField(obj->X(), obj->Y()); }
 
-bool Field::InField(double x, double y) const {
-    const Meter* size_meter = GetMeter(MeterType::METER_SIZE);
-    double radius = 1.0;
-    if (size_meter)
-        radius = size_meter->Current();
+namespace {
+    constexpr auto UOIP = UniverseObject::INVALID_POSITION;
+    constexpr float UOIP_LIMIT = (UOIP < 0) ? -UOIP : UOIP;
+    constexpr int64_t int32_max = std::numeric_limits<int32_t>::max();
+    // utility to prevent overflow when squaring
+    constexpr int64_t clamp_for_square(int64_t in) noexcept
+    { return std::clamp(in, -int32_max, int32_max); }
+}
 
-    double dist2 = (x - this->X())*(x - this->X()) + (y - this->Y())*(y - this->Y());
+bool Field::InField(int32_t x, int32_t y) const {
+    uint64_t radius = 1;
+
+    if (const Meter* size_meter = GetMeter(MeterType::METER_SIZE)) {
+        auto smrad = size_meter->Current();
+        if (smrad <= 0.0)
+            smrad = 0.0;
+        if (std::isnan(smrad) || std::isinf(smrad) || smrad > UOIP_LIMIT)
+            smrad = static_cast<decltype(smrad)>(UOIP_LIMIT);
+        radius = static_cast<uint64_t>(ValueRef::round(smrad));
+    }
+
+    auto tx = clamp_for_square(static_cast<int64_t>(x) - this->X());
+    auto ty = clamp_for_square(static_cast<int64_t>(y) - this->Y());
+    auto dist2 = static_cast<uint64_t>(tx*tx) + static_cast<uint64_t>(ty*ty);
     return dist2 < radius*radius;
 }
 

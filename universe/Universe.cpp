@@ -2256,9 +2256,21 @@ void Universe::SetEmpireSpecialVisibility(int empire_id, int object_id,
 
 
 namespace {
+    uint32_t ToInt32Range(auto x) {
+        if (x < 0)
+            return 0;
+        static_assert(std::is_arithmetic_v<decltype(x)>);
+        static constexpr auto UOIP = UniverseObject::INVALID_POSITION;
+        static constexpr uint32_t LIMIT = static_cast<uint32_t>((UOIP < 0) ? -UOIP : UOIP);
+        if (!std::isnan(x) && !std::isinf(x) && x <= LIMIT)
+            return static_cast<uint32_t>(ValueRef::ceil(x));
+        return 0;
+    }
+
+
     /** for each object, for its owner, find the highest detection range at the object's location
       * and store in or update that value in \a retval */
-    void CheckObjects(auto&& range, std::map<int, std::map<std::pair<double, double>, float>>& retval)
+    void CheckObjects(auto&& range, std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>>& retval)
     {
         for (const auto* obj : range) {
             using RangeElementType = std::decay_t<decltype(*obj)>;
@@ -2271,13 +2283,12 @@ namespace {
             const Meter* detection_meter = obj->GetMeter(MeterType::METER_DETECTION);
             if (!detection_meter)
                 continue;
-            float object_detection_range = detection_meter->Current();
-            if (object_detection_range < 0.0f)
-                continue;
+            const auto object_detection_range = ToInt32Range(detection_meter->Current());
+            static_assert(std::is_unsigned_v<decltype(object_detection_range)>);
 
             // record object's detection range for owner
             const int object_owner_empire_id = obj->Owner();
-            std::pair<double, double> object_pos(obj->X(), obj->Y());
+            std::pair<int32_t, int32_t> object_pos(obj->X(), obj->Y());
             // store range in output map (if new for location or larger than any
             // previously-found range at this location)
             auto& retval_empire_pos_range = retval[object_owner_empire_id];
@@ -2290,10 +2301,10 @@ namespace {
     }
 }
 
-std::map<int, std::map<std::pair<double, double>, float>>
+std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>>
 Universe::GetEmpiresAndNeutralPositionDetectionRanges(const ObjectMap& objects) const
 {
-    std::map<int, std::map<std::pair<double, double>, float>> retval;
+    std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>> retval;
     auto not_destroyed = [this](const auto* obj) { return !m_destroyed_object_ids.contains(obj->ID()); };
 
     CheckObjects(objects.findRaw<Planet>(not_destroyed), retval);
@@ -2303,11 +2314,11 @@ Universe::GetEmpiresAndNeutralPositionDetectionRanges(const ObjectMap& objects) 
     return retval;
 }
 
-std::map<int, std::map<std::pair<double, double>, float>>
+std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>>
 Universe::GetEmpiresAndNeutralPositionDetectionRanges(
     const ObjectMap& objects, const std::unordered_set<int>& exclude_ids) const
 {
-    std::map<int, std::map<std::pair<double, double>, float>> retval;
+    std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>> retval;
     auto not_destroyed_or_excluded = [this, &exclude_ids](const auto* obj)
     { return !m_destroyed_object_ids.contains(obj->ID()) && !exclude_ids.contains(obj->ID()); };
 
@@ -2318,10 +2329,10 @@ Universe::GetEmpiresAndNeutralPositionDetectionRanges(
     return retval;
 }
 
-std::map<int, std::map<std::pair<double, double>, float>>
+std::map<int, std::map<std::pair<int32_t, int32_t>, int32_t>>
 Universe::GetEmpiresPositionNextTurnFleetDetectionRanges(const ScriptingContext& context) const
 {
-    std::map<int, std::map<std::pair<double, double>, float>> retval;
+    std::map<int, std::map<std::pair<int32_t, int32_t>, int32_t>> retval;
 
     // TODO: So far, this assumes ships will have the same detection range at their
     //       next turn position as they have currently, but this may be inaccurate
@@ -2334,18 +2345,18 @@ Universe::GetEmpiresPositionNextTurnFleetDetectionRanges(const ScriptingContext&
     // skip fleets that don't have a next system
     for (const auto fleet : context.ContextObjects().findRaw<Fleet>(has_next_system_id)) {
         // get all ships in fleet, find their detection ranges
-        float fleet_detection_range = 0.0f;
+        int32_t fleet_detection_range = 0;
         for (const auto* ship : context.ContextObjects().findRaw<Ship>(fleet->ShipIDs())) {
             const Meter* detection_meter = ship->GetMeter(MeterType::METER_DETECTION);
             if (!detection_meter)
                 continue;
-            float ship_detection_range = detection_meter->Current();
-            if (ship_detection_range <= 0.0f)
+            int32_t ship_detection_range = ToInt32Range(detection_meter->Current());
+            if (ship_detection_range <= 0)
                 continue;
             fleet_detection_range = std::max(fleet_detection_range, ship_detection_range);
         }
         // skip fleets with no detection range
-        if (fleet_detection_range <= 0.0f)
+        if (fleet_detection_range <= 0)
             continue;
 
 
@@ -2369,7 +2380,7 @@ Universe::GetEmpiresPositionNextTurnFleetDetectionRanges(const ScriptingContext&
         // add detection at next position
         const auto object_owner_empire_id = fleet->Owner();
         auto& retval_empire_pos_range = retval[object_owner_empire_id];
-        const std::pair<double, double> object_pos{next_turn_end_position.x, next_turn_end_position.y};
+        const std::pair<int32_t, int32_t> object_pos{next_turn_end_position.x, next_turn_end_position.y};
 
         // store range in output map (if new for location or larger than any
         // previously-found range at this location)
@@ -2525,7 +2536,7 @@ namespace {
     auto GetEmpiresPositionsPotentiallyDetectableObjects(const ObjectMap& objects, const EmpireManager& empires) {
         const auto obj_count = objects.size();
         const auto empire_detection_strengths = GetEmpiresDetectionStrengths(empires);
-        boost::container::flat_map<int, boost::container::flat_map<std::pair<double, double>, std::vector<int>>> retval;
+        boost::container::flat_map<int, boost::container::flat_map<std::pair<int32_t, int32_t>, std::vector<int>>> retval;
         retval.reserve(empire_detection_strengths.size());
         for (const int loop_empire_id : empire_detection_strengths | range_keys)
             retval[loop_empire_id].reserve(obj_count);
@@ -2536,7 +2547,7 @@ namespace {
             if (!stealth_meter)
                 continue;
             const float object_stealth = stealth_meter->Current();
-            std::pair<double, double> object_pos(obj->X(), obj->Y());
+            std::pair<int32_t, int32_t> object_pos(obj->X(), obj->Y());
 
             // for each empire being checked for, check if each object could be
             // detected by the empire if the empire has a detector in range.
@@ -2601,7 +2612,7 @@ namespace {
       * permissive than other object types, so a special function for them is
       * needed in addition to SetEmpireObjectVisibilitiesFromRanges(...) */
     void SetEmpireFieldVisibilitiesFromRanges(
-        const std::map<int, std::map<std::pair<double, double>, float>>&
+        const std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>>&
             empire_location_detection_ranges,
         Universe& universe, const EmpireManager& empires)
     {
@@ -2621,17 +2632,18 @@ namespace {
             for (auto* field : objects.allRaw<Field>()) {
                 if (field->GetMeter(MeterType::METER_STEALTH)->Current() > detection_strength)
                     continue;
-                double field_size = field->GetMeter(MeterType::METER_SIZE)->Current();
-                const std::pair<double, double> object_pos(field->X(), field->Y());
+                int64_t field_size = ToInt32Range(field->GetMeter(MeterType::METER_SIZE)->Current());
+                const std::pair<int64_t, int64_t> object_pos(field->X(), field->Y());
 
                 // search through detector positions until one is found in range
                 for (const auto& [detector_pos, detector_range] : detector_position_ranges) {
                     // check range for this detector location, for field of this
                     // size, against distance between field and detector
-                    double x_dist = detector_pos.first - object_pos.first;
-                    double y_dist = detector_pos.second - object_pos.second;
-                    double dist = std::sqrt(x_dist*x_dist + y_dist*y_dist);
-                    double effective_dist = dist - field_size;
+                    auto x_dist = detector_pos.first - object_pos.first;
+                    auto y_dist = detector_pos.second - object_pos.second;
+                    auto dist2 = x_dist*x_dist + y_dist*y_dist;
+                    auto dist = static_cast<int64_t>(ValueRef::round(std::sqrt(dist2)));
+                    auto effective_dist = dist - field_size;
                     if (effective_dist > detector_range)
                         continue;   // object out of range
 
@@ -2701,7 +2713,7 @@ namespace {
         const auto neutral_planets_in_systems = objects.findRaw<Planet>(is_unowned_actor_in_system);
 
         static constexpr auto to_system_id_and_ship_detection = [](const UniverseObject* ship) noexcept
-        { return std::pair{ship->SystemID(), ship->GetMeter(MeterType::METER_DETECTION)->Initial()}; };
+        { return std::pair{ship->SystemID(), ToInt32Range(ship->GetMeter(MeterType::METER_DETECTION)->Initial())}; };
 
         // c++26 ranges::view::concat(neutral_ships_in_systems, neutral_planets_in_systems)
         auto neutral_ship_systems_detections = neutral_ships_in_systems
@@ -2709,7 +2721,7 @@ namespace {
         auto neutral_planet_systems_detections = neutral_planets_in_systems
             | range_transform(to_system_id_and_ship_detection);
 
-        std::map<int, float> best_neutral_detection_strengths_at_systems;
+        std::map<int, uint32_t> best_neutral_detection_strengths_at_systems;
 
         for (const auto [sys_id, det] : neutral_ship_systems_detections) {
             auto& best_det = best_neutral_detection_strengths_at_systems[sys_id];
@@ -2740,6 +2752,8 @@ namespace {
                 if (!stealth_meter)
                     return false; // ??
                 const auto obj_stealth = stealth_meter->Initial();
+                if (obj_stealth < 0)
+                    return false;
 
                 const auto det_it = best_neutral_detection_strengths_at_systems.find(obj_sys_id);
                 if (det_it == best_neutral_detection_strengths_at_systems.end())

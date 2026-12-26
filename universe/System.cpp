@@ -32,7 +32,7 @@ namespace {
     static_assert(first_orbit == 0);
 }
 
-System::System(StarType star, std::string name, double x, double y, int current_turn) :
+System::System(StarType star, std::string name, int32_t x, int32_t y, int current_turn) :
     UniverseObject{UniverseObjectType::OBJ_SYSTEM, std::move(name), x, y, ALL_EMPIRES, current_turn},
     m_star(star)
 {

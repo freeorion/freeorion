@@ -188,17 +188,17 @@ public:
 
     /** Returns map from empire ID to map from location (X, Y) to detection range
       * that empire has at that location. */
-    [[nodiscard]] std::map<int, std::map<std::pair<double, double>, float>>
+    [[nodiscard]] std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>>
         GetEmpiresAndNeutralPositionDetectionRanges(const ObjectMap& objects) const;
 
-    [[nodiscard]] std::map<int, std::map<std::pair<double, double>, float>>
+    [[nodiscard]] std::map<int, std::map<std::pair<int32_t, int32_t>, uint32_t>>
         GetEmpiresAndNeutralPositionDetectionRanges(const ObjectMap& objects,
                                                     const std::unordered_set<int>& exclude_ids) const;
 
     /** Returns map from empire ID to map from location (X, Y) to detection range
       * that empire is expected to have at that location after the next turn's
       * fleet movement. */
-    [[nodiscard]] std::map<int, std::map<std::pair<double, double>, float>>
+    [[nodiscard]] std::map<int, std::map<std::pair<int32_t, int32_t>, int32_t>>
         GetEmpiresPositionNextTurnFleetDetectionRanges(const ScriptingContext& context) const;
 
     /** Return the Pathfinder */
