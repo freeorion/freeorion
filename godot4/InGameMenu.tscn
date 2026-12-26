@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://s1no7obmrv87"]
+
+[node name="InGameMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
