@@ -6,6 +6,7 @@ var _turn_base_width := 0.0
 var _icon_row_base_left := 0.0
 var _icon_row_base_right := 0.0
 var _icon_row_base_top := 0.0
+var _in_game_menu = null
 
 
 func _ready() -> void:
@@ -87,5 +88,14 @@ func _icon_button_shift(base_right: float, top: float, radius: float, safe_right
 	return margin + base_right
 
 
-func _on_btn_menu_pressed() -> void:
+# Analogue of MapWnd::ShowMenu
+func _show_menu() -> void:
+	if _in_game_menu != null:
+		return
+	_in_game_menu = preload("res://InGameMenu.tscn").instantiate()
+	add_child(_in_game_menu)
 	$ToolBar/IconButtons/BtnMenu.set_active(true)
+
+
+func _on_btn_menu_pressed() -> void:
+	_show_menu()
