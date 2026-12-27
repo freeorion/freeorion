@@ -761,12 +761,12 @@ void Universe::ApplyMeterEffectsAndUpdateMeters(ScriptingContext& context, bool 
 
     TraceLogger(effects) << "Universe::ApplyMeterEffectsAndUpdateMeters resetting...";
     for (const auto& object : context.ContextObjects().allRaw()) {
-        TraceLogger(effects) << "object " << object->Name() << " (" << object->ID() << ") before resetting meters: ";
+        TraceLogger(effects) << object->TypeNameAndID() << " before resetting meters: ";
         for (auto const& [meter_type, meter] : object->Meters())
             TraceLogger(effects) << "    meter: " << meter_type << "  value: " << meter.Current();
         object->ResetTargetMaxUnpairedMeters();
         object->ResetPairedActiveMeters();
-        TraceLogger(effects) << "object " << object->Name() << " (" << object->ID() << ") after resetting meters: ";
+        TraceLogger(effects) << object->TypeNameAndID() << " after resetting meters: ";
         for (auto const& [meter_type, meter] : object->Meters())
             TraceLogger(effects) << "    meter: " << meter_type << "  value: " << meter.Current();
     }
@@ -876,7 +876,7 @@ void Universe::InitMeterEstimatesAndDiscrepancies(ScriptingContext& context) {
         start_map.reserve(obj->Meters().size());
 
         if (!discrep_map.empty())
-            TraceLogger(effects) << "For " << obj->Name() << "(" << object_id << ") initial accounting map size: "
+            TraceLogger(effects) << "For " << obj->TypeNameAndID() << "  initial accounting map size: "
                                  << account_map.size() << "  discrep map size: " << discrep_map.size()
                                  << "  and starting meters map size: " << start_map.size();
 

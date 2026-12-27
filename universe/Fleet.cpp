@@ -408,18 +408,18 @@ std::vector<MovePathNode> Fleet::MovePath(const std::vector<int>& route, bool fl
                 }
             }
             if (flag_blockades && !clear_exit) {
-                TraceLogger() << "Fleet::MovePath checking blockades at system " << cur_system->Name()
-                              << " (" << cur_system->ID() << ") for fleet " << this->Name()
+                TraceLogger() << "Fleet::MovePath checking blockades at " << cur_system->TypeNameAndID()
+                              << " for " << this->TypeNameAndID()
                               << " travelling to system " << (*route_it);
                 if (cur_system && next_system && BlockadedAtSystem(cur_system->ID(), next_system->ID(), context))
                 {
                     // blockade debug logging
-                    TraceLogger() << "Fleet::MovePath finds system " << cur_system->Name() << " (" << cur_system->ID()
-                                  << ") blockaded for fleet " << this->Name();
+                    TraceLogger() << "Fleet::MovePath finds system " << cur_system->TypeNameAndID()
+                                  << " blockaded for " << this->TypeNameAndID();
                     blockaded_here = true;
                 } else {
-                    TraceLogger() << "Fleet::MovePath finds system " << cur_system->Name() << " (" << cur_system->ID()
-                                  << ") NOT blockaded for fleet " << this->Name();
+                    TraceLogger() << "Fleet::MovePath finds " << cur_system->TypeNameAndID()
+                                  << " NOT blockaded for " << this->TypeNameAndID();
                 }
             }
 
@@ -450,7 +450,7 @@ std::vector<MovePathNode> Fleet::MovePath(const std::vector<int>& route, bool fl
         }
 
         // blockade debug logging
-        TraceLogger() << "Fleet::MovePath for fleet " << this->Name() << " id " << this->ID()
+        TraceLogger() << "Fleet::MovePath for " << this->TypeNameAndID()
                       << " adding node at sysID " << (cur_system ? cur_system->ID() : INVALID_OBJECT_ID)
                       << " " << (blockaded_here ? "(blockade here)" : "")
                       << "  " << (past_blockade ? "(past blockade)" : "")
@@ -493,7 +493,7 @@ std::vector<MovePathNode> Fleet::MovePath(const std::vector<int>& route, bool fl
                         (prev_system ? prev_system->ID() : INVALID_OBJECT_ID),
                         (next_system ? next_system->ID() : INVALID_OBJECT_ID),
                         blockaded_at_current_location, past_blockade);
-    TraceLogger() << "Fleet::MovePath for fleet " << this->Name() << "(" << this->ID() << ") is complete";
+    TraceLogger() << "Fleet::MovePath for " << this->TypeNameAndID() << " is complete";
 
     return retval;
 }
@@ -833,8 +833,7 @@ namespace {
                 ss.reserve(fleet->TravelRoute().size() * 32); // guesstimate
                 for (auto sys_id : fleet->TravelRoute()) {
                     if (auto sys = objects.getRaw<const System>(sys_id))
-                        ss.append("  ").append(sys->Name()).append(" (")
-                        .append(std::to_string(sys_id)).append(")");
+                        ss.append("  ").append(sys->TypeNameAndID());
                     else
                         ss.append("  (?) (").append(std::to_string(sys_id)).append(")");
                 }
@@ -846,8 +845,7 @@ namespace {
                 ss.reserve(move_path.size() * 32); // guesstimate
                 for (const auto& node : move_path) {
                     if (auto sys = objects.getRaw<const System>(node.object_id))
-                        ss.append("  ").append(sys->Name()).append(" (")
-                        .append(std::to_string(node.object_id)).append(")");
+                        ss.append("  ").append(sys->TypeNameAndID());
                     else
                         ss.append("  (-)");
                 }
@@ -866,11 +864,10 @@ void Fleet::MoveAlongPath(ScriptingContext& context, const std::vector<MovePathN
     {
         m_arrived_this_turn = false;
         m_next_system = m_prev_system = INVALID_OBJECT_ID;
-        DebugLogger() << "Fleet " << Name() << " (" << ID() << ") movement blockaded at "
+        DebugLogger() << this->TypeNameAndID() << " movement blockaded at "
                       << [&context](int sys_id) {
                             const auto* sys = context.ContextObjects().getRaw<const System>(sys_id);
-                            const auto id_as_string = std::to_string(sys_id);
-                            return (sys ? sys->Name() : "") + " (" + id_as_string + ")";
+                            return (sys ? sys->TypeNameAndID() : "");
                          }(SystemID());
         return;
     }

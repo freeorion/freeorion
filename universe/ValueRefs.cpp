@@ -701,9 +701,7 @@ ErrorLogger() << "Variable<" #T ">::Eval unrecognized object "                  
                  "property: "                                                                  \
               << TraceReference(GetPropertyAsString(), m_container_type, m_ref_type, context); \
 if (context.source)                                                                            \
-    ErrorLogger() << "source: " << context.source->ObjectType() << " "                         \
-                  << context.source->ID() << " ( "                                             \
-                  << context.source->Name() << " ) ";                                          \
+    ErrorLogger() << "source: " << context.source->TypeNameAndID();                            \
 else                                                                                           \
     ErrorLogger() << "source (none)";
 

@@ -3131,10 +3131,8 @@ namespace {
 
         name = obj->PublicName(app.EmpireID(), app.GetContext().ContextUniverse());
         general_type = GeneralTypeOfObject(obj->ObjectType());
-        if (general_type.empty()) {
-            ErrorLogger() << "EncyclopediaDetailPanel::Refresh couldn't interpret object: " << obj->Name()
-                          << " (" << object_id << ")";
-        }
+        if (general_type.empty())
+            ErrorLogger() << "EncyclopediaDetailPanel::Refresh couldn't interpret: " << obj->TypeNameAndID();
     }
 
     std::vector<std::string_view> ReportedSpeciesForPlanet(Planet& planet) {

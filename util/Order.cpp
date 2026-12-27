@@ -1090,8 +1090,8 @@ void InvadeOrder::ExecuteImpl(ScriptingContext& context) const {
     auto planet = objects.get<Planet>(m_planet);
 
     // note: multiple ships, from same or different empires, can invade the same planet on the same turn
-    DebugLogger() << "InvadeOrder::ExecuteImpl set for ship " << m_ship << " "
-                  << ship->Name() << " to invade planet " << m_planet << " " << planet->Name();
+    DebugLogger() << "InvadeOrder::ExecuteImpl set for " << ship->TypeNameAndID() 
+                  << " to invade " << planet->TypeNameAndID();
     planet->SetIsAboutToBeInvaded(true);
     ship->SetInvadePlanet(m_planet);
 
@@ -1203,12 +1203,19 @@ void BombardOrder::ExecuteImpl(ScriptingContext& context) const {
 
     ObjectMap& objects{context.ContextObjects()};
     auto ship = objects.get<Ship>(m_ship);
+    if (!ship) {
+        ErrorLogger() << "BombardOrder missing ship with id: " << m_ship;
+        return;
+    }
     auto planet = objects.get<Planet>(m_planet);
+    if (!planet) {
+        ErrorLogger() << "BombardOrder missing planet with id: " << m_planet;
+        return;
+    }
 
     // note: multiple ships, from same or different empires, can bombard the same planet on the same turn
-    DebugLogger() << "BombardOrder::ExecuteImpl set for ship " << m_ship << " "
-                  << ship->Name() << " to bombard planet " << m_planet << " "
-                  << planet->Name();
+    DebugLogger() << "BombardOrder::ExecuteImpl set for " << ship->TypeNameAndID()
+                  << " to bombard " << planet->TypeNameAndID();
     planet->SetIsAboutToBeBombarded(true);
     ship->SetBombardPlanet(m_planet);
 
@@ -1257,7 +1264,7 @@ std::string StopBombardOrder::Dump() const
 { return boost::io::str(FlexibleFormat(UserString("ORDER_STOP_BOMBARD")) % m_planet % m_ship) + ExecutedTag(this); }
 
 bool StopBombardOrder::Check(int empire_id, int ship_id, int planet_id,
-                         const ScriptingContext& context)
+                             const ScriptingContext& context)
 {
     const Universe& universe = context.ContextUniverse();
     const ObjectMap& objects = context.ContextObjects();
@@ -1282,38 +1289,28 @@ bool StopBombardOrder::Check(int empire_id, int ship_id, int planet_id,
     }
 
     auto planet = objects.get<Planet>(planet_id);
-    if (!planet) {
+    if (!planet)
         WarnLogger() << "StopBombardOrder::ExecuteImpl couldn't get planet with id " << planet_id;
-    }
-    if (planet->OwnedBy(empire_id)) {
+    if (planet->OwnedBy(empire_id))
         WarnLogger() << "StopBombardOrder::ExecuteImpl given planet that is already owned by the order-issuing empire";
-    }
-    if (!planet->Unowned() && context.ContextDiploStatus(planet->Owner(), empire_id) != DiplomaticStatus::DIPLO_WAR) {
+    if (!planet->Unowned() && context.ContextDiploStatus(planet->Owner(), empire_id) != DiplomaticStatus::DIPLO_WAR)
         WarnLogger() << "StopBombardOrder::ExecuteImpl given planet owned by an empire not at war with order-issuing empire";
-    }
-    if (universe.GetObjectVisibilityByEmpire(planet_id, empire_id) < Visibility::VIS_BASIC_VISIBILITY) {
+    if (universe.GetObjectVisibilityByEmpire(planet_id, empire_id) < Visibility::VIS_BASIC_VISIBILITY)
         WarnLogger() << "StopBombardOrder::ExecuteImpl given planet that empire reportedly has insufficient visibility of";
-    }
 
     int ship_system_id = ship->SystemID();
-    if (ship_system_id == INVALID_OBJECT_ID) {
+    if (ship_system_id == INVALID_OBJECT_ID)
         WarnLogger() << "StopBombardOrder::ExecuteImpl given id of ship not in a system";
-    }
     int planet_system_id = planet->SystemID();
-    if (ship_system_id != planet_system_id) {
+    if (ship_system_id != planet_system_id)
         WarnLogger() << "StopBombardOrder::ExecuteImpl given ids of ship and planet not in the same system";
-    }
     int bombarded_planet_id = ship->OrderedBombardPlanet();
-    if (bombarded_planet_id == INVALID_OBJECT_ID) {
+    if (bombarded_planet_id == INVALID_OBJECT_ID)
         ErrorLogger() << "StopBombardOrder::ExecuteImpl given id of ship which is not (yet?) ordered to bombard. Proceed anyway";
-        //return false;
-    }
-    if (bombarded_planet_id != planet_id) {
+    if (bombarded_planet_id != planet_id)
         ErrorLogger() << "StopBombardOrder::ExecuteImpl to stop bombardment of planet " << planet_id
                       << " was given id of ship which is ordered to bombard different planet " << bombarded_planet_id
                       << ". Proceed anyway";
-        //return false;
-    }
 
     return true;
 }
@@ -1325,13 +1322,20 @@ void StopBombardOrder::ExecuteImpl(ScriptingContext& context) const {
         return;
 
     ObjectMap& objects{context.ContextObjects()};
-    auto ship = objects.get<Ship>(m_ship);
     auto planet = objects.get<Planet>(m_planet);
+    if (!planet) {
+        ErrorLogger() << "StopBombardOrder::UndoImpl couldn't get planet with id " << m_planet;
+        return;
+    }
+    auto ship = objects.get<Ship>(m_ship);
+    if (!ship) {
+        ErrorLogger() << "StopBombardOrder::UndoImpl couldn't get ship with id " << m_ship;
+        return;
+    }
 
     // note: multiple ships, from same or different empires, can bombard the same planet on the same turn
-    DebugLogger() << "StopBombardOrder::ExecuteImpl set for ship " << m_ship << " "
-                  << ship->Name() << " to stop bombarding planet " << m_planet << " "
-                  << planet->Name();
+    DebugLogger() << "StopBombardOrder::ExecuteImpl set for " << ship->TypeNameAndID()
+                  << " to stop bombarding " << planet->TypeNameAndID();
     //planet->SetIsAboutToBeBombarded(false); // probably someone else is bombarding
     ship->ClearBombardPlanet();
 
