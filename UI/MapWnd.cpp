@@ -2469,19 +2469,10 @@ void MapWnd::RenderMovementLineETAIndicators(const MapWnd::MovementLineData& mov
 namespace {
     constexpr GG::Pt BORDER_INSET{GG::X1, GG::Y1};
 
-    // Reimplementation of the boost::hash_range function, embedding
-    // boost::hash_combine and using std::hash instead of boost::hash
-    struct hash_clr {
-        std::size_t operator()(const GG::Clr clr) const noexcept {
-            static constexpr std::hash<uint32_t> hasher;
-            return hasher(uint32_t(clr));
-        }
-    };
-
     auto GetFleetFutureTurnDetectionRangeCircles(const ScriptingContext& context,
                                                  const std::set<int>& fleet_ids)
     {
-        std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>, hash_clr> retval;
+        std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>> retval;
 
         for (const auto* fleet : context.ContextObjects().findRaw<Fleet>(fleet_ids)) {
             float fleet_detection_range = 0.0f;
@@ -4118,7 +4109,7 @@ void MapWnd::InitVisibilityRadiiRenderingBuffers() {
     //auto empire_position_max_detection_ranges = universe.GetEmpiresPositionNextTurnFleetDetectionRanges(context);
 
 
-    std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>, hash_clr> circles;
+    std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>> circles;
 
 
     for (const auto& [empire_id, detection_circles] : empire_position_max_detection_ranges) {
