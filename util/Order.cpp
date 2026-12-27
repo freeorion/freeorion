@@ -916,7 +916,7 @@ bool ColonizeOrder::Check(int empire_id, int ship_id, int planet_id, const Scrip
         planet->EnvironmentForSpecies(context.species, ship->SpeciesName()) < PlanetEnvironment::PE_HOSTILE)
     {
         ErrorLogger() << "ColonizeOrder::Check() : nonzero colonist capacity, " << colonist_capacity
-                      << ", and planet " << planet->Name() << " of type, " << planet->Type() << ", that ship's species, "
+                      << ", and " << planet->TypeNameAndID() << " of type, " << planet->Type() << ", that ship's species, "
                       << ship->SpeciesName() << ", can't colonize";
         return false;
     }

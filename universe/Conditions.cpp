@@ -8516,8 +8516,10 @@ namespace {
 
         const auto lanes_close = [=](const UniverseObject* pos2) {
             const auto rv = LanesClose(system, pos1, pos2, max_dotprod);
-            TraceLogger(conditions) << "lanes from " << system->Name() << " to " << pos1->Name()
-                                    << " and " << pos2->Name() << " have dotprod: " << rv.second
+            TraceLogger(conditions) << "lanes from " << system->TypeNameAndID()
+                                    << " to " << pos1->TypeNameAndID()
+                                    << " and " << pos2->TypeNameAndID()
+                                    << " have dotprod: " << rv.second
                                     << (rv.first ? " (close)" : " (not close)");
             return rv.first;
         };
@@ -8531,7 +8533,8 @@ namespace {
     {
         if (!obj1 || !obj2)
             return false;
-        TraceLogger(conditions) << " !! Checking if a lane from " << obj1->Name() << " to " << obj2->Name()
+        TraceLogger(conditions) << " !! Checking if a lane from " << obj1->TypeNameAndID()
+                                << " to " << obj2->TypeNameAndID()
                                 << " would be angularly close to any lane from their locations";
         const System* sys1 = ObjectToSystem(obj1, objects);
         const System* sys2 = ObjectToSystem(obj2, objects);
@@ -10916,7 +10919,7 @@ void And::Eval(const ScriptingContext& parent_context, ObjectSet& matches,
         std::string ss;
         ss.reserve(objs.size() * 20); // guesstimate
         for (const auto* obj : objs)
-            ss.append(obj->Name()).append(" (").append(std::to_string(obj->ID())).append(")  ");
+            ss.append(obj->TypeNameAndID()).append("  ");
         return ss;
     };
 

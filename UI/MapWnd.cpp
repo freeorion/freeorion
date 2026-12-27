@@ -4933,7 +4933,7 @@ namespace {
             if (auto system = objects.get<System>(fleet->SystemID()))
                 return system;
             ErrorLogger() << "Couldn't get system with id " << fleet->SystemID()
-                          << " of a departing fleet named " << fleet->Name();
+                          << " of a departing " << fleet->TypeNameAndID();
         }
         return nullptr;
     }
@@ -7471,7 +7471,7 @@ namespace {
         // decrease priority of system if previously viewed but not yet explored
         if (!destination->Name().empty()) {
             route_length *= GetOptionsDB().Get<float>("ui.fleet.explore.system.known.multiplier");
-            TraceLogger() << "Deferred priority for system " << destination->Name() << " (" << destination->ID() << ")";
+            TraceLogger() << "Deferred priority for " << destination->TypeNameAndID();
         }
 
         return std::pair{route_length, std::pair{fleet->ID(), std::move(route_ids)}};

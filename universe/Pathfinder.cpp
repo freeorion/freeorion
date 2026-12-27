@@ -817,8 +817,8 @@ namespace {
 
         if (objects.getRaw<System>(obj->SystemID())) {
             if (trace_log) {
-                TraceLogger() << "GeneralizedLocation of " << obj->Name() << " (" << obj->ID()
-                              << ") is system id: " << obj->SystemID();
+                TraceLogger() << "GeneralizedLocation of " << obj->TypeNameAndID()
+                              << " is system id: " << obj->SystemID();
             }
             return obj->SystemID();
         }
@@ -826,13 +826,13 @@ namespace {
         if (auto fleet = FleetFromObject(obj, objects)) {
             auto fleet_sys_pair = std::pair(fleet->PreviousSystemID(), fleet->NextSystemID());
             if (fleet_sys_pair.first == INVALID_OBJECT_ID || fleet_sys_pair.second == INVALID_OBJECT_ID) {
-                ErrorLogger() << "GeneralizedLocation of " << obj->Name() << " (" << obj->ID()
-                              << ") is between " << fleet_sys_pair.first << " and " << fleet_sys_pair.second;
+                ErrorLogger() << "GeneralizedLocation of " << obj->TypeNameAndID() 
+                              << " is between " << fleet_sys_pair.first << " and " << fleet_sys_pair.second;
                 return nullptr;
             }
             if (trace_log) {
-                TraceLogger() << "GeneralizedLocation of " << obj->Name() << " (" << obj->ID()
-                              << ") is between " << fleet_sys_pair.first << " and " << fleet_sys_pair.second;
+                TraceLogger() << "GeneralizedLocation of " << obj->TypeNameAndID() 
+                              << " is between " << fleet_sys_pair.first << " and " << fleet_sys_pair.second;
             }
             return fleet_sys_pair;
         }
@@ -844,7 +844,7 @@ namespace {
         if (obj->ID() == TEMPORARY_OBJECT_ID)
             return nullptr;
 
-        ErrorLogger() << "GeneralizedLocationType unable to locate " << obj->Name() << "(" << obj->ID() << ")";
+        ErrorLogger() << "GeneralizedLocationType unable to locate " << obj->TypeNameAndID();
         return nullptr;
     }
 

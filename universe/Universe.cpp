@@ -1085,7 +1085,7 @@ void Universe::UpdateMeterEstimatesImpl(const std::vector<int>& objects_vec,
                 if (!meter)
                     continue;
 
-                TraceLogger(effects) << "object " << obj->Name() << "(" << obj->ID() << ") has meter " << type
+                TraceLogger(effects) << obj->TypeNameAndID() << " has meter " << type
                                      << ": discrepancy: " << discrepancy << " and : " << meter->Dump().data();
 
                 meter->AddToCurrent(discrepancy);

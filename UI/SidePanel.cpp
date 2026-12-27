@@ -2361,8 +2361,8 @@ void SidePanel::PlanetPanel::Refresh(ScriptingContext& context_in, int empire_id
             }
             else {
                 visibility_info += "  " + UserString("PL_NEVER_SEEN");
-                ErrorLogger() << "Empire " << empire_id << " knows about planet " << planet->Name() <<
-                                 " (id: " << m_planet_id << ") without having seen it before!";
+                ErrorLogger() << "Empire " << empire_id << " knows about " << planet->TypeNameAndID() 
+                              << " without having seen it before!";
             }
 
             auto system = objects.get<const System>(planet->SystemID());
@@ -3102,7 +3102,8 @@ void SidePanel::PlanetPanelContainer::SetPlanets(
         int system_id = planet->SystemID();
         const auto* system = objects.getRaw<const System>(system_id);
         if (!system) {
-            ErrorLogger() << "PlanetPanelContainer::SetPlanets couldn't find system of planet" << planet->Name();
+            ErrorLogger() << "PlanetPanelContainer::SetPlanets couldn't find system with id " << system_id
+                          << " of " << planet->TypeNameAndID();
             continue;
         }
         orbits_planets.emplace(system->OrbitOfPlanet(planet->ID()), planet->ID());

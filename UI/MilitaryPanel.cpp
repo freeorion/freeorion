@@ -109,7 +109,7 @@ void MilitaryPanel::Update(const ObjectMap& objects) {
         const auto* meter = obj->GetMeter(meter_type);
         if (!meter) {
             ErrorLogger() << "MilitaryPanel couldn't get " << to_string(meter_type)
-                          << " meter from " << obj->Name() << " (" << obj->ID() << ")";
+                          << " meter from " << obj->TypeNameAndID();
             continue;
         }
 

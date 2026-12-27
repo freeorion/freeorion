@@ -150,7 +150,7 @@ void CombatInfo::InitializeObjectVisibility() {
         for (const System* obj : objects.allRaw<const System>() | range_filter(not_null)) {
             // systems always visible to empires with objects in them
             empire_vis.Set(obj->ID(), Visibility::VIS_PARTIAL_VISIBILITY);
-            DebugLogger(combat) << "   System " << obj->Name() << " always visible";
+            DebugLogger(combat) << "   " << obj->TypeNameAndID() << " always visible";
         }
 
         // planets always at least basically visible to empires with objects in the system
@@ -158,7 +158,7 @@ void CombatInfo::InitializeObjectVisibility() {
             const auto old_vis = empire_vis.Get(obj->ID());
             const auto new_vis = empire_vis.SetOrIncrease(obj->ID(), Visibility::VIS_BASIC_VISIBILITY);
 
-            DebugLogger(combat) << "   Planet " << obj->Name() << " " <<
+            DebugLogger(combat) << "   " << obj->TypeNameAndID() << " " <<
                 ((new_vis == old_vis) ? (std::string{to_string(old_vis)}.append(" from universe state")) : " has default basic visibility");
         }
 
@@ -171,12 +171,12 @@ void CombatInfo::InitializeObjectVisibility() {
                 const auto* fleet = objects.getRaw<const Fleet>(obj->FleetID());
                 if (fleet && fleet->Aggressive()) {
                     empire_vis.Set(obj->ID(), Visibility::VIS_PARTIAL_VISIBILITY);
-                    DebugLogger(combat) << "   Ship " << obj->Name() << " partially visible due to aggressive fleet rule";
+                    DebugLogger(combat) << "   " << obj->TypeNameAndID() << " partially visible due to aggressive fleet rule";
                     continue;
                 }
             }
 
-            DebugLogger(combat) << "   Ship " << obj->Name() << " initially " <<
+            DebugLogger(combat) << "   " << obj->TypeNameAndID() << " initially " <<
                 ((old_vis >= Visibility::VIS_BASIC_VISIBILITY) ? (std::string{to_string(old_vis)}.append(" from universe state")) : " hidden");
         }
     }
@@ -372,9 +372,9 @@ namespace {
         Meter* target_shield = target->UniverseObject::GetMeter(MeterType::METER_SHIELD);
         float shield = (target_shield ? target_shield->Current() : 0.0f);
 
-        DebugLogger() << "AttackShipShip: attacker: " << attacker->Name()
+        DebugLogger() << "AttackShipShip: attacker: " << attacker->TypeNameAndID()
                       << "  weapon: " << weapon.ship_part_name << " power: " << power
-                      << "  target: " << target->Name() << " shield: " << target_shield->Current()
+                      << "  target: " << target->TypeNameAndID() << " shield: " << target_shield->Current()
                       << " structure: " << target_structure->Current();
 
         float damage = std::max(0.0f, power - shield);
@@ -383,8 +383,7 @@ namespace {
             target_structure->AddToCurrent(-damage);
             damaged_object_ids.insert(target->ID());
             DebugLogger(combat) << "COMBAT: " + attacker->TypeNameAndID()
-                                << " does " << damage << " damage to "
-                                << target->TypeNameAndID();
+                                << " does " << damage << " damage to " << target->TypeNameAndID();
         }
 
         combat_event.AddEvent(target->ID(), target->Owner(), weapon.ship_part_name,
@@ -426,8 +425,8 @@ namespace {
             return;
         }
 
-        DebugLogger(combat) << "AttackShipPlanet: attacker: " << attacker->Name() << " power: " << power
-                            << "\ntarget: " << target->Name() << " shield: " << target_shield->Current()
+        DebugLogger(combat) << "AttackShipPlanet: attacker: " << attacker->TypeNameAndID() << " power: " << power
+                            << "\ntarget: " << target->TypeNameAndID() << " shield: " << target_shield->Current()
                             << " defense: " << target_defense->Current() << " infra: " << target_construction->Current();
 
         // damage shields, limited by shield current value and damage amount.
@@ -693,8 +692,8 @@ namespace {
             return;
         }
 
-        DebugLogger(combat) << "AttackFighterPlanet: attacker: " << attacker->Name() << " power: " << power
-                            << "\ntarget: " << target->Name() << " shield: " << target_shield->Current()
+        DebugLogger(combat) << "AttackFighterPlanet: attacker: " << attacker->TypeNameAndID() << " power: " << power
+                            << "\ntarget: " << target->TypeNameAndID() << " shield: " << target_shield->Current()
                             << " defense: " << target_defense->Current() << " infra: " << target_construction->Current();
 
         // damage shields, limited by shield current value and damage amount.

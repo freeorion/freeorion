@@ -2251,7 +2251,7 @@ namespace {
             static constexpr auto is_obstructive = [](const Fleet* fleet) noexcept -> bool
             { return fleet && fleet->Aggression() == FleetAggression::FLEET_OBSTRUCTIVE; };
 
-            DebugLogger(combat) << "CombatConditionsInSystem() for system (" << system_id << ") " << system->Name();
+            DebugLogger(combat) << "CombatConditionsInSystem() for " << system->TypeNameAndID();
             DebugLogger(combat) << "   fleets here: " << [&fleets]() {
                 std::string retval;
                 for (auto& f : fleets) {
@@ -2375,7 +2375,7 @@ namespace {
             return {}; // no such system
 
         TraceLogger(combat) << "\t** GetObjsVisibleToEmpire<" << typeid(FleetOrPlanet).name()
-                            << "> " << empire_id << " at system " << system->Name();
+                            << "> " << empire_id << " at " << system->TypeNameAndID();
 
         // check visibility of object by empire/neutrals
         const auto is_visible_to_empire = [&context, &override_vis_ids, empire_id](const auto* obj) {
@@ -2534,7 +2534,7 @@ namespace {
                     at_war_with_empire_ids.contains(visible_planet_empire_id))
                 {
                     DebugLogger(combat) << "   Aggressive fleet empire " << aggressive_empire_id
-                                        << " sees at war target planet " << planet->Name()
+                                        << " sees at war target " << planet->TypeNameAndID()
                                         << " (owner: " << visible_planet_empire_id << ")";
                     return true;  // an aggressive empire can see a planet onwned by an empire it is at war with
                 }
@@ -3235,7 +3235,7 @@ namespace {
                     continue;   // if troops all belong to planet owner, not a combat.
 
             } else {
-                DebugLogger() << "Ground combat troops on " << planet->Name() << " :";
+                DebugLogger() << "Ground combat troops on " << planet->TypeNameAndID() << " :";
                 for (const auto& [empire_with_troops_id, empire_troop_level] : empires_troops)
                     DebugLogger() << " ... empire: " << empire_with_troops_id << " : " << empire_troop_level;
                 Planet::ResolveGroundCombat(empires_troops, empires.GetDiplomaticStatuses());
@@ -3899,15 +3899,13 @@ namespace {
         if (move_path.empty())
             return;
 
-        DebugLogger() << "Fleet " << fleet->Name() << " (" << fleet->ID()
-                      << ")  route:" << [&]()
+        DebugLogger() << fleet->TypeNameAndID() << "  route:" << [&]()
             {
                 std::string ss;
                 ss.reserve(fleet->TravelRoute().size() * 32); // guesstimate
                 for (auto sys_id : fleet->TravelRoute()) {
                     if (auto sys = objects.getRaw<const System>(sys_id))
-                        ss.append("  ").append(sys->Name()).append(" (")
-                        .append(std::to_string(sys_id)).append(")");
+                        ss.append("  ").append(sys->TypeNameAndID());
                     else
                         ss.append("  (?) (").append(std::to_string(sys_id)).append(")");
                 }
@@ -3919,8 +3917,7 @@ namespace {
                 ss.reserve(move_path.size() * 32); // guesstimate
                 for (const auto& node : move_path) {
                     if (auto sys = objects.getRaw<const System>(node.object_id))
-                        ss.append("  ").append(sys->Name()).append(" (")
-                        .append(std::to_string(node.object_id)).append(")");
+                        ss.append("  ").append(sys->TypeNameAndID());
                     else
                         ss.append("  (-)");
                 }
@@ -3932,11 +3929,11 @@ namespace {
                        int last_sys_id, const ScriptingContext& context)
     {
         const System* sys = context.ContextObjects().getRaw<const System>(last_sys_id);
-        DebugLogger() << "Truncated fleet " << fleet->Name() << " (" << fleet->ID()
-                      << ") route from: " << to_string(old_route)
-                      << " to end at last reachable system: "
-                      << (sys ? sys->Name() : "(Unknown system)") << " (" << last_sys_id << ")"
-                      << " :" << to_string(fleet->TravelRoute());
+        DebugLogger() << "Truncated " << fleet->TypeNameAndID()
+                      << " route from: " << to_string(old_route)
+                      << " to end at last reachable : "
+                      << (sys ? sys->TypeNameAndID() : ("(Unknown system id: " + std::to_string(last_sys_id)))
+                      << " : " << to_string(fleet->TravelRoute());
     }
 
     void GenerateSitrepsForBlockades(const auto& fleet_owner_and_blockading_fleets,
