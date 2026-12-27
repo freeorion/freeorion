@@ -159,7 +159,7 @@ int Fleet::MaxShipAgeInTurns(const ObjectMap& objects, int current_turn) const {
 
 namespace {
     static constexpr auto name_and_id = [](const UniverseObjectCXBase* obj) -> std::string
-    { return obj ? (obj->Name() + " (" + std::to_string(obj->ID()) + ")") : (std::string{"(none)"}); };
+    { return obj ? obj->NameAndID() : std::string{"(none)"}; };
 }
 
 std::vector<MovePathNode> Fleet::MovePath(bool flag_blockades, const ScriptingContext& context) const

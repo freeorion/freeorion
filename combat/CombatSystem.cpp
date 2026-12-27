@@ -382,13 +382,13 @@ namespace {
         if (damage > 0.0f) {
             target_structure->AddToCurrent(-damage);
             damaged_object_ids.insert(target->ID());
-            DebugLogger(combat) << "COMBAT: Ship " << attacker->Name() << " ("
-                                << attacker->ID() << ") does " << damage << " damage to Ship "
-                                << target->Name() << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " + attacker->TypeNameAndID()
+                                << " does " << damage << " damage to "
+                                << target->TypeNameAndID();
         }
 
         combat_event.AddEvent(target->ID(), target->Owner(), weapon.ship_part_name,
-                               power, shield, damage);
+                              power, shield, damage);
 
         attacker->SetLastTurnActiveInCombat(combat_info.turn);
         target->SetLastTurnActiveInCombat(combat_info.turn);
@@ -448,21 +448,18 @@ namespace {
 
         if (shield_damage >= 0) {
             target_shield->AddToCurrent(-shield_damage);
-            DebugLogger(combat) << "COMBAT: Ship " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << shield_damage << " shield damage to Planet " << target->Name() << " ("
-                                << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << shield_damage << " shield damage to " << target->TypeNameAndID();
         }
         if (defense_damage >= 0) {
             target_defense->AddToCurrent(-defense_damage);
-            DebugLogger(combat) << "COMBAT: Ship " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << defense_damage << " defense damage to Planet " << target->Name() << " ("
-                                << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << defense_damage << " defense damage to " << target->TypeNameAndID();
         }
         if (construction_damage >= 0) {
             target_construction->AddToCurrent(-construction_damage);
-            DebugLogger(combat) << "COMBAT: Ship " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << construction_damage << " instrastructure damage to Planet " << target->Name()
-                                << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << construction_damage << " instrastructure damage to " << target->TypeNameAndID();
         }
 
         //TODO report the planet damage details more clearly
@@ -482,9 +479,9 @@ namespace {
 
         if (power > 0.0f) {
             // any damage is enough to kill any fighter
-            DebugLogger(combat) << "COMBAT: " << attacker->Name() << " of empire " << attacker->Owner()
-                                << " (" << attacker->ID() << ") does " << power
-                                << " damage to " << target->Name() << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID()
+                                << " of empire " << attacker->Owner()
+                                << " does " << power << " damage to " << target->TypeNameAndID();
             target->SetDestroyed();
         }
         combat_event.AddEvent(target->ID(), target->Owner(), weapon.ship_part_name,
@@ -514,8 +511,8 @@ namespace {
         Meter* target_shield = target->UniverseObject::GetMeter(MeterType::METER_SHIELD);
         float shield = (target_shield ? target_shield->Current() : 0.0f);
 
-        DebugLogger(combat) << "AttackPlanetShip: attacker: " << attacker->Name() << " power: " << power
-                            << "  target: " << target->Name() << " shield: " << target_shield->Current()
+        DebugLogger(combat) << "AttackPlanetShip: attacker: " << attacker->TypeNameAndID() << " power: " << power
+                            << "  target: " << target->TypeNameAndID() << " shield: " << target_shield->Current()
                             << " structure: " << target_structure->Current();
 
         float damage = std::max(0.0f, power - shield);
@@ -523,9 +520,8 @@ namespace {
         if (damage > 0.0f) {
             target_structure->AddToCurrent(-damage);
             damaged_object_ids.insert(target->ID());
-            DebugLogger(combat) << "COMBAT: Planet " << attacker->Name() << " (" << attacker->ID()
-                                << ") does " << damage << " damage to Ship " << target->Name() << " ("
-                                << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does " << damage
+                                << " damage to " << target->TypeNameAndID();
         }
 
         combat_event.AddEvent(target->ID(), target->Owner(), weapon.ship_part_name,
@@ -563,8 +559,8 @@ namespace {
             return;
         }
 
-        DebugLogger(combat) << "AttackPlanetPlanet: attacker: " << attacker->Name() << " power: " << power
-                            << "\ntarget: " << target->Name() << " shield: " << target_shield->Current()
+        DebugLogger(combat) << "AttackPlanetPlanet: attacker: " << attacker->TypeNameAndID() << " power: " << power
+                            << "\ntarget: " << target->TypeNameAndID() << " shield: " << target_shield->Current()
                             << " defense: " << target_defense->Current() << " infra: " << target_construction->Current();
 
         // damage shields, limited by shield current value and damage amount.
@@ -585,21 +581,18 @@ namespace {
 
         if (shield_damage >= 0) {
             target_shield->AddToCurrent(-shield_damage);
-            DebugLogger(combat) << "COMBAT: Planet " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << shield_damage << " shield damage to Planet " << target->Name() << " ("
-                                << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << shield_damage << " shield damage to " << target->TypeNameAndID();
         }
         if (defense_damage >= 0) {
             target_defense->AddToCurrent(-defense_damage);
-            DebugLogger(combat) << "COMBAT: Planet " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << defense_damage << " defense damage to Planet " << target->Name() << " ("
-                                << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << defense_damage << " defense damage to " << target->TypeNameAndID();
         }
         if (construction_damage >= 0) {
             target_construction->AddToCurrent(-construction_damage);
-            DebugLogger(combat) << "COMBAT: Planet " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << construction_damage << " instrastructure damage to Planet " << target->Name()
-                                << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << construction_damage << " instrastructure damage to " << target->TypeNameAndID();
         }
 
         //TODO report the planet damage details more clearly
@@ -624,9 +617,8 @@ namespace {
 
         if (power > 0.0f) {
             // any damage is enough to destroy any fighter
-            DebugLogger(combat) << "COMBAT: " << attacker->Name() << " of empire " << attacker->Owner()
-                                << " (" << attacker->ID() << ") does " << power
-                                << " damage to " << target->Name() << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " of empire " << attacker->Owner()
+                                << " does " << power << " damage to " << target->TypeNameAndID();
             target->SetDestroyed();
         }
 
@@ -653,8 +645,8 @@ namespace {
         //Meter* target_shield = target->UniverseObject::GetMeter(MeterType::METER_SHIELD);
         float shield = 0.0f; //(target_shield ? target_shield->Current() : 0.0f);
 
-        DebugLogger() << "AttackFighterShip: " << attacker->Name() << " of empire " << attacker->Owner()
-                      << " power: " << power << "  target: " << target->Name() //<< " shield: " << target_shield->Current()
+        DebugLogger() << "AttackFighterShip: " << attacker->TypeNameAndID() << " of empire " << attacker->Owner()
+                      << " power: " << power << "  target: " << target->TypeNameAndID() //<< " shield: " << target_shield->Current()
                       << " structure: " << target_structure->Current();
 
         float damage = std::max(0.0f, power - shield);
@@ -662,9 +654,8 @@ namespace {
         if (damage > 0.0f) {
             target_structure->AddToCurrent(-damage);
             damaged_object_ids.insert(target->ID());
-            DebugLogger(combat) << "COMBAT: " << attacker->Name() << " of empire " << attacker->Owner()
-                                << " (" << attacker->ID() << ") does " << damage
-                                << " damage to Ship " << target->Name() << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " of empire " << attacker->Owner()
+                                << " does " << damage << " damage to " << target->TypeNameAndID();
         }
 
         float pierced_shield_value(-1.0);
@@ -724,21 +715,18 @@ namespace {
 
         if (shield_damage >= 0) {
             target_shield->AddToCurrent(-shield_damage);
-            DebugLogger(combat) << "COMBAT: Ship " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << shield_damage << " shield damage to Planet " << target->Name() << " ("
-                                << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << shield_damage << " shield damage to " << target->TypeNameAndID();
         }
         if (defense_damage >= 0) {
             target_defense->AddToCurrent(-defense_damage);
-            DebugLogger(combat) << "COMBAT: Ship " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << defense_damage << " defense damage to Planet " << target->Name() << " ("
-                                << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << defense_damage << " defense damage to " << target->TypeNameAndID();
         }
         if (construction_damage >= 0) {
             target_construction->AddToCurrent(-construction_damage);
-            DebugLogger(combat) << "COMBAT: Ship " << attacker->Name() << " (" << attacker->ID() << ") does "
-                                << construction_damage << " instrastructure damage to Planet " << target->Name()
-                                << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " does "
+                                << construction_damage << " instrastructure damage to " << target->TypeNameAndID();
         }
 
         //TODO report the planet damage details more clearly
@@ -764,9 +752,8 @@ namespace {
 
         if (damage > 0.0f) {
             // any damage is enough to destroy any fighter
-            DebugLogger(combat) << "COMBAT: " << attacker->Name() << " of empire " << attacker->Owner()
-                                << " (" << attacker->ID() << ") does " << damage
-                                << " damage to " << target->Name() << " (" << target->ID() << ")";
+            DebugLogger(combat) << "COMBAT: " << attacker->TypeNameAndID() << " of empire " << attacker->Owner()
+                                << " does " << damage << " damage to " << target->TypeNameAndID();
             target->SetDestroyed();
         }
 
@@ -870,7 +857,7 @@ namespace {
                     for (int shot_count = 0; shot_count < shots; ++shot_count)
                         retval.emplace_back(part_class, part_name, part_attack, part_combat_targets);
                 } else {
-                    TraceLogger(combat) << "ShipWeaponsStrengths for ship " << ship->Name() << " (" << ship->ID() << ") "
+                    TraceLogger(combat) << "ShipWeaponsStrengths for " << ship->TypeNameAndID()
                                         << " direct weapon part " << part->Name() << " has no shots / zero attack, so is skipped";
                 }
 
@@ -882,8 +869,8 @@ namespace {
 
                     if (!part_combat_targets)
                         part_combat_targets = is_enemy_ship_or_fighter.get();
-                    TraceLogger(combat) << "ShipWeaponsStrengths for ship " << ship->Name() << " (" << ship->ID() << ") "
-                                        << "when launching fighters, part " << part->Name() << " with targeting condition: "
+                    TraceLogger(combat) << "ShipWeaponsStrengths for " << ship->TypeNameAndID()
+                                        << " when launching fighters, part " << part->Name() << " with targeting condition: "
                                         << part_combat_targets->Dump();
                     if (!fighter_combat_targets)
                         fighter_combat_targets = part_combat_targets;
@@ -904,7 +891,7 @@ namespace {
             for (auto& launch : part_fighter_launch_capacities) {
                 int to_launch = std::min(launch.second, available_fighters);
 
-                TraceLogger(combat) << "ShipWeaponsStrengths " << ship->Name() << " can launch " << to_launch
+                TraceLogger(combat) << "ShipWeaponsStrengths " << ship->NameAndID() << " can launch " << to_launch
                                     << " fighters named \"" << fighter_name << "\" from bay part " << launch.first;
                 if (fighter_combat_targets)
                     TraceLogger(combat) << " ... with targeting condition: " << fighter_combat_targets->Dump();
@@ -1113,7 +1100,7 @@ namespace {
                 if (fighter->Destroyed()) {
                     // remove destroyed fighter's ID from lists of valid attackers and targets
                     valid_attacker_object_ids.erase(target_id);
-                    DebugLogger(combat) << "Removed destroyed fighter id: " << fighter->ID() << " from attackers";
+                    DebugLogger(combat) << "Removed destroyed: " << fighter->TypeNameAndID() << " from attackers";
 
                     // Remove target from its empire's list of attackers
                     empire_infos[target->Owner()].attacker_ids.erase(target_id);
@@ -1123,7 +1110,7 @@ namespace {
 
             } else if (target->ObjectType() == UniverseObjectType::OBJ_SHIP) {
                 if (target->GetMeter(MeterType::METER_STRUCTURE)->Current() <= 0.0f) {
-                    DebugLogger(combat) << "!! Target Ship " << target_id << " is destroyed!";
+                    DebugLogger(combat) << "!! Target " << target->TypeNameAndID() << " is destroyed!";
                     // object id destroyed
                     combat_info.destroyed_object_ids.insert(target_id);
                     // all empires in battle know object was destroyed
@@ -1148,7 +1135,7 @@ namespace {
                 if (!ObjectCanAttack(target, ScriptingContext{combat_info}) &&
                     contains(valid_attacker_object_ids, target_id))
                 {
-                    DebugLogger(combat) << "!! Target Planet " << target_id << " knocked out, can no longer attack";
+                    DebugLogger(combat) << "!! Target " << target->TypeNameAndID() << " knocked out, can no longer attack";
                     // remove disabled planet's ID from lists of valid attackers
                     valid_attacker_object_ids.erase(target_id);
                 }
@@ -1163,11 +1150,11 @@ namespace {
                     // on the next turn, so check that it has been attacked
                     // before excluding it from any remaining battle
                     if (!contains(combat_info.damaged_object_ids, target_id)) {
-                        DebugLogger(combat) << "!! Planet " << target_id << " has not yet been attacked, "
+                        DebugLogger(combat) << "!! " << target->TypeNameAndID() << " has not yet been attacked, "
                                             << "so will not yet be removed from battle, despite being essentially incapacitated";
                         return false;
                     }
-                    DebugLogger(combat) << "!! Target Planet " << target_id << " is entirely knocked out of battle";
+                    DebugLogger(combat) << "!! Target " << target->TypeNameAndID() << " is entirely knocked out of battle";
 
                     // Remove target from its empire's list of attackers
                     empire_infos[target->Owner()].attacker_ids.erase(target_id);
@@ -1239,11 +1226,11 @@ namespace {
                         continue;
 
                     if (viewing_empire_id == ALL_EMPIRES) {
-                        DebugLogger(combat) << " Target " << target->Name() << " (" << target->ID() << "): "
-                                            << vis << " to monsters and neutrals";
+                        DebugLogger(combat) << " Target " << target->TypeNameAndID()
+                                            << ": " << vis << " to monsters and neutrals";
                     } else {
-                        DebugLogger(combat) << " Target " << target->Name() << " (" << target->ID() << "): "
-                                            << vis << " to empire " << viewing_empire_id;
+                        DebugLogger(combat) << " Target " << target->TypeNameAndID()
+                                            << ": " << vis << " to empire " << viewing_empire_id;
                     }
 
                     // This adds information about invisible and basic visible objects and
@@ -1267,7 +1254,7 @@ namespace {
                         empire_infos[obj->Owner()].attacker_ids.insert(obj->ID());
                     }
 
-                    DebugLogger(combat) << "Considering object " << obj->Name() << " (" << obj->ID() << ")"
+                    DebugLogger(combat) << "Considering " << obj->TypeNameAndID()
                                         << " owned by " << std::to_string(obj->Owner())
                                         << (can_attack ? "... can attack" : "");
                 }
@@ -1355,8 +1342,8 @@ namespace {
     {
         auto weapons = GetWeapons(attacker, combat_state.combat_info.universe);
         if (weapons.empty()) {
-            DebugLogger(combat) << "Attacker " << attacker->Name() << " ("
-                                << attacker->ID() << ") has no weapons, so can't attack";
+            DebugLogger(combat) << "Attacker " << attacker->TypeNameAndID()
+                                << " has no weapons, so can't attack";
             return;   // no ability to attack!
         }
 
@@ -1414,9 +1401,9 @@ namespace {
                 continue;
 
             // select object from valid targets for this object's owner
-            DebugLogger(combat) << "Attacker " << attacker->Name() << " ("
-                                << attacker->ID() << ") attacks with weapon "
-                                << weapon.ship_part_name << " with power " << weapon.part_attack;
+            DebugLogger(combat) << "Attacker " << attacker->TypeNameAndID()
+                                << " attacks with weapon " << weapon.ship_part_name
+                                << " with power " << weapon.part_attack;
 
             if (!weapon.combat_targets) {
                 DebugLogger(combat) << "Weapon has no targeting condition?? Should have been set when initializing PartAttackInfo";
@@ -1451,7 +1438,7 @@ namespace {
 
             DebugLogger(combat) << targets.size() << " objects matched targeting condition";
             for (const auto& match : targets)
-                TraceLogger(combat) << " ... " << match->Name() << " (" << match->ID() << ")";
+                TraceLogger(combat) << " ... " << match->TypeNameAndID();
 
             // select target object from matches
             int target_idx = RandInt(0, targets.size() - 1);
@@ -1461,7 +1448,7 @@ namespace {
                 ErrorLogger(combat) << "AutoResolveCombat selected null target object?";
                 continue;
             }
-            DebugLogger(combat) << "Selected target: " << target->Name() << " (" << target->ID() << ")";
+            DebugLogger(combat) << "Selected target: " << target->TypeNameAndID();
 
             // do actual attacks
             Attack(attacker, weapon, target, combat_state.combat_info,
@@ -1550,7 +1537,7 @@ namespace {
             DebugLogger(combat) << "Launching " << weapon.fighters_launched
                                 << " with damage " << weapon.fighter_damage
                                 << " for empire id: " << attacker_owner_id
-                                << " from ship id: " << attacker->ID();
+                                << " from: " << attacker->TypeNameAndID();
             if (weapon.combat_targets)
                 TraceLogger(combat) << " ... with targeting condition: " << weapon.combat_targets->Dump();
             else
@@ -1616,8 +1603,8 @@ namespace {
             float increase = std::min(space, recovered_fighters);
             recovered_fighters -= increase;
 
-            DebugLogger() << "Increasing stored fighter count of ship " << ship.Name()
-                          << " (" << ship.ID() << ") from " << cap_max.first->Current()
+            DebugLogger() << "Increasing stored fighter count of " << ship.TypeNameAndID()
+                          << " from " << cap_max.first->Current()
                           << " by " << increase << " towards max of "
                           << cap_max.second->Current();
 
@@ -1644,8 +1631,8 @@ namespace {
             auto launched_from_id = fighter->LaunchedFrom();
             const auto& cidoi = combat_info.destroyed_object_ids;
             if (range_any_of(cidoi, [launched_from_id](int id) { return launched_from_id == id; })) {
-                DebugLogger() << " ... Fighter " << fighter->Name() << " (" << obj_id
-                              << ") is from destroyed ship id" << launched_from_id
+                DebugLogger() << " ... " << fighter->TypeNameAndID()
+                              << " is from destroyed ship id " << launched_from_id
                               << " so can't be recovered";
                 continue;   // can't return to a destroyed ship
             }
@@ -1709,10 +1696,10 @@ namespace {
             if (!planet)
                 continue;
             if (!ObjectCanAttack(planet, context)) {
-                DebugLogger() << "Planet " << planet->Name() << " could not attack.";
+                DebugLogger() << planet->TypeNameAndID() << " could not attack.";
                 continue;
             }
-            DebugLogger(combat) << "Planet: " << planet->Name();
+            DebugLogger(combat) << planet->TypeNameAndID();
 
             auto platform_event = std::make_shared<WeaponsPlatformEvent>(planet->ID(), planet->Owner());
             if (!platform_event) {
@@ -1734,12 +1721,10 @@ namespace {
                 continue;   // planet attacks processed above
 
             if (!ObjectCanAttack(attacker, context)) {
-                DebugLogger() << "Attacker " << attacker->ObjectType() << " : "
-                              << attacker->Name() << " (" << attacker->ID() << ") could not attack.";
+                DebugLogger() << "Attacker " << attacker->TypeNameAndID() << " could not attack.";
                 continue;
             }
-            DebugLogger(combat) << "Attacker: " << attacker->ObjectType() << " : "
-                                << attacker->Name() << " (" << attacker->ID() << ")";
+            DebugLogger(combat) << "Attacker: " << attacker->TypeNameAndID();
 
             auto platform_event = std::make_shared<WeaponsPlatformEvent>(attacker->ID(), attacker->Owner());
             if (!platform_event) {
@@ -1764,7 +1749,7 @@ namespace {
                 if (!attacker)
                     continue;
                 if (!ObjectCanAttack(attacker, context)) {
-                    DebugLogger() << "Attacker " << attacker->Name() << " could not attack.";
+                    DebugLogger() << "Attacker " << attacker->TypeNameAndID() << " could not attack.";
                     continue;
                 }
                 const auto weapons = GetWeapons(attacker, combat_info.universe); // includes info about fighter launches with ShipPartClass::PC_FIGHTER_BAY part class, and direct fire weapons (ships, planets, or fighters) with ShipPartClass::PC_DIRECT_WEAPON part class
@@ -1774,11 +1759,11 @@ namespace {
                 // Set launching carrier as at least basically visible to other empires.
                 if (!launched_something)
                     continue;
-                DebugLogger(combat) << "Attacker: " << attacker->Name() << " launched fighters";
+                DebugLogger(combat) << "Attacker: " << attacker->TypeNameAndID() << " launched fighters";
 
                 for (auto detector_empire_id : combat_info.empire_ids) {
                     Visibility initial_vis = combat_info.empire_object_visibility[detector_empire_id].Get(attacker->ID());
-                    TraceLogger(combat) << "Pre-attack visibility of launching carrier id: " << attacker->ID()
+                    TraceLogger(combat) << "Pre-attack visibility of launching carrier : " << attacker->TypeNameAndID()
                                         << " by empire: " << detector_empire_id << " was: " << initial_vis;
 
                     if (initial_vis >= Visibility::VIS_TARGETABLE_VISIBILITY)
@@ -1854,7 +1839,7 @@ void AutoResolveCombat(CombatInfo& combat_info) {
     if (!system)
         ErrorLogger() << "AutoResolveCombat couldn't get system with id " << combat_info.system_id;
     else
-        DebugLogger() << "AutoResolveCombat at " << system->Name();
+        DebugLogger() << "AutoResolveCombat at " << system->TypeNameAndID();
 
     DebugLogger(combat) << "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%";
     DebugLogger(combat) << "AutoResolveCombat objects before resolution: " << combat_info.objects.Dump();
@@ -1885,8 +1870,8 @@ void AutoResolveCombat(CombatInfo& combat_info) {
             break;
         }
 
-        DebugLogger(combat) << "Combat at " << system->Name() << " ("
-                            << combat_info.system_id << ") Bout " << bout;
+        DebugLogger(combat) << "Combat at " << system->TypeNameAndID()
+                            << " bout " << bout;
         combat_info.bout = bout;
         CombatRound(combat_state);
     } // end for over combat arounds

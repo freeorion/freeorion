@@ -25,6 +25,7 @@ class SitRepEntry;
 class EmpireManager;
 class ObjectMap;
 struct ScriptingContext;
+const std::string& UserString(const std::string_view str);
 
 // The ID number assigned to temporary universe objects
 inline constexpr int TEMPORARY_OBJECT_ID = -2;
@@ -232,11 +233,13 @@ using IDSet = boost::container::flat_set<int32_t>;
 
 class FO_COMMON_API UniverseObjectCXBase {
 public:
-    [[nodiscard]] virtual const std::string& Name() const noexcept { return EMPTY_STRING; }///< returns the name of this object; some valid objects will have no name
+    [[nodiscard]] virtual const std::string& Name() const noexcept { return EMPTY_STRING; }                 ///< name of this object; some valid objects will have no name
+    [[nodiscard]] std::string NameAndID() const { return Name() + " (" + std::to_string(m_id) + ")"; }      ///< name and (ID of this object) as single string
+    [[nodiscard]] std::string TypeNameAndID() const { return UserString(to_string(m_type)) + " " + NameAndID(); }  ///< type, name, and (ID of this object) as single string
 
     [[nodiscard]] constexpr UniverseObjectType ObjectType() const noexcept { return m_type; }
 
-    [[nodiscard]] constexpr int             ID() const noexcept { return m_id; }    ///< returns the ID number of this object.  Each object in FreeOrion has a unique ID number.
+    [[nodiscard]] constexpr int             ID() const noexcept { return m_id; }    ///< ID number of this object.  Each object in FreeOrion has a unique ID number.
     [[nodiscard]] constexpr double          X() const noexcept { return m_x; }      ///< the X-coordinate of this object
     [[nodiscard]] constexpr double          Y() const noexcept { return m_y; }      ///< the Y-coordinate of this object
     [[nodiscard]] constexpr int             SystemID() const noexcept { return m_system_id; };  ///< ID number of the system in which this object can be found, or INVALID_OBJECT_ID if the object is not within any system
@@ -380,7 +383,7 @@ public:
 
     using IDSet = ::IDSet;
 
-    [[nodiscard]] const std::string& Name() const noexcept override final { return m_name; }///< returns the name of this object; some valid objects will have no name
+    [[nodiscard]] const std::string& Name() const noexcept override final { return m_name; }        ///< returns the name of this object; some valid objects will have no name
 
     /** Object owner is at war with empire @p empire_id */
     [[nodiscard]] virtual bool HostileToEmpire(int empire_id, const EmpireManager& empires) const { return false; }
