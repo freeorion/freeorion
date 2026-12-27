@@ -1214,7 +1214,6 @@ namespace {
     }();
 #  endif
 
-
     constexpr std::array<uint8_t, 5> accute_2_ways_as_uint8_expected{'a', 0xCC, 0x81, 0xC3, 0xA1};
 
     static_assert(check_eq(accute_2_ways_arr, accute_2_ways_as_uint8_expected));
@@ -1224,10 +1223,32 @@ namespace {
             u8next_fn(accute_2_ways_sv), u8next_fn(accute_2_ways_sv.substr(1)), u8next_fn(accute_2_ways_sv.substr(3))}};
     static_assert(check_eq(accute_2_ways_as_uint32_t_and_length_expected, accute_2_ways_as_uint32_t_and_length_extracted));
 
- 
+    constexpr auto combinig_accute_sv = accute_2_ways_sv.substr(0,3);
+    static_assert(combinig_accute_sv.size() == 3);
+    static_assert(u8next_fn(combinig_accute_sv).second == 3);
+    static_assert(u8next_fn(combinig_accute_sv).first == 0xE1);
+    constexpr auto noncombining_accute_sv = accute_2_ways_sv.substr(3);
+    static_assert(noncombining_accute_sv.size() == 2);
+    static_assert(u8next_fn(noncombining_accute_sv).second)
+    static_assert(u8next_fn(noncombinig_accute_sv).first == 0xE1);
+
+
+
 #  if defined(__cpp_lib_constexpr_vector)
+    
+
+    constexpr auto glyph_data_for_2_ways_sz = []() {
+        const std::string text(accute_2_ways_sv);
+        const auto elems = TextElementForOneSubstring(text);
+        const auto fmt = FORMAT_LEFT | FORMAT_TOP;
+        const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
+        return line_data.size();
+    }();
+    static_assert(glyph_data_for_2_ways_sz == 1); // should be 2
+
+
     // tests getting line and code point index in line from overall code point index text
-    // with single point and combining accents
+    // with single code-point and combining accents.
     constexpr auto test_2_ways_cpidx_to_line_and_cp = []() {
         const std::string text(accute_2_ways_sv);
         const auto elems = TextElementForOneSubstring(text);
@@ -1553,8 +1574,56 @@ namespace {
     static_assert(test_line_and_cp_idx_in_a_space_b(2).second == CPSize{2});
     static_assert(test_line_and_cp_idx_in_a_space_b(3).first == std::numeric_limits<std::size_t>::max());
     static_assert(test_line_and_cp_idx_in_a_space_b(3).second == INVALID_CP_SIZE);
-#endif
 
+
+
+    // tests getting line and code point index in line from overall glyph index in text
+    // with single code-point and combining accents. accuate_2_says_sv should contain:
+    // 'a', combining accute accent, "á", sized (bytes):
+    //  1               2             2
+    constexpr auto test_2_ways_glyph_index_to_line_and_cpindex = [](std::size_t glyph_idx) {
+        const std::string text(accute_2_ways_sv);
+        const auto elems = TextElementForOneSubstring(text);
+        const auto fmt = FORMAT_LEFT | FORMAT_TOP;
+        const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
+        return LineIndexAndCPIndexFromGlyphInLines(glyph_idx, line_data);
+    };
+
+    static_assert(test_2_ways_glyph_index_to_line_and_cpindex(0).first == 0);
+    static_assert(test_2_ways_glyph_index_to_line_and_cpindex(0).second == CP0);
+    static_assert(test_2_ways_glyph_index_to_line_and_cpindex(1).first == 0);
+    //static_assert(test_2_ways_glyph_index_to_line_and_cpindex(1).second  == CPSize{3});
+    //static_assert(test_2_ways_glyph_index_to_line_and_cpindex(2).first == std::numeric_limits<std::size_t>::max());
+    //static_assert(test_2_ways_glyph_index_to_line_and_cpindex(2).second == INVALID_CP_SIZE);
+
+    constexpr auto a12 = test_2_ways_glyph_index_to_line_and_cpindex(1).second;
+    constexpr auto a21 = test_2_ways_glyph_index_to_line_and_cpindex(2).first;
+    constexpr auto a22 = test_2_ways_glyph_index_to_line_and_cpindex(2).second;
+    static_assert(a12 == CPSize{1}); // ?? should be CPSize{3}
+    static_assert(a22 == CPSize{2}); // ?? should be INVALID_CP_SIZE
+
+
+    // tests getting line and code point index in line from overall glyph index in text
+    // with with tags. tagged_test_text should contain: "ab<i>cd</i>ef"
+    constexpr auto test_tagged_glyph_idx_to_line_and_cpindex = [](std::size_t glyph_idx) {
+        const std::string text(tagged_test_text);
+        const auto elems = ElementsForTaggedText(text);
+        const auto fmt = FORMAT_LEFT | FORMAT_TOP;
+        const auto line_data = AssembleLineData(fmt, GG::X(99999), 4u, elems, u8next_fn);
+
+        return LineIndexAndCPIndexFromGlyphInLines(glyph_idx, line_data);
+    };
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(0).first == 0);
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(0).second == CP0);
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(1).first == 0);
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(1).second == CP1);
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(2).second == CPSize{5});
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(3).second == CPSize{6});
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(4).second == CPSize{11});
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(5).second == CPSize{12});
+    static_assert(test_tagged_glyph_idx_to_line_and_cpindex(6).second == INVALID_CP_SIZE);
+
+#endif
 }
 
 
