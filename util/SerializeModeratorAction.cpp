@@ -1,8 +1,8 @@
 #include "Serialize.h"
 
 #include "ModeratorAction.h"
-
 #include "Serialize.ipp"
+#include "../universe/ValueRefs.h"
 
 
 BOOST_CLASS_EXPORT(Moderator::DestroyUniverseObject)
@@ -73,13 +73,29 @@ template void Moderator::RemoveStarlane::serialize<freeorion_bin_iarchive>(freeo
 template void Moderator::RemoveStarlane::serialize<freeorion_xml_oarchive>(freeorion_xml_oarchive&, const unsigned int);
 template void Moderator::RemoveStarlane::serialize<freeorion_xml_iarchive>(freeorion_xml_iarchive&, const unsigned int);
 
+
+BOOST_CLASS_VERSION(Moderator::CreateSystem, 1)
+
 template <typename Archive>
 void Moderator::CreateSystem::serialize(Archive& ar, const unsigned int version)
 {
-    ar  & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModeratorAction)
-        & BOOST_SERIALIZATION_NVP(m_x)
-        & BOOST_SERIALIZATION_NVP(m_y)
-        & BOOST_SERIALIZATION_NVP(m_star_type);
+    ar  & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModeratorAction);
+    if (Archive::is_saving::value || version >= 1) {
+        ar  & BOOST_SERIALIZATION_NVP(m_x)
+            & BOOST_SERIALIZATION_NVP(m_y);
+    } else {
+        double x = 0;
+        double y = 0;
+        ar  & boost::serialization::make_nvp("m_x", x)
+            & boost::serialization::make_nvp("m_y", y);
+        if (std::isinf(x) || std::isnan(x) || std::abs(x) > std::abs(UniverseObject::INVALID_POSITION))
+            x = UniverseObject::INVALID_POSITION;
+        if (std::isinf(y) || std::isnan(y) || std::abs(y) > std::abs(UniverseObject::INVALID_POSITION))
+            y = UniverseObject::INVALID_POSITION;
+        m_x = static_cast<int32_t>(ValueRef::round(x));
+        m_y = static_cast<int32_t>(ValueRef::round(y));
+    }
+    ar  & BOOST_SERIALIZATION_NVP(m_star_type);
 }
 
 template void Moderator::CreateSystem::serialize<freeorion_bin_oarchive>(freeorion_bin_oarchive&, const unsigned int);

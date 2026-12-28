@@ -43,7 +43,6 @@ namespace {
     auto ObjectIDs(const Universe& universe) -> std::vector<int>
     { return universe.Objects().allWithIDs<T>() | range_keys | range_to_vec; }
 
-
     auto ObjectTagsAsStringVec(const UniverseObject& o) -> std::vector<std::string>
     {
         UniverseObject::TagVecs tags = o.Tags(IApp::GetApp()->GetContext());
@@ -221,6 +220,15 @@ namespace {
 
     std::vector<std::string> ViewsToStrings(const std::vector<std::string_view>& svs)
     { return svs | range_transform(to_string) | range_to_vec; }
+
+    constexpr auto UOIP = UniverseObject::INVALID_POSITION;
+    constexpr uint64_t UOIP_LIMIT = (UOIP < 0) ? -UOIP : UOIP;
+
+    int32_t ToInt32Pos(double x) {
+        if (std::isnan(x) || std::isinf(x) || x >= UOIP_LIMIT || x <= UOIP)
+            return UniverseObject::INVALID_POSITION;
+        return static_cast<int32_t>(std::round(x));
+    }
 }
 
 namespace FreeOrionPython {
@@ -735,7 +743,8 @@ namespace FreeOrionPython {
         py::class_<Field, py::bases<UniverseObject>, boost::noncopyable>("field", py::no_init)
             .add_property("fieldTypeName",      make_function(&Field::FieldTypeName,        py::return_value_policy<py::copy_const_reference>()))
             .def("inField",                     +[](const Field& field, const UniverseObject& obj) -> bool { return field.InField(obj.X(), obj.Y()); })
-            .def("inField",                     +[](const Field& field, double x, double y) -> bool { return field.InField(x, y); })
+            .def("inField",                     +[](const Field& field, double x, double y) -> bool { return field.InField(ToInt32Pos(x), ToInt32Pos(y)); })
+            .def("inField",                     +[](const Field& field, int x, int y) -> bool { return field.InField(x, y); })
         ;
 
         //////////////////

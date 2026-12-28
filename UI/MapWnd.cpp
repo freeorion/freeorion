@@ -49,6 +49,7 @@
 #include "../universe/System.h"
 #include "../universe/UniverseObject.h"
 #include "../universe/Universe.h"
+#include "../universe/ValueRefs.h"
 #include "../util/GameRules.h"
 #include "../util/i18n.h"
 #include "../util/Logger.h"
@@ -244,30 +245,33 @@ namespace {
     bool temp_bool = RegisterOptions(&AddOptions);
 
     /* Returns fractional distance along line segment between two points that a
-     * third point between them is.assumes the "mid" point is between the
+     * third point between them is. Assumes the "mid" point is between the
      * "start" and "end" points, in which case the returned fraction is between
-     * 0.0 and 1.0 */
-    double FractionalDistanceBetweenPoints(double startX, double startY, double midX,
-                                           double midY, double endX, double endY)
+     * 0.0 and 1.0 and is based just on distance from start points.
+     * Does not consider direction; just distance. */
+    template <typename T>
+    double FractionalDistanceBetweenPoints(T startX, T startY, T midX, T midY, T endX, T endY)
     {
         // get magnitudes of vectors
-        double full_deltaX = endX - startX, full_deltaY = endY - startY;
-        double mid_deltaX = midX - startX, mid_deltaY = midY - startY;
-        double full_length = std::sqrt(full_deltaX*full_deltaX + full_deltaY*full_deltaY);
-        if (full_length == 0.0) // safety check
+        auto full_deltaX = endX - startX;
+        auto full_deltaY = endY - startY;
+        auto mid_deltaX = midX - startX;
+        auto mid_deltaY = midY - startY;
+        auto full_length = std::sqrt(static_cast<double>(full_deltaX*full_deltaX + full_deltaY*full_deltaY));
+        if (!std::isnormal(full_length)) // safety check
             full_length = 1.0;
-        double mid_length = std::sqrt(mid_deltaX*mid_deltaX + mid_deltaY*mid_deltaY);
+        auto mid_length = std::sqrt(static_cast<double>(mid_deltaX*mid_deltaX + mid_deltaY*mid_deltaY));
         return mid_length / full_length;
     }
 
     /* Returns point that is dist ditance away from (X1, Y1) in the direction
      * of (X2, Y2) */
     constexpr auto PositionFractionalAtDistanceBetweenPoints(
-        double X1, double Y1, double X2, double Y2, double dist)
+        int32_t X1, int32_t Y1, int32_t X2, int32_t Y2, double dist)
     {
-        double newX = X1 + (X2 - X1) * dist;
-        double newY = Y1 + (Y2 - Y1) * dist;
-        return std::pair<double, double>{newX, newY};
+        int32_t newX = X1 + ValueRef::round((X2 - X1) * dist);
+        int32_t newY = Y1 + ValueRef::round((Y2 - Y1) * dist);
+        return std::pair<int32_t, int32_t>{newX, newY};
     }
 
     /* Returns apparent map X and Y position of an object at universe position
@@ -279,8 +283,8 @@ namespace {
      * objects on the lane is compressed into the space between the apparent
      * ends of the lane, but is proportional to the distance of the actual
      * position along the lane. */
-    std::optional<std::pair<double, double>> ScreenPosOnStarlane(
-        double X, double Y, int lane_start_sys_id, int lane_end_sys_id,
+    std::optional<std::pair<int32_t, int32_t>> ScreenPosOnStarlane(
+        int32_t X, int32_t Y, int lane_start_sys_id, int lane_end_sys_id,
         LaneEndpoints screen_lane_endpoints, const ScriptingContext& context)
     {
         // get endpoints of lane in universe.  may be different because on-
@@ -1641,18 +1645,40 @@ GG::Pt MapWnd::ClientUpperLeft() const noexcept
 double MapWnd::ZoomFactor() const
 { return ZoomScaleFactor(m_zoom_steps_in); }
 
-GG::Pt MapWnd::ScreenCoordsFromUniversePosition(double universe_x, double universe_y) const {
+namespace {
+    using CXRound::round_to_int;
+    static_assert(round_to_int(1.0) == ValueRef::round(1.0));
+    static_assert(round_to_int(1.5) == ValueRef::round(1.5));
+    static_assert(round_to_int(1.999) == ValueRef::round(1.999));
+    static_assert(round_to_int(0.0) == ValueRef::round(0.0));
+    static_assert(round_to_int(0.5) == ValueRef::round(0.5));
+    static_assert(round_to_int(0.999) == ValueRef::round(0.999));
+    static_assert(round_to_int(-1.0) == ValueRef::round(-1.0));
+    static_assert(round_to_int(-1.5) == ValueRef::round(-1.5));
+    static_assert(round_to_int(-1.999) == ValueRef::round(-1.999));
+    static_assert(round_to_int(-1.5 + 1) == ValueRef::round(-1.5 + 1));
+    static_assert(round_to_int(-1.999 + 1) == ValueRef::round(-1.999 + 1));
+}
+
+GG::Pt MapWnd::ScreenCoordsFromUniversePosition(int32_t universe_x, int32_t universe_y) const {
     GG::Pt cl_ul = ClientUpperLeft();
-    GG::X x(GG::ToX(universe_x * ZoomFactor()) + cl_ul.x);
-    GG::Y y(GG::ToY(universe_y * ZoomFactor()) + cl_ul.y);
+    auto zf = ZoomFactor();
+    if (!std::isnormal(zf))
+        zf = 1.0;
+    GG::X x(GG::ToX(universe_x * zf) + cl_ul.x);
+    GG::Y y(GG::ToY(universe_y * zf) + cl_ul.y);
     return GG::Pt(x, y);
 }
 
-std::pair<double, double> MapWnd::UniversePositionFromScreenCoords(GG::Pt screen_coords) const {
-    GG::Pt cl_ul = ClientUpperLeft();
-    double x = (screen_coords - cl_ul).x / ZoomFactor();
-    double y = (screen_coords - cl_ul).y / ZoomFactor();
-    return {x, y};
+std::pair<int32_t, int32_t> MapWnd::UniversePositionFromScreenCoords(GG::Pt screen_coords) const {
+    const GG::Pt cl_ul = ClientUpperLeft();
+    auto zf = ZoomFactor();
+    if (!std::isnormal(zf))
+        zf = 1.0;
+    double x = (screen_coords - cl_ul).x / zf;
+    double y = (screen_coords - cl_ul).y / zf;
+    return {static_cast<int32_t>(ValueRef::round(x)),
+            static_cast<int32_t>(ValueRef::round(y))};
 }
 
 int MapWnd::SelectedSystemID() const
@@ -1726,7 +1752,8 @@ void MapWnd::Render() {
 
     GG::Pt origin_offset = UpperLeft() + GG::Pt(AppWidth(), AppHeight());
     glTranslatef(Value(origin_offset.x), Value(origin_offset.y), 0.0f);
-    glScalef(ZoomFactor(), ZoomFactor(), 1.0f);
+    const auto zf = static_cast<GLfloat>(ZoomFactor());
+    glScalef(zf, zf, 1.0f);
 
     glPushClientAttrib(GL_CLIENT_ALL_ATTRIB_BITS);
 
@@ -4876,7 +4903,7 @@ void MapWnd::DoFleetButtonsLayout(const ObjectMap& objects) {
 
 }
 
-std::optional<std::pair<double, double>> MapWnd::MovingFleetMapPositionOnLane(
+std::optional<std::pair<int32_t, int32_t>> MapWnd::MovingFleetMapPositionOnLane(
     const std::shared_ptr<const Fleet>& fleet) const
 {
     if (!fleet)
@@ -4905,8 +4932,8 @@ namespace {
     template <typename Key>
     using KeyToFleetsMap = std::unordered_map<Key, std::vector<int>, boost::hash<Key>>;
     using SystemXEmpireToFleetsMap = KeyToFleetsMap<std::pair<int, int>>;
-    using LocationXEmpireToFleetsMap = KeyToFleetsMap<std::pair<std::pair<double, double>, int>>;
-    using StarlaneToFleetsMap = KeyToFleetsMap<std::pair<int, int>>;
+    using LocationXEmpireToFleetsMap = KeyToFleetsMap<std::pair<std::pair<int32_t, int32_t>, int>>;
+    using StarlaneXEmpireToFleetsMap = KeyToFleetsMap<std::pair<std::pair<int, int>, int>>;
 
     /** Return fleet if \p obj is not destroyed, not stale, a fleet and not empty.*/
     std::shared_ptr<const Fleet> IsQualifiedFleet(const auto& fleet,
@@ -5035,7 +5062,7 @@ void MapWnd::DeferredRefreshFleetButtons() {
     SystemXEmpireToFleetsMap departing_fleets;
     SystemXEmpireToFleetsMap stationary_fleets;
     m_moving_fleets.clear();
-    LocationXEmpireToFleetsMap moving_fleets;
+    StarlaneXEmpireToFleetsMap moving_fleets;
     LocationXEmpireToFleetsMap offroad_fleets;
 
     for (auto& [fleet_id, cfleet] : objects.allExisting<Fleet>()) {
@@ -5104,7 +5131,7 @@ void MapWnd::CreateFleetButtonsOfType(FleetButtonMap& type_fleet_buttons,
         const auto key = static_cast<typename FleetButtonMap::key_type>(system_empire.first);
 
         // sort fleets by position
-        std::map<std::pair<double, double>, std::vector<int>> fleet_positions_ids;
+        std::map<std::pair<int32_t, int32_t>, std::vector<int>> fleet_positions_ids;
         for (const auto* fleet : objects.findRaw<Fleet>(fleet_IDs)) {
             if (fleet)
                 fleet_positions_ids[{fleet->X(), fleet->Y()}].emplace_back(fleet->ID());

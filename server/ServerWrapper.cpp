@@ -22,6 +22,7 @@
 #include "../universe/Universe.h"
 #include "../universe/UnlockableItem.h"
 #include "../universe/ValueRef.h"
+#include "../universe/ValueRefs.h"
 
 #include "../util/Directories.h"
 #include "../util/Logger.h"
@@ -567,7 +568,7 @@ namespace {
         obj->Rename(std::move(name));
     }
 
-    auto GetX(int object_id) -> double
+    auto GetX(int object_id) -> int32_t
     {
         const auto obj = ServerApp::GetApp()->GetContext().ContextObjects().getRaw(object_id);
         if (!obj) {
@@ -577,7 +578,7 @@ namespace {
         return obj->X();
     }
 
-    auto GetY(int object_id) -> double
+    auto GetY(int object_id) -> int32_t
     {
         const auto obj = ServerApp::GetApp()->GetContext().ContextObjects().getRaw(object_id);
         if (!obj) {
@@ -660,7 +661,7 @@ namespace {
         return py_systems;
     }
 
-    auto CreateSystem(StarType star_type, const std::string& star_name, double x, double y) -> int
+    auto CreateSystemI32(StarType star_type, const std::string& star_name, int32_t x, int32_t y) -> int
     {
         ScriptingContext& context = ServerApp::GetApp()->GetContext();
 
@@ -681,6 +682,21 @@ namespace {
 
         return system->SystemID();
     }
+
+    static constexpr int32_t UOIP = UniverseObject::INVALID_POSITION;
+    static constexpr int32_t LIMIT = (UOIP < 0) ? -UOIP : UOIP;
+
+    auto ToInt32Pos(auto x) -> int32_t
+    {
+        static_assert(std::is_arithmetic_v<decltype(x)>);
+
+        if (std::isnan(x) || std::isinf(x) || x >= LIMIT || x <= UOIP)
+            return UniverseObject::INVALID_POSITION;
+        return static_cast<int32_t>(ValueRef::round(x));
+    }
+
+    auto CreateSystem(StarType star_type, const std::string& star_name, double x, double y) -> int
+    { return CreateSystemI32(star_type, star_name, ToInt32Pos(x), ToInt32Pos(y)); }
 
     auto CreatePlanet(PlanetSize size, PlanetType planet_type, int system_id,
                       int orbit, const std::string& name) -> int
@@ -902,7 +918,8 @@ namespace {
         return ship->ID();
     }
 
-    auto CreateFieldImpl(const std::string& field_type_name, double x, double y, double size,
+    auto CreateFieldImpl(const std::string& field_type_name,
+                         int32_t x, int32_t y, double size,
                          ScriptingContext& context) -> std::shared_ptr<Field>
     {
         // check if a field type with the specified field type name exists and get the field type
@@ -936,7 +953,8 @@ namespace {
 
     auto CreateField(const std::string& field_type_name, double x, double y, double size) -> int
     {
-        if (auto field = CreateFieldImpl(field_type_name, x, y, size, ServerApp::GetApp()->GetContext()))
+        if (auto field = CreateFieldImpl(field_type_name, ToInt32Pos(x), ToInt32Pos(y),
+                                         size, ServerApp::GetApp()->GetContext()))
             return field->ID();
         else
             return INVALID_OBJECT_ID;

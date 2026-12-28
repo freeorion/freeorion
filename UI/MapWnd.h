@@ -41,16 +41,13 @@ class ShaderProgram;
  * positioning fleet buttons that are moving along the starlane. */
 struct LaneEndpoints {
     constexpr LaneEndpoints() noexcept = default;
-    constexpr LaneEndpoints(float x1, float y1, float x2, float y2) noexcept :
-        X1(x1),
-        Y1(y1),
-        X2(x2),
-        Y2(y2)
+    constexpr LaneEndpoints(int32_t x1, int32_t y1, int32_t x2, int32_t y2) noexcept :
+        X1(x1), Y1(y1), X2(x2), Y2(y2)
     {}
-    float X1 = UniverseObject::INVALID_POSITION;
-    float Y1 = UniverseObject::INVALID_POSITION;
-    float X2 = UniverseObject::INVALID_POSITION;
-    float Y2 = UniverseObject::INVALID_POSITION;
+    int32_t X1 = UniverseObject::INVALID_POSITION;
+    int32_t Y1 = UniverseObject::INVALID_POSITION;
+    int32_t X2 = UniverseObject::INVALID_POSITION;
+    int32_t Y2 = UniverseObject::INVALID_POSITION;
 };
 
 
@@ -101,10 +98,10 @@ public:
 
     /** returns the position on the screen that corresponds to the specified
       * universe X and Y coordinates. */
-    GG::Pt ScreenCoordsFromUniversePosition(double universe_x, double universe_y) const;
+    GG::Pt ScreenCoordsFromUniversePosition(int32_t universe_x, int32_t universe_y) const;
     /** returns the universe position (X and Y in pair) that corresponds to
       * the specified screen coordinates. */
-    std::pair<double, double>   UniversePositionFromScreenCoords(GG::Pt screen_coords) const;
+    std::pair<int32_t, int32_t>   UniversePositionFromScreenCoords(GG::Pt screen_coords) const;
 
     /** Returns the id of the currently-selected object or INVALID_OBJECT_ID if no planet is selected */
     int SelectedSystemID() const;
@@ -299,7 +296,7 @@ private:
         squishing of fleets moving along a lane into the space between the
         system circles at the ends of the lane.  Return std::nullopt if the
         fleet has no valid screen position. */
-    std::optional<std::pair<double, double>> MovingFleetMapPositionOnLane(
+    std::optional<std::pair<int32_t, int32_t>> MovingFleetMapPositionOnLane(
         const std::shared_ptr<const Fleet>& fleet) const;
 
     void DoSystemIconsLayout(const ObjectMap& objects); //!< does layout of system icons
@@ -474,35 +471,35 @@ private:
 
     std::map<std::pair<int, int>, LaneEndpoints>m_starlane_endpoints;       //!< map from starlane start and end system IDs (stored in pair in increasing order) to the universe coordiates at which to draw the starlane ends
 
-    /** Icons representing fleets at a system that are not departing, indexed
-        by system. */
+    /** Icons representing fleets at a system that are not departing,
+        indexed by system. */
     std::unordered_map<int, std::unordered_set<std::shared_ptr<FleetButton>>>
         m_stationary_fleet_buttons;
 
-    /** Icons representing fleets at a system that are departing, indexed by
-        system. */
+    /** Icons representing fleets at a system that are departing,
+        indexed by system. */
     std::unordered_map<int, std::unordered_set<std::shared_ptr<FleetButton>>>
         m_departing_fleet_buttons;
 
-    /** Sets of fleet ids of fleets moving on a starlane, keyed by starlane end
-        system ids. */
+    /** Sets of fleet ids of fleets moving on a starlane,
+        keyed by starlane end system ids. */
     std::unordered_map<std::pair<int, int>,
                        std::vector<int>,
                        boost::hash<std::pair<int, int>>>
         m_moving_fleets;
 
-    /** Icons representing fleets moving on a starlane, keyed by starlane end
-        system ids. */
+    /** Icons representing fleets moving on a starlane,
+        keyed by starlane end system ids. */
     std::unordered_map<std::pair<int, int>,
                        std::unordered_set<std::shared_ptr<FleetButton>>,
                        boost::hash<std::pair<int, int>>>
         m_moving_fleet_buttons;
 
-    /** Icons representing fleets moving and not on a starlane, indexed by
-        (x,y) location. */
-    std::unordered_map<std::pair<double, double>,
+    /** Icons representing fleets moving and not on a starlane,
+        indexed by (x,y) location. */
+    std::unordered_map<std::pair<int32_t, int32_t>,
                        std::unordered_set<std::shared_ptr<FleetButton>>,
-                       boost::hash<std::pair<double, double>>>
+                       boost::hash<std::pair<int32_t, int32_t>>>
         m_offroad_fleet_buttons;
 
     std::unordered_map<int, std::shared_ptr<FleetButton>>

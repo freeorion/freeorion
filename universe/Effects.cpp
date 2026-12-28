@@ -3381,11 +3381,11 @@ void MoveTowards::Execute(ScriptingContext& context) const {
     double dest_to_target_y = dest_y - target->Y();
     double dest_to_target_dist = std::sqrt(dest_to_target_x * dest_to_target_x +
                                            dest_to_target_y * dest_to_target_y);
-    double new_x, new_y;
+    double new_x_d, new_y_d;
 
     if (dest_to_target_dist < speed) {
-        new_x = dest_x;
-        new_y = dest_y;
+        new_x_d = dest_x;
+        new_y_d = dest_y;
     } else {
         // ensure no divide by zero issues
         if (dest_to_target_dist < 1.0)
@@ -3394,9 +3394,13 @@ void MoveTowards::Execute(ScriptingContext& context) const {
         if (dest_to_target_x == 0.0 && dest_to_target_y == 0.0)
             dest_to_target_x = 1.0;
         // move in direction of target
-        new_x = target->X() + dest_to_target_x / dest_to_target_dist * speed;
-        new_y = target->Y() + dest_to_target_y / dest_to_target_dist * speed;
+        new_x_d = target->X() + dest_to_target_x / dest_to_target_dist * speed;
+        new_y_d = target->Y() + dest_to_target_y / dest_to_target_dist * speed;
     }
+
+    const uint32_t new_x = static_cast<int32_t>(new_x_d + 0.5);
+    const uint32_t new_y = static_cast<int32_t>(new_y_d + 0.5);
+
     if (target->X() == new_x && target->Y() == new_y)
         return; // nothing to do
 

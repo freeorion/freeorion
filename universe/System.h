@@ -137,7 +137,7 @@ public:
 
     void SetOverlayTexture(const std::string& texture, double size);
 
-    System(StarType star, std::string name, double x, double y, int current_turn);
+    System(StarType star, std::string name, int32_t x, int32_t y, int current_turn);
     System() : UniverseObject(UniverseObjectType::OBJ_SYSTEM) {}
 
 private:

@@ -14,6 +14,7 @@
 #include "../universe/Ship.h"
 #include "../universe/ShipDesign.h"
 #include "../universe/System.h"
+#include "../universe/ValueRefs.h"
 #include "../universe/Universe.h"
 #include "ScopedTimer.h"
 #include "AppInterface.h"
@@ -967,6 +968,18 @@ namespace {
               .append(name);
         return buffer;
     }
+    std::string ToString(int i0, int i1, int i2, int i3, int i4, int i5, std::string_view name) {
+        std::string buffer;
+        buffer.reserve(6 * (int_digits + 1) + name.size());
+        buffer.append(std::to_string(i0)).append(" ")
+              .append(std::to_string(i1)).append(" ")
+              .append(std::to_string(i2)).append(" ")
+              .append(std::to_string(i3)).append(" ")
+              .append(std::to_string(i4)).append(" ")
+              .append(std::to_string(i5)).append(" ")
+              .append(name);
+        return buffer;
+    }
 
     template <std::size_t N>
     CONSTEXPR_FROM_CHARS auto ExtractIntsAndRestFromString(std::string buffer_in)
@@ -1041,21 +1054,35 @@ namespace {
     static_assert(std::string_view{}.find_first_not_of(' ') == std::string_view::npos);
 }
 
-
 BOOST_CLASS_EXPORT(UniverseObject)
-BOOST_CLASS_VERSION(UniverseObject, 5)
+BOOST_CLASS_VERSION(UniverseObject, 6)
+
+namespace {
+    int32_t ToInt32ObjectPosition(double p) {
+        // ensure nothing weird or out of range is loaded
+        if (std::isnan(p) || std::isinf(p) ||
+            std::abs(p) > std::abs(UniverseObject::INVALID_POSITION))
+        { return UniverseObject::INVALID_POSITION; }
+        return static_cast<int32_t>(ValueRef::round(p));
+    }
+}
 
 template <typename Archive>
 void serialize(Archive& ar, UniverseObject& o, unsigned int const version)
 {
-    using namespace boost::serialization;
+    using boost::serialization::make_nvp;
+    [[maybe_unused]] double x = 0, y = 0;
 
     if (Archive::is_loading::value && version < 5) {
         ar  & make_nvp("m_id", o.m_id)
-            & make_nvp("m_name", o.m_name)
-            & make_nvp("m_x", o.m_x)
-            & make_nvp("m_y", o.m_y)
-            & make_nvp("m_owner_empire_id", o.m_owner_empire_id)
+            & make_nvp("m_name", o.m_name);
+
+        ar  & make_nvp("m_x", x)
+            & make_nvp("m_y", y);
+        o.m_x = ToInt32ObjectPosition(x);
+        o.m_y = ToInt32ObjectPosition(y);
+
+        ar  & make_nvp("m_owner_empire_id", o.m_owner_empire_id)
             & make_nvp("m_system_id", o.m_system_id);
 
         if (version < 3) {
@@ -1072,32 +1099,51 @@ void serialize(Archive& ar, UniverseObject& o, unsigned int const version)
 
     } else if constexpr (std::is_same_v<Archive, boost::archive::xml_iarchive>) {
         std::string info_str;
-        ar >> make_nvp("info", info_str)
-           >> make_nvp("x", o.m_x)
-           >> make_nvp("y", o.m_y)
-           >> make_nvp("m_specials", o.m_specials);
+        ar >> make_nvp("info", info_str);
 
-        std::tie(o.m_id, o.m_owner_empire_id, o.m_system_id,
-                 o.m_created_on_turn, o.m_name) = ExtractIntsAndRestFromString<4>(std::move(info_str));
+        if (version >= 6) {
+            std::tie(o.m_id, o.m_owner_empire_id, o.m_system_id,
+                     o.m_created_on_turn, o.m_x, o.m_y, o.m_name) =
+                ExtractIntsAndRestFromString<6>(std::move(info_str));
+            ar >> make_nvp("m_specials", o.m_specials);
+
+        } else {
+            ar  & make_nvp("x", x)
+                & make_nvp("y", y);
+            o.m_x = ToInt32ObjectPosition(x);
+            o.m_y = ToInt32ObjectPosition(y);
+
+            ar >> make_nvp("m_specials", o.m_specials);
+
+            std::tie(o.m_id, o.m_owner_empire_id, o.m_system_id,
+                     o.m_created_on_turn, o.m_name) =
+                ExtractIntsAndRestFromString<4>(std::move(info_str));
+        }
 
         Serialize(ar, o.m_meters, version);
 
     } else if constexpr (std::is_same_v<Archive, boost::archive::xml_oarchive>) {
-        std::string str = ToString(o.m_id, o.m_owner_empire_id, o.m_system_id, o.m_created_on_turn, o.m_name);
-
+        std::string str = ToString(o.m_id, o.m_owner_empire_id, o.m_system_id,
+                                   o.m_created_on_turn, o.m_x, o.m_y, o.m_name);
         ar << make_nvp("info", str)
-           << make_nvp("x", o.m_x) // not included in str because as of this writing m_x and m_y are floating-point types, which are not portably serialized by standard library to/from text converters
-           << make_nvp("y", o.m_y)
            << make_nvp("m_specials", o.m_specials);
 
         Serialize(ar, o.m_meters, version);
 
     } else {
         ar  & make_nvp("m_id", o.m_id)
-            & make_nvp("m_name", o.m_name)
-            & make_nvp("m_x", o.m_x)
-            & make_nvp("m_y", o.m_y)
-            & make_nvp("m_owner_empire_id", o.m_owner_empire_id)
+            & make_nvp("m_name", o.m_name);
+
+        if (Archive::is_saving::value || version >= 6) {
+            ar  & make_nvp("m_x", o.m_x)
+                & make_nvp("m_y", o.m_y);
+        } else { // loading version < 6
+            ar  & make_nvp("x", x) & make_nvp("y", y);
+            o.m_x = ToInt32ObjectPosition(x);
+            o.m_y = ToInt32ObjectPosition(y);
+        }
+
+        ar  & make_nvp("m_owner_empire_id", o.m_owner_empire_id)
             & make_nvp("m_system_id", o.m_system_id)
             & make_nvp("m_specials", o.m_specials)
             & make_nvp("m_created_on_turn", o.m_created_on_turn);

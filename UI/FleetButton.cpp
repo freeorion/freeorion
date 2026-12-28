@@ -153,8 +153,8 @@ void FleetButton::Refresh(SizeType size_type) {
             // their apparent position will only be different from their true position in a direction
             // parallel with the starlane, so the direction from their true position to their destination
             // position can be used to get a direction vector to orient the icon
-            float dest_x = obj->X(), dest_y = obj->Y();
-            float cur_x = first_fleet->X(), cur_y = first_fleet->Y();
+            auto dest_x = obj->X(), dest_y = obj->Y();
+            auto cur_x = first_fleet->X(), cur_y = first_fleet->Y();
             GG::Pt dest = map_wnd->ScreenCoordsFromUniversePosition(dest_x, dest_y);
             GG::Pt cur = map_wnd->ScreenCoordsFromUniversePosition(cur_x, cur_y);
             GG::Pt direction_vector = dest - cur;

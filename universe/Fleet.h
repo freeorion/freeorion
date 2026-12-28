@@ -14,7 +14,7 @@
 /** Contains info about a single notable point on the move path of a fleet or
   * other UniverseObject. */
 struct MovePathNode {
-    [[nodiscard]] constexpr MovePathNode(double x_, double y_, bool turn_end_, uint8_t eta_,
+    [[nodiscard]] constexpr MovePathNode(int32_t x_, int32_t y_, bool turn_end_, uint8_t eta_,
                                          int id_, int lane_start_id_, int lane_end_id_,
                                          bool blockade_here_, bool post_blockade_) noexcept :
         x(x_),
@@ -27,7 +27,7 @@ struct MovePathNode {
         blockaded_here(blockade_here_),
         post_blockade(post_blockade_)
     {}
-    double  x, y;           ///< location in Universe of node
+    int32_t x, y;           ///< location in Universe of node
     int     object_id;      ///< id of object (most likely a system) located at this node, or INVALID_OBJECT_ID if there is no object here
     int     lane_start_id;  ///< id of object (most likely a system) at the start of the starlane on which this MovePathNode is located, or INVALID_OBJECT_ID if not on a starlane
     int     lane_end_id;    ///< id of object (most likely a system) at the end of the starlane on which this MovePathNode is located, or INVALID_OBJECT_ID if not on a starlane
@@ -193,7 +193,7 @@ public:
     static constexpr uint8_t ETA_UNKNOWN = 254;     ///< returned when ETA can't be determined
     static constexpr uint8_t ETA_OUT_OF_RANGE = 253;///< returned by ETA when fleet can't reach destination due to insufficient fuel capacity and lack of fleet resupply on route
 
-    explicit Fleet(std::string name = "", double x = INVALID_POSITION, double y = INVALID_POSITION,
+    explicit Fleet(std::string name = "", int32_t x = INVALID_POSITION, int32_t y = INVALID_POSITION,
                    int owner_id = ALL_EMPIRES, int creation_turn = INVALID_GAME_TURN) :
         UniverseObject(UniverseObjectType::OBJ_FLEET, std::move(name), x, y, owner_id, creation_turn)
     {}

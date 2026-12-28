@@ -237,8 +237,8 @@ public:
     [[nodiscard]] constexpr UniverseObjectType ObjectType() const noexcept { return m_type; }
 
     [[nodiscard]] constexpr int             ID() const noexcept { return m_id; }    ///< returns the ID number of this object.  Each object in FreeOrion has a unique ID number.
-    [[nodiscard]] constexpr double          X() const noexcept { return m_x; }      ///< the X-coordinate of this object
-    [[nodiscard]] constexpr double          Y() const noexcept { return m_y; }      ///< the Y-coordinate of this object
+    [[nodiscard]] constexpr int32_t         X() const noexcept { return m_x; }      ///< the X-coordinate of this object
+    [[nodiscard]] constexpr int32_t         Y() const noexcept { return m_y; }      ///< the Y-coordinate of this object
     [[nodiscard]] constexpr int             SystemID() const noexcept { return m_system_id; };  ///< ID number of the system in which this object can be found, or INVALID_OBJECT_ID if the object is not within any system
 
     [[nodiscard]] constexpr int             Owner() const noexcept   { return m_owner_empire_id; };               ///< returns the ID of the empire that owns this object, or ALL_EMPIRES if there is no owner
@@ -331,14 +331,14 @@ public:
 
     constexpr virtual void SetID(int id) { m_id = id; }             ///< sets the ID number of the object to \a id
 
-    static constexpr double INVALID_POSITION = -100000.0;           ///< the position in x and y at which default-constructed objects are placed
-    static constexpr int    INVALID_OBJECT_AGE = -(1 << 30) - 1;    ///< the age returned by UniverseObject::AgeInTurns() if the current turn is INVALID_GAME_TURN, or if the turn on which an object was created is INVALID_GAME_TURN
-    static constexpr int    SINCE_BEFORE_TIME_AGE = (1 << 30) + 1;  ///< the age returned by UniverseObject::AgeInTurns() if an object was created on turn BEFORE_FIRST_TURN
+    static constexpr int32_t INVALID_POSITION = -10000000;          ///< the position in x and y at which default-constructed objects are placed
+    static constexpr int     INVALID_OBJECT_AGE = -(1 << 30) - 1;   ///< the age returned by UniverseObject::AgeInTurns() if the current turn is INVALID_GAME_TURN, or if the turn on which an object was created is INVALID_GAME_TURN
+    static constexpr int     SINCE_BEFORE_TIME_AGE = (1 << 30) + 1; ///< the age returned by UniverseObject::AgeInTurns() if an object was created on turn BEFORE_FIRST_TURN
 
 protected:
     constexpr explicit UniverseObjectCXBase(UniverseObjectType type) noexcept : m_type{type} {}
     constexpr UniverseObjectCXBase(UniverseObjectType type, int owner_id, int creation_turn,
-                                   double x = INVALID_POSITION, double y = INVALID_POSITION) noexcept :
+                                   int32_t x = INVALID_POSITION, int32_t y = INVALID_POSITION) noexcept :
         m_owner_empire_id{owner_id}, m_created_on_turn{creation_turn}, m_x{x}, m_y{y}, m_type{type}
     {}
 
@@ -346,8 +346,8 @@ protected:
     int                m_id = INVALID_OBJECT_ID;
     int                m_owner_empire_id = ALL_EMPIRES;
     int                m_created_on_turn = INVALID_GAME_TURN;
-    double             m_x = INVALID_POSITION;
-    double             m_y = INVALID_POSITION;
+    int32_t            m_x = INVALID_POSITION;
+    int32_t            m_y = INVALID_POSITION;
     UniverseObjectType m_type = UniverseObjectType::INVALID_UNIVERSE_OBJECT_TYPE;
 
     static inline const SpecialMap EMPTY_SPECIALS{};
@@ -434,7 +434,7 @@ public:
     void Rename(std::string name);   ///< renames this object to \a name
 
     /** moves this object by relative displacements x and y. */
-    void Move(double x, double y);
+    void Move(int32_t x, int32_t y);
 
     /** moves this object to exact map coordinates of specified \a object. */
     void MoveTo(const auto& object) {
@@ -449,7 +449,7 @@ public:
     }
 
     /** moves this object to map coordinates (x, y). */
-    void MoveTo(double x, double y);
+    void MoveTo(int32_t x, int32_t y);
 
     /** Sets all this UniverseObject's meters' initial values equal to their current values. */
     virtual void BackPropagateMeters() noexcept;
@@ -499,7 +499,7 @@ protected:
 
     UniverseObject() = delete;
     UniverseObject(UniverseObjectType type) : UniverseObjectCXBase(type) {}
-    UniverseObject(UniverseObjectType type, std::string name, double x, double y, int owner_id, int creation_turn);
+    UniverseObject(UniverseObjectType type, std::string name, int32_t x, int32_t y, int owner_id, int creation_turn);
     UniverseObject(UniverseObjectType type, std::string name, int owner_id, int creation_turn);
 
     void SetSignalCombiner(const Universe& universe);
