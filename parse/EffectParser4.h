@@ -20,8 +20,8 @@ namespace parse { namespace detail {
         effect_parser_rule                                create_ship_2;
         effect_parser_rule                                create_field_1;
         effect_parser_rule                                create_field_2;
-        effect_parser_rule                                create_system_1;
-        effect_parser_rule                                create_system_2;
+     /* effect_parser_rule                                create_system_1; */
+     /* effect_parser_rule                                create_system_2; */
         effect_parser_rule                                start;
         star_type_parser_rules                            star_type_rules;
         planet_type_parser_rules                          planet_type_rules;

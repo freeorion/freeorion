@@ -135,7 +135,7 @@ namespace parse { namespace detail {
                     deconstruct_movable_vector_(_6, _pass))) ]
             ;
 
-        create_system_1
+     /* create_system_1
             =   ((   omit_[tok.CreateSystem_]
                  >>  label(tok.type_)
                  )
@@ -150,9 +150,9 @@ namespace parse { namespace detail {
                     deconstruct_movable_(_3, _pass),
                     deconstruct_movable_(_4, _pass),
                     deconstruct_movable_vector_(_5, _pass))) ]
-            ;
+            ; */
 
-        create_system_2
+     /* create_system_2
             =   ((   omit_[tok.CreateSystem_]
                  >>  label(tok.x_)
                  )
@@ -165,7 +165,7 @@ namespace parse { namespace detail {
                     deconstruct_movable_(_2, _pass),
                     deconstruct_movable_(_3, _pass),
                     deconstruct_movable_vector_(_4, _pass))) ]
-            ;
+            ; */
 
         start
             %= /*create_planet
@@ -174,8 +174,8 @@ namespace parse { namespace detail {
             |   create_ship_2
             |   create_field_1
             |   create_field_2
-            |   create_system_1
-            |   create_system_2
+         /* |   create_system_1 */
+         /* |   create_system_2 */
             ;
 
      /* create_planet.name("CreatePlanet"); */
@@ -184,8 +184,8 @@ namespace parse { namespace detail {
         create_ship_2.name("CreateShip");
         create_field_1.name("CreateField");
         create_field_2.name("CreateField");
-        create_system_1.name("CreateSystem");
-        create_system_2.name("CreateSystem");
+     /* create_system_1.name("CreateSystem"); */
+     /* create_system_2.name("CreateSystem"); */
 
 #if DEBUG_EFFECT_PARSERS
      /* debug(create_planet); */
@@ -194,8 +194,8 @@ namespace parse { namespace detail {
         debug(create_ship_2);
         debug(create_field_1);
         debug(create_field_2);
-        debug(create_system_1);
-        debug(create_system_2);
+     /* debug(create_system_1); */
+     /* debug(create_system_2); */
 #endif
     }
 

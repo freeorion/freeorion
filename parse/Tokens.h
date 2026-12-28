@@ -70,7 +70,7 @@
     (CreateField)                               \
  /* (CreatePlanet) */                           \
     (CreateShip)                                \
-    (CreateSystem)                              \
+ /* (CreateSystem) */                           \
     (CreationTurn)                              \
  /* (CumulativeTurnsPolicyAdopted) */           \
     (CurrentContent)                            \
