@@ -96,8 +96,7 @@ public:
         KeyRelease,
         TextInput,
         GainingFocus,
-        LosingFocus,
-        TimerFiring
+        LosingFocus
     };
 
     WndEvent(EventType type, Pt pt, Flags<ModKey> mod_keys) :
@@ -147,12 +146,6 @@ public:
         m_key(key)
     {}
 
-    WndEvent(EventType type, unsigned int ticks, Timer* timer) :
-        m_type(type),
-        m_ticks(ticks),
-        m_timer(timer)
-    {}
-
     WndEvent (WndEvent::EventType type, std::string text):
         m_type(type),
         m_text(std::move(text))
@@ -187,33 +180,29 @@ public:
     [[nodiscard]] Flags<ModKey> ModKeys() const noexcept { return m_mod_keys; }   ///< modifiers to the WndEvent's keypress, if any
     [[nodiscard]] Pt            DragMove() const noexcept { return m_drag_move; } ///< amount of drag movement represented by the WndEvent, if any
     [[nodiscard]] int           WheelMove() const noexcept { return m_wheel_move;}///< amount of mouse wheel movement represented by the WndEvent, if any
-    [[nodiscard]] unsigned int  Ticks() const noexcept { return m_ticks; }        ///< number of ticks represented by the WndEvent. if any
-    [[nodiscard]] Timer*        GetTimer() const noexcept { return m_timer; }     ///< Timer represented by the WndEvent. if any
     [[nodiscard]] auto&         GetText() const noexcept { return m_text; }       ///< utf8 text represented by the WndEvent, if any
     [[nodiscard]] auto&         DragDropWnds() const noexcept { return m_drag_drop_wnds; } ///< drag-and-drop wnds represented by the WndEvent, if any
     [[nodiscard]] auto&         GetDragDropWnds() const noexcept { return m_dropped_wnds; }
     [[nodiscard]] auto&         GetAcceptableDropWnds() const noexcept { return m_acceptable_drop_wnds; }
 
 private:
-    EventType                       m_type;
-    Pt                              m_point;
+    EventType     m_type;
+    Pt            m_point;
 
-    uint32_t                   m_key_code_point = 0;
+    uint32_t      m_key_code_point = 0;
 
-    Flags<ModKey>                   m_mod_keys;
-    Pt                              m_drag_move;
-    int                             m_wheel_move = 0;
+    Flags<ModKey> m_mod_keys;
+    Pt            m_drag_move;
+    int           m_wheel_move = 0;
 
     std::map<const Wnd* const, Pt>  m_drag_drop_wnds;
 
-    unsigned int                    m_ticks = 0;
-    Timer*                          m_timer = nullptr;
-    std::string                     m_text;
+    std::string   m_text;
 
     mutable std::vector<std::shared_ptr<Wnd>>   m_dropped_wnds;
     mutable std::map<const Wnd*, bool>          m_acceptable_drop_wnds;
 
-    Key                             m_key{Key::GGK_NONE};
+    Key           m_key{Key::GGK_NONE};
 };
 
 }

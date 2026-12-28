@@ -1175,7 +1175,8 @@ void Empire::UpdateSupplyUnobstructedSystems(const ScriptingContext& context,
             continue; //known to be destroyed so can't affect supply, important just in case being updated on client side
         }
 
-        TraceLogger(supply) << "Fleet " << fleet->ID() << " is in system " << system_id
+        TraceLogger(supply) << fleet->TypeNameAndID()
+                            << " is in system " << system_id
                             << " with next system " << fleet->NextSystemID()
                             << " and is owned by " << fleet->Owner()
                             << " can damage ships: " << fleet->CanDamageShips(context)
@@ -1244,7 +1245,7 @@ void Empire::UpdateSupplyUnobstructedSystems(const ScriptingContext& context,
 
         // has empire ever seen this system with partial or better visibility?
         if (!systems_with_at_least_partial_visibility_at_some_point.contains(sys->ID())) {
-            TraceLogger(supply) << "System " << sys->Name() << " (" << sys->ID() << ") has never been seen";
+            TraceLogger(supply) << sys->TypeNameAndID() << " has never been seen";
             continue;
         }
 
@@ -1254,32 +1255,32 @@ void Empire::UpdateSupplyUnobstructedSystems(const ScriptingContext& context,
         if (unrestricted_friendly_systems.contains(sys->ID())) {
             // in unrestricted friendly systems, supply can propagate
             m_supply_unobstructed_systems.insert(sys->ID());
-            TraceLogger(supply) << "System " << sys->Name() << " (" << sys->ID() << ") +++ is unrestricted and friendly";
+            TraceLogger(supply) << sys->TypeNameAndID() << " +++ is unrestricted and friendly";
 
         } else if (systems_containing_friendly_fleets.contains(sys->ID())) {
             // if there are unrestricted friendly ships, and no unrestricted enemy fleets, supply can propagate
             if (!unrestricted_obstruction_systems.contains(sys->ID())) {
                 m_supply_unobstructed_systems.insert(sys->ID());
-                TraceLogger(supply) << "System " << sys->Name() << " (" << sys->ID() << ") +++ has friendly fleets and no obstructions";
+                TraceLogger(supply) << sys->TypeNameAndID() << " +++ has friendly fleets and no obstructions";
             } else {
-                TraceLogger(supply) << "System " << sys->Name() << " (" << sys->ID() << ") --- is has friendly fleets but has obstructions";
+                TraceLogger(supply) << sys->TypeNameAndID() << " --- is has friendly fleets but has obstructions";
             }
 
         } else if (!systems_containing_obstructing_objects.contains(sys->ID())) {
             // if there are no friendly fleets or obstructing enemy fleets, supply can propagate
             m_supply_unobstructed_systems.insert(sys->ID());
-            TraceLogger(supply) << "System " << sys->Name() << " (" << sys->ID() << ") +++ has no obstructing objects";
+            TraceLogger(supply) << sys->TypeNameAndID() << " +++ has no obstructing objects";
 
         } else if (!systems_with_lane_preserving_fleets.contains(sys->ID())) {
             // if there are obstructing enemy fleets but no friendly fleets that could maintain
             // lane access, supply cannot propagate and this empire's available system exit
-            TraceLogger(supply) << "System " << sys->Name() << " (" << sys->ID() << ") --- has no lane preserving fleets";
+            TraceLogger(supply) << sys->TypeNameAndID() << " --- has no lane preserving fleets";
 
             // lanes for this system are cleared
             if (!m_preserved_system_exit_lanes[sys->ID()].empty()) {
                 std::stringstream ssca;
-                ssca << "Empire::UpdateSupplyUnobstructedSystems clearing preserved lanes for system ("
-                     << sys->ID() << "); available lanes were:";
+                ssca << "Empire::UpdateSupplyUnobstructedSystems clearing preserved lanes for "
+                     << sys->TypeNameAndID() << "; available lanes were:";
                 for (int system_id : m_preserved_system_exit_lanes[sys->ID()])
                     ssca << system_id << ", ";
                 TraceLogger(supply) << ssca.str();
@@ -1287,7 +1288,8 @@ void Empire::UpdateSupplyUnobstructedSystems(const ScriptingContext& context,
             m_preserved_system_exit_lanes[sys->ID()].clear();
 
         } else {
-            TraceLogger(supply) << "Empire::UpdateSupplyUnobstructedSystems : Restricted system " << sys->ID() << " with no friendly fleets, no obustrcting enemy fleets, and no lane-preserving fleets";
+            TraceLogger(supply) << "Empire::UpdateSupplyUnobstructedSystems : Restricted "
+                                << sys->TypeNameAndID() << " with no friendly fleets, no obustrcting enemy fleets, and no lane-preserving fleets";
         }
     }
 }
@@ -3118,11 +3120,11 @@ int Empire::TotalShipsOwned() const {
 void Empire::RecordShipShotDown(const Ship& ship) {
     bool insert_succeeded = m_ships_destroyed.insert(ship.ID()).second;
     if (!insert_succeeded) {
-        DebugLogger() << "Already recorded empire " << m_id << " destruction of ship " << ship.Name() << " (" << ship.ID() << ")";
+        DebugLogger() << "Already recorded empire " << m_id << " destruction of " << ship.TypeNameAndID();
         return; // already recorded this destruction
     }
 
-    DebugLogger() << "Recording empire " << m_id << " destruction of ship " << ship.Name() << " (" << ship.ID() << ")";
+    DebugLogger() << "Recording empire " << m_id << " destruction of " << ship.TypeNameAndID();
     m_empire_ships_destroyed[ship.Owner()]++;
     m_ship_designs_destroyed[ship.DesignID()]++;
     m_species_ships_destroyed[ship.SpeciesName()]++;

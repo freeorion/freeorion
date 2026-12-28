@@ -932,8 +932,8 @@ protected:
     /** Respond to this window losing the input focus. */
     virtual void LosingFocus() {}
 
-    /** Respond to Timer \a timer firing at time \a ticks. */
-    virtual void TimerFiring(unsigned int ticks, Timer* timer) {}
+    /** Respond to Timer firing. */
+    virtual void TimerFiring() {}
 
     /** Handles an WndEvent destined for Wnd \a w, but which this Wnd is
         allowed to handle first.  Returns true if this filter processed the

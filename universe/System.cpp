@@ -397,7 +397,7 @@ void System::AddStarlane(int id) {
     const auto added = m_starlanes.insert(id).second;
     if (added) {
         StateChangedSignal();
-        TraceLogger() << "Added starlane from system " << this->Name() << " (" << this->ID() << ") system " << id;
+        TraceLogger() << "Added starlane from " << this->TypeNameAndID() << " to system " << id;
     }
 }
 

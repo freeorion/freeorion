@@ -1564,7 +1564,7 @@ void MapWnd::CompleteConstruction() {
     ConnectKeyboardAcceleratorSignals();
 
     m_timeout_clock.Stop();
-    m_timeout_clock.Connect(this);
+    m_timeout_clock.Connect(weak_from_this());
 }
 
 void MapWnd::DoLayout() {
@@ -2469,19 +2469,10 @@ void MapWnd::RenderMovementLineETAIndicators(const MapWnd::MovementLineData& mov
 namespace {
     constexpr GG::Pt BORDER_INSET{GG::X1, GG::Y1};
 
-    // Reimplementation of the boost::hash_range function, embedding
-    // boost::hash_combine and using std::hash instead of boost::hash
-    struct hash_clr {
-        std::size_t operator()(const GG::Clr clr) const noexcept {
-            static constexpr std::hash<uint32_t> hasher;
-            return hasher(uint32_t(clr));
-        }
-    };
-
     auto GetFleetFutureTurnDetectionRangeCircles(const ScriptingContext& context,
                                                  const std::set<int>& fleet_ids)
     {
-        std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>, hash_clr> retval;
+        std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>> retval;
 
         for (const auto* fleet : context.ContextObjects().findRaw<Fleet>(fleet_ids)) {
             float fleet_detection_range = 0.0f;
@@ -4118,7 +4109,7 @@ void MapWnd::InitVisibilityRadiiRenderingBuffers() {
     //auto empire_position_max_detection_ranges = universe.GetEmpiresPositionNextTurnFleetDetectionRanges(context);
 
 
-    std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>, hash_clr> circles;
+    std::unordered_map<GG::Clr, std::vector<std::pair<GG::Pt, GG::Pt>>> circles;
 
 
     for (const auto& [empire_id, detection_circles] : empire_position_max_detection_ranges) {
@@ -4933,7 +4924,7 @@ namespace {
             if (auto system = objects.get<System>(fleet->SystemID()))
                 return system;
             ErrorLogger() << "Couldn't get system with id " << fleet->SystemID()
-                          << " of a departing fleet named " << fleet->Name();
+                          << " of a departing " << fleet->TypeNameAndID();
         }
         return nullptr;
     }
@@ -5063,12 +5054,12 @@ void MapWnd::DeferredRefreshFleetButtons() {
             offroad_fleets[{{fleet->X(), fleet->Y()}, fleet->Owner()}].push_back(fleet->ID());
 
         } else {
-            ErrorLogger() << "Fleet "<< fleet->Name() <<"(" << fleet->ID()
-                          << ") is not stationary, departing from a system or in transit."
+            ErrorLogger() << fleet->TypeNameAndID()
+                          << " is not stationary, departing from a system or in transit."
                           << " final dest id is " << fleet->FinalDestinationID()
                           << " travel routes is of length = " << fleet->TravelRoute().size()
                           << " system id is " << fleet->SystemID()
-                          << " location is (" << fleet->X() << "," <<fleet->Y() << ")";
+                          << " location is (" << fleet->X() << "," << fleet->Y() << ")";
         }
     }
 
@@ -6009,16 +6000,18 @@ void MapWnd::Sanitize() {
 }
 
 void MapWnd::ResetTimeoutClock(int timeout_seconds) {
+    using namespace std::chrono;
     m_timeout_time = timeout_seconds <= 0 ?
-                     std::chrono::time_point<std::chrono::high_resolution_clock>() :
-                     std::chrono::high_resolution_clock::now() + std::chrono::high_resolution_clock::duration(std::chrono::seconds(timeout_seconds));
+                     time_point<high_resolution_clock>() :
+                     high_resolution_clock::now() + high_resolution_clock::duration(seconds(timeout_seconds));
 
-    TimerFiring(0, &m_timeout_clock);
+    TimerFiring();
 }
 
-void MapWnd::TimerFiring(unsigned int, GG::Timer*) {
-    const auto remaining = m_timeout_time - std::chrono::high_resolution_clock::now();
-    const auto remaining_sec = std::chrono::duration_cast<std::chrono::seconds>(remaining);
+void MapWnd::TimerFiring() {
+    using namespace std::chrono;
+    const auto remaining = m_timeout_time - high_resolution_clock::now();
+    const auto remaining_sec = duration_cast<seconds>(remaining);
     if (remaining_sec.count() <= 0) {
         m_timeout_clock.Stop();
         m_timeout_remain->SetText("");
@@ -6030,19 +6023,16 @@ void MapWnd::TimerFiring(unsigned int, GG::Timer*) {
     int hour_part = remaining_sec.count() / 3600;
 
     if (hour_part == 0) {
-        if (min_part == 0) {
+        if (min_part == 0)
             m_timeout_remain->SetText(boost::io::str(FlexibleFormat(UserString("MAP_TIMEOUT_SECONDS")) % sec_part));
-        } else {
+        else
             m_timeout_remain->SetText(boost::io::str(FlexibleFormat(UserString("MAP_TIMEOUT_MINS_SECS")) % min_part % sec_part));
-        }
     } else {
          m_timeout_remain->SetText(boost::io::str(FlexibleFormat(UserString("MAP_TIMEOUT_HRS_MINS")) % hour_part % min_part));
     }
 
-    if (!m_timeout_clock.Running()) {
-        m_timeout_clock.Reset(GetApp().Ticks());
-        m_timeout_clock.Start();
-    }
+    if (!m_timeout_clock.Running())
+        m_timeout_clock.Restart();
 }
 
 void MapWnd::PushWndStack(std::shared_ptr<GG::Wnd> wnd) {
@@ -7472,7 +7462,7 @@ namespace {
         // decrease priority of system if previously viewed but not yet explored
         if (!destination->Name().empty()) {
             route_length *= GetOptionsDB().Get<float>("ui.fleet.explore.system.known.multiplier");
-            TraceLogger() << "Deferred priority for system " << destination->Name() << " (" << destination->ID() << ")";
+            TraceLogger() << "Deferred priority for " << destination->TypeNameAndID();
         }
 
         return std::pair{route_length, std::pair{fleet->ID(), std::move(route_ids)}};

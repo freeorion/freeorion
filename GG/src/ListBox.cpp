@@ -485,7 +485,7 @@ void ListBox::CompleteConstruction()
     ValidateStyle();
     SetChildClippingMode(ChildClippingMode::ClipToClient);
     m_auto_scroll_timer.Stop();
-    m_auto_scroll_timer.Connect(this);
+    m_auto_scroll_timer.Connect(weak_from_this());
 
     InstallEventFilter(shared_from_this());
 
@@ -1523,10 +1523,8 @@ void ListBox::DragDropHere(Pt pt, std::map<const Wnd*, bool>& drop_wnds_acceptab
             }
         }
         if (acceptable_drop) {
-            if (!m_auto_scroll_timer.Running()) {
-                m_auto_scroll_timer.Reset(GUI::GetGUI()->Ticks());
-                m_auto_scroll_timer.Start();
-            }
+            if (!m_auto_scroll_timer.Running())
+                m_auto_scroll_timer.Restart();
         } else {
             DragDropLeave();
         }
@@ -1539,44 +1537,53 @@ void ListBox::DragDropLeave()
 void ListBox::CancellingChildDragDrop(const std::vector<const Wnd*>& wnds)
 { ResetAutoScrollVars(); }
 
-void ListBox::TimerFiring(unsigned int ticks, Timer* timer)
+void ListBox::TimerFiring()
 {
-    if (timer == std::addressof(m_auto_scroll_timer) && !m_rows.empty()) {
-        if (m_vscroll) {
-            if (m_auto_scrolling_up &&
-                m_first_row_shown != m_rows.end() &&
-                m_first_row_shown != m_rows.begin()) {
-                m_vscroll->ScrollTo(m_vscroll->PosnRange().first -
-                                    Value((*std::prev(m_first_row_shown))->Height()));
+    if (m_rows.empty())
+        return;
+
+    if (m_vscroll) {
+        if (m_auto_scrolling_up &&
+            m_first_row_shown != m_rows.end() &&
+            m_first_row_shown != m_rows.begin())
+        {
+            m_vscroll->ScrollTo(m_vscroll->PosnRange().first -
+                                Value((*std::prev(m_first_row_shown))->Height()));
+            SignalScroll(*m_vscroll, true);
+        }
+        if (m_auto_scrolling_down) {
+            const iterator last_visible_row = LastVisibleRow();
+            if ((last_visible_row != m_rows.end()) &&
+                (m_first_row_shown != m_rows.end()) &&
+                ((last_visible_row != --m_rows.end()) ||
+                 ClientLowerRight().y < (*last_visible_row)->Bottom()))
+            {
+                m_vscroll->ScrollTo(m_vscroll->PosnRange().first +
+                                    Value((*m_first_row_shown)->Height()));
                 SignalScroll(*m_vscroll, true);
             }
-            if (m_auto_scrolling_down) {
-                iterator last_visible_row = LastVisibleRow();
-                if (last_visible_row != m_rows.end() &&
-                    (last_visible_row != --m_rows.end() ||
-                     ClientLowerRight().y < (*last_visible_row)->Bottom()))
-                {
-                    m_vscroll->ScrollTo(m_vscroll->PosnRange().first +
-                                        Value((*m_first_row_shown)->Height()));
-                    SignalScroll(*m_vscroll, true);
-                }
-            }
         }
-        if (m_hscroll) {
-            if (m_auto_scrolling_left && 0 < m_first_col_shown) {
-                m_hscroll->ScrollTo(m_hscroll->PosnRange().first -
-                                    Value(m_col_widths[m_first_col_shown - 1]));
-                SignalScroll(*m_hscroll, true);
-            }
-            if (m_auto_scrolling_right) {
-                std::size_t last_visible_col = LastVisibleCol();
-                if (last_visible_col < m_col_widths.size() - 1 ||
-                    ClientLowerRight().x < m_rows.front()->Right()) {
-                    m_hscroll->ScrollTo(m_hscroll->PosnRange().first +
-                                        Value(m_col_widths[m_first_col_shown]));
-                    SignalScroll(*m_hscroll, true);
-                }
-            }
+    }
+    if (m_hscroll) {
+        if (m_auto_scrolling_left &&
+            (0u < m_first_col_shown) &&
+            !m_col_widths.empty() &&
+            (m_col_widths.size() > (static_cast<std::size_t>(m_first_col_shown) - 1u)))
+        {
+            m_hscroll->ScrollTo(m_hscroll->PosnRange().first -
+                                Value(m_col_widths[static_cast<std::size_t>(m_first_col_shown) - 1u]));
+            SignalScroll(*m_hscroll, true);
+        }
+        if (m_auto_scrolling_right &&
+            !m_col_widths.empty() &&
+            (m_col_widths.size() > m_first_col_shown) &&
+            !m_rows.empty() &&
+            (LastVisibleCol() < (m_col_widths.size() - 1u) ||
+             ClientLowerRight().x < m_rows.front()->Right()))
+        {
+            m_hscroll->ScrollTo(m_hscroll->PosnRange().first +
+                                Value(m_col_widths[m_first_col_shown]));
+            SignalScroll(*m_hscroll, true);
         }
     }
 }
@@ -1696,7 +1703,6 @@ bool ListBox::EventFilter(Wnd* w, const WndEvent& event)
 
     case WndEvent::EventType::KeyPress:
     case WndEvent::EventType::KeyRelease:
-    case WndEvent::EventType::TimerFiring:
         return false;
 
     default:

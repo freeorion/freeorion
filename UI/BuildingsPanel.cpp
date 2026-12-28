@@ -112,7 +112,7 @@ void BuildingsPanel::Update() {
         auto building = context.ContextObjects().get<Building>(object_id);
         if (!building) {
             ErrorLogger() << "BuildingsPanel::Update couldn't get building with id: " << object_id
-                          << " on planet " << planet->Name();
+                          << " on " << planet->TypeNameAndID();
             continue;
         }
 

@@ -286,8 +286,10 @@ std::string InitialStealthEvent::CombatLogDescription(int viewing_empire_id, con
         std::vector<std::string> cloaked_attackers;
         for (auto& [object_id, object_vis] : visible_objects) {
             const auto obj = context.ContextObjects().get(object_id);
-            const auto& name = obj ? obj->Name() : UserString("UNKNOWN");
-            DebugLogger() << " ... object: " << name << " (" << object_id << ") has vis: " << object_vis;
+            if (obj)
+                DebugLogger() << " ... object: " << obj->TypeNameAndID() << " has vis: " << object_vis;
+            else
+                DebugLogger() << " ... object: " << UserString("UKNOWN") << " (id: " << object_id << ") has vis: " << object_vis;
             if (object_vis > Visibility::VIS_NO_VISIBILITY)
                 continue;
 

@@ -107,31 +107,19 @@ std::string UniverseObject::Dump(uint8_t) const {
     const ScriptingContext& context = IApp::GetApp()->GetContext();
     const auto& universe = context.ContextUniverse();
     const auto& objects = context.ContextObjects();
-    auto system = objects.get<System>(this->SystemID());
 
     std::string retval;
     retval.reserve(2048); // guesstimate
-    retval.append(to_string(m_type)).append(" ")
-          .append(std::to_string(this->ID())).append(": ").append(this->Name());
+    retval.append(this->TypeNameAndID());
 
-    if (system) {
-        auto& sys_name = system->Name();
-        if (sys_name.empty())
-            retval.append("  at: (System ").append(std::to_string(system->ID())).append(")");
-        else
-            retval.append("  at: ").append(sys_name);
+    if (auto system = objects.get<System>(this->SystemID())) {
+        retval.append("  at: ").append(system->TypeNameAndID());
     } else {
         retval.append("  at: (").append(std::to_string(this->X())).append(", ")
               .append(std::to_string(this->Y())).append(")");
         int near_id = universe.GetPathfinder().NearestSystemTo(this->X(), this->Y(), objects);
-        auto near_system = objects.get<System>(near_id);
-        if (near_system) {
-            auto& sys_name = near_system->Name();
-            if (sys_name.empty())
-                retval.append(" nearest (System ").append(std::to_string(near_system->ID())).append(")");
-            else
-                retval.append(" nearest ").append(near_system->Name());
-        }
+        if (auto near_system = objects.get<System>(near_id))
+            retval.append(" nearest ").append(near_system->TypeNameAndID());
     }
     if (Unowned()) {
         retval.append(" owner: (Unowned) ");

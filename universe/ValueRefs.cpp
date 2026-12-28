@@ -228,8 +228,7 @@ namespace {
             break;
         }
         if (obj) {
-            retval += UserString(to_string(obj->ObjectType())) + " "
-                    + std::to_string(obj->ID()) + " ( " + obj->Name() + " ) ";
+            retval += obj->TypeNameAndID() + " ";
             initial_obj = obj;
         } else {
             retval += "(no object)";
@@ -271,12 +270,12 @@ namespace {
         if (initial_obj == obj)
             return retval; // don't need to add anything else
 
+        retval.append("  Referenced Object: ");
         // output the final reference object, if any
         if (obj)
-            retval.append("  Referenced Object: ").append(UserString(to_string(obj->ObjectType())))
-                  .append(" ").append(std::to_string(obj->ID())).append(" ( ").append(obj->Name()).append(" )");
+            retval.append(obj->TypeNameAndID());
         else
-            retval.append("  Referenced Object: (no object)");
+            retval.append("(no object)");
 
         return retval;
     }
@@ -702,9 +701,7 @@ ErrorLogger() << "Variable<" #T ">::Eval unrecognized object "                  
                  "property: "                                                                  \
               << TraceReference(GetPropertyAsString(), m_container_type, m_ref_type, context); \
 if (context.source)                                                                            \
-    ErrorLogger() << "source: " << context.source->ObjectType() << " "                         \
-                  << context.source->ID() << " ( "                                             \
-                  << context.source->Name() << " ) ";                                          \
+    ErrorLogger() << "source: " << context.source->TypeNameAndID();                            \
 else                                                                                           \
     ErrorLogger() << "source (none)";
 

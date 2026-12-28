@@ -2251,12 +2251,12 @@ namespace {
             static constexpr auto is_obstructive = [](const Fleet* fleet) noexcept -> bool
             { return fleet && fleet->Aggression() == FleetAggression::FLEET_OBSTRUCTIVE; };
 
-            DebugLogger(combat) << "CombatConditionsInSystem() for system (" << system_id << ") " << system->Name();
+            DebugLogger(combat) << "CombatConditionsInSystem() for " << system->TypeNameAndID();
             DebugLogger(combat) << "   fleets here: " << [&fleets]() {
                 std::string retval;
                 for (auto& f : fleets) {
-                    retval.append(f->Name()).append(" ( id: ").append(std::to_string(f->ID()))
-                          .append("  owner: ").append(std::to_string(f->Owner()))
+                    retval.append(f->TypeNameAndID())
+                          .append(" (owner: ").append(std::to_string(f->Owner()))
                           .append("  aggression: ").append(to_string(f->Aggression()))
                           .append(" )   ");
                 }
@@ -2375,7 +2375,7 @@ namespace {
             return {}; // no such system
 
         TraceLogger(combat) << "\t** GetObjsVisibleToEmpire<" << typeid(FleetOrPlanet).name()
-                            << "> " << empire_id << " at system " << system->Name();
+                            << "> " << empire_id << " at " << system->TypeNameAndID();
 
         // check visibility of object by empire/neutrals
         const auto is_visible_to_empire = [&context, &override_vis_ids, empire_id](const auto* obj) {
@@ -2534,7 +2534,7 @@ namespace {
                     at_war_with_empire_ids.contains(visible_planet_empire_id))
                 {
                     DebugLogger(combat) << "   Aggressive fleet empire " << aggressive_empire_id
-                                        << " sees at war target planet " << planet->Name()
+                                        << " sees at war target " << planet->TypeNameAndID()
                                         << " (owner: " << visible_planet_empire_id << ")";
                     return true;  // an aggressive empire can see a planet onwned by an empire it is at war with
                 }
@@ -2572,8 +2572,8 @@ namespace {
                  | range_filter(not_self_owned) | range_filter(at_war_with))
             {
                 DebugLogger(combat) << "   aggressive fleet empire " << aggressive_empire_id
-                                    << " sees at-war target fleet " << fleet->Name()
-                                    << " (" << fleet->ID() << " of empire " << fleet->Owner() << ")";
+                                    << " sees at-war empire " << fleet->Owner()
+                                    << " target " << fleet->TypeNameAndID();
                 return true;  // an aggressive empire can see a fleet owned by an empire it is at war with
             }
         }
@@ -2830,12 +2830,10 @@ namespace {
 
                 const auto attacker_object_type = attacker->ObjectType();
 
-                DebugLogger() << "Attacker " << to_string(attacker_object_type)
-                              << " " << attacker->Name() << " (id: " << attacker->ID()
-                              << "  empire: " << std::to_string(attacker_empire_id)
-                              << ")  attacks " << target_ship->Name()
-                              << " (id: " << target_ship->ID()
-                              << "  empire: " << std::to_string(target_empire_id)
+                DebugLogger() << "Attacker " << attacker->TypeNameAndID()
+                              << " (empire: " << std::to_string(attacker_empire_id)
+                              << ")  attacks " << target_ship->TypeNameAndID()
+                              << "  (empire: " << std::to_string(target_empire_id)
                               << "  species: " << target_ship->SpeciesName() << ")";
 
                 if (attacker_empire)
@@ -3139,10 +3137,9 @@ namespace {
             // how many troops are invading?
             planet_empire_troops[ship->OrderedInvadePlanet()][ship->Owner()] += ship->TroopCapacity(universe);
 
-            DebugLogger() << "HandleInvasion has accounted for "<< ship->TroopCapacity(universe)
-                          << " troops to invade " << planet->Name()
-                          << " and is destroying ship " << ship->ID()
-                          << " named " << ship->Name();
+            DebugLogger() << "HandleInvasion has accounted for " << ship->TroopCapacity(universe)
+                          << " troops to invade " << planet->TypeNameAndID()
+                          << " and is destroying " << ship->TypeNameAndID();
         }
 
         static constexpr auto to_id = [](const auto& o) noexcept { return o->ID(); };
@@ -3238,7 +3235,7 @@ namespace {
                     continue;   // if troops all belong to planet owner, not a combat.
 
             } else {
-                DebugLogger() << "Ground combat troops on " << planet->Name() << " :";
+                DebugLogger() << "Ground combat troops on " << planet->TypeNameAndID() << " :";
                 for (const auto& [empire_with_troops_id, empire_troop_level] : empires_troops)
                     DebugLogger() << " ... empire: " << empire_with_troops_id << " : " << empire_troop_level;
                 Planet::ResolveGroundCombat(empires_troops, empires.GetDiplomaticStatuses());
@@ -3836,9 +3833,9 @@ namespace {
 
             // intentionally excluding aggressive fleets
             for (const Fleet* fleet : fleets | range_filter(not_null) | range_filter(is_obstructive)) {
-                DebugLogger(combat) << "   finding ship to reveal for obstructive fleet: "
-                                    << fleet->Name() << " (" << fleet->ID()
-                                    << ") ship ids: " << to_string(fleet->ShipIDs());
+                DebugLogger(combat) << "   finding ship to reveal for obstructive "
+                                    << fleet->TypeNameAndID()
+                                    << " ship ids: " << to_string(fleet->ShipIDs());
 
                 // if there is already a blockade-capable visible ship, don't need to reveal anything
                 auto vis_ships_rng = fleet->ShipIDs()
@@ -3863,8 +3860,8 @@ namespace {
                     const auto& [ship, stealth] = *it;
                     static_assert(std::is_same_v<std::decay_t<decltype(ship)>, const Ship*>);
                     retval[empire_id].push_back(ship->ID());
-                    DebugLogger(combat) << "      picked lowest stealth not-visible blockade capable ship in fleet: "
-                                        << ship->Name() << " (id: " << ship->ID() << " stealth: " << stealth << ")";
+                    DebugLogger(combat) << "      picked lowest stealth not-visible blockade capable ship in: "
+                                        << ship->TypeNameAndID() << " stealth: " << stealth;
                 } else {
                     DebugLogger(combat) << "      no not-visible blockade capable ships in fleet!";
                 }
@@ -3902,15 +3899,13 @@ namespace {
         if (move_path.empty())
             return;
 
-        DebugLogger() << "Fleet " << fleet->Name() << " (" << fleet->ID()
-                      << ")  route:" << [&]()
+        DebugLogger() << fleet->TypeNameAndID() << "  route:" << [&]()
             {
                 std::string ss;
                 ss.reserve(fleet->TravelRoute().size() * 32); // guesstimate
                 for (auto sys_id : fleet->TravelRoute()) {
                     if (auto sys = objects.getRaw<const System>(sys_id))
-                        ss.append("  ").append(sys->Name()).append(" (")
-                        .append(std::to_string(sys_id)).append(")");
+                        ss.append("  ").append(sys->TypeNameAndID());
                     else
                         ss.append("  (?) (").append(std::to_string(sys_id)).append(")");
                 }
@@ -3922,8 +3917,7 @@ namespace {
                 ss.reserve(move_path.size() * 32); // guesstimate
                 for (const auto& node : move_path) {
                     if (auto sys = objects.getRaw<const System>(node.object_id))
-                        ss.append("  ").append(sys->Name()).append(" (")
-                        .append(std::to_string(node.object_id)).append(")");
+                        ss.append("  ").append(sys->TypeNameAndID());
                     else
                         ss.append("  (-)");
                 }
@@ -3935,11 +3929,11 @@ namespace {
                        int last_sys_id, const ScriptingContext& context)
     {
         const System* sys = context.ContextObjects().getRaw<const System>(last_sys_id);
-        DebugLogger() << "Truncated fleet " << fleet->Name() << " (" << fleet->ID()
-                      << ") route from: " << to_string(old_route)
-                      << " to end at last reachable system: "
-                      << (sys ? sys->Name() : "(Unknown system)") << " (" << last_sys_id << ")"
-                      << " :" << to_string(fleet->TravelRoute());
+        DebugLogger() << "Truncated " << fleet->TypeNameAndID()
+                      << " route from: " << to_string(old_route)
+                      << " to end at last reachable : "
+                      << (sys ? sys->TypeNameAndID() : ("(Unknown system id: " + std::to_string(last_sys_id)))
+                      << " : " << to_string(fleet->TravelRoute());
     }
 
     void GenerateSitrepsForBlockades(const auto& fleet_owner_and_blockading_fleets,
@@ -4121,8 +4115,8 @@ namespace {
         for (auto& [fleet, path] : fleets_move_pathes | range_filter(in_system_and_moving)) {
             const auto fleet_sys_id = fleet->SystemID();
             if (!context.ContextObjects().getRaw<System>(fleet_sys_id)) {
-                ErrorLogger() << "Couldn't find system with id " << fleet_sys_id << " that fleet "
-                              << fleet->Name() << " (" << fleet->ID() << ") is supposedly in / departing";
+                ErrorLogger() << "Couldn't find system with id " << fleet_sys_id << " that "
+                              << fleet->TypeNameAndID() << " is supposedly in / departing";
                 continue;
             }
             fleet->SetArrivalStarlane(fleet_sys_id);
@@ -4360,11 +4354,12 @@ void ServerApp::ProcessCombats() {
     // loop through assembled combat infos, handling each combat to update the
     // various systems' CombatInfo structs
     for (CombatInfo& combat_info : combats) {
-        const auto combat_system = combat_info.GetSystem();
-        if (combat_system)
+        if (const auto combat_system = combat_info.GetSystem()) {
             combat_system->SetLastTurnBattleHere(m_context.current_turn);
-
-        DebugLogger(combat) << "Processing combat at " << (combat_system ? combat_system->Name() : "(No System id: " + std::to_string(combat_info.system_id) + ")");
+            DebugLogger(combat) << "Processing combat at " << combat_system->TypeNameAndID();
+        } else {
+            DebugLogger(combat) << "Processing combat at non-system id: " << combat_info.system_id;
+        }
         TraceLogger(combat) << combat_info.objects.Dump();
 
         AutoResolveCombat(combat_info);

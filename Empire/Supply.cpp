@@ -433,7 +433,7 @@ void SupplyManager::Update(const ScriptingContext& context) {
         // pass over all empire-supplied systems, removing supply for all
         // but the empire with the highest supply range in each system
         for (const auto* sys : objects.findRaw<System>(systems_with_supply_in_them)) {
-            TraceLogger(supply) << "Determining top supply empire in system " << sys->Name() << " (" << sys->ID() << ")";
+            TraceLogger(supply) << "Determining top supply empire in " << sys->TypeNameAndID();
             // sort empires by range in this system
             std::map<float, std::set<int>> empire_ranges_here;
             for (auto& [empire_id, system_ranges] : empire_propagating_supply_ranges) {
