@@ -514,6 +514,33 @@ namespace {
         auto destination = ValueRef::CloneUnique(py::extract<condition_wrapper>(kw["destination"])().condition);
         return effect_wrapper(std::make_shared<Effect::SetDestination>(std::move(destination)));
     }
+
+    effect_wrapper create_system(const py::tuple&, const py::dict& kw) {
+        std::unique_ptr<ValueRef::ValueRef< ::StarType>> type;
+        if (kw.has_key("type"))
+            type = pyobject_to_vref_enum< ::StarType>(kw["type"]);
+
+        auto x = pyobject_to_vref_or_cast<double, int>(kw["x"]);
+        auto y = pyobject_to_vref_or_cast<double, int>(kw["y"]);
+
+        std::unique_ptr<ValueRef::ValueRef<std::string>> name;
+        if (kw.has_key("name"))
+            name = pyobject_to_vref<std::string>(kw["name"]);
+
+        std::vector<std::unique_ptr<Effect::Effect>> effects;
+        if (kw.has_key("effects")) {
+            py::stl_input_iterator<effect_wrapper> effects_begin(kw["effects"]), effects_end;
+            for (auto it = effects_begin; it != effects_end; ++it)
+                effects.push_back(ValueRef::CloneUnique(it->effect));
+        }
+
+        return effect_wrapper(std::make_shared<Effect::CreateSystem>(
+            std::move(type),
+            std::move(x),
+            std::move(y),
+            std::move(name),
+            std::move(effects)));
+    }
 }
 
 BOOST_PYTHON_MODULE(_effects) {
@@ -542,6 +569,7 @@ BOOST_PYTHON_MODULE(_effects) {
     py::def("SetSpecies", py::raw_function(set_species));
     py::def("CreateField", py::raw_function(create_field));
     py::def("SetDestination", py::raw_function(set_destination));
+    py::def("CreateSystem", py::raw_function(create_system));
 
     // set_non_ship_part_meter_enum_grammar
     for (const auto& meter : std::initializer_list<std::pair<const char*, MeterType>>{
