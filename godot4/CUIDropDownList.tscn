@@ -1,3 +1,14 @@
-[gd_scene format=3 uid="uid://8t752v3txjos"]
+[gd_scene load_steps=4 format=3 uid="uid://8t752v3txjos"]
+
+[ext_resource type="StyleBox" uid="uid://b3lj6rsb2mspy" path="res://assets/resources/DropDownListDisabled.tres" id="1_2c5pb"]
+[ext_resource type="StyleBox" uid="uid://waxwmqgefau0" path="res://assets/resources/DropDownListFocus.tres" id="1_k0ej5"]
+[ext_resource type="StyleBox" uid="uid://6fu0c2rk1tbk" path="res://assets/resources/DropDownListNormal.tres" id="2_ppows"]
 
 [node name="CUIDropDownList" type="OptionButton"]
+theme_override_colors/font_disabled_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/focus = ExtResource("1_k0ej5")
+theme_override_styles/disabled = ExtResource("1_2c5pb")
+theme_override_styles/hover = ExtResource("2_ppows")
+theme_override_styles/pressed = ExtResource("2_ppows")
+theme_override_styles/normal = ExtResource("2_ppows")
