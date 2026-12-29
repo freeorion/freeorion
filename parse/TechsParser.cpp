@@ -21,7 +21,6 @@ extern "C" BOOST_SYMBOL_EXPORT PyObject* PyInit__techs();
 extern "C" BOOST_SYMBOL_EXPORT PyObject* PyInit__techs_categories();
 
 namespace {
-    std::set<std::string>* g_categories_seen = nullptr;
     std::map<std::string, std::unique_ptr<TechCategory>, std::less<>>* g_categories = nullptr;
 
     struct py_grammar {
@@ -164,8 +163,6 @@ namespace {
             graphic = boost::python::extract<std::string>(kw["graphic"])();
 
 
-        g_categories_seen->emplace(category);
-
         auto name_copy{name};
         p.techs.emplace(std::piecewise_construct,
                         std::forward_as_tuple(std::move(name_copy)),
@@ -203,9 +200,7 @@ namespace parse {
     T techs(const PythonParser& parser, const std::filesystem::path& path, bool& success) {
         TechManager::TechContainer techs_;
         std::map<std::string, std::unique_ptr<TechCategory>, std::less<>> categories;
-        std::set<std::string> categories_seen;
 
-        g_categories_seen = std::addressof(categories_seen);
         g_categories = std::addressof(categories);
 
         ScopedTimer timer("Techs Parsing");
@@ -227,7 +222,7 @@ namespace parse {
         std::transform(categories.begin(), categories.end(), std::inserter(cats, cats.end()), extract_cats);
 
         success = file_success;
-        return std::make_tuple(std::move(techs_), std::move(cats), categories_seen);
+        return std::make_tuple(std::move(techs_), std::move(cats));
     }
 }
 
