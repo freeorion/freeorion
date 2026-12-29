@@ -49,6 +49,8 @@ SCAVANGE_FUEL_UNOWNED = EffectsGroup(
 
 REGULAR_HULL_DETECTION = EffectsGroup(scope=IsSource, effects=SetDetection(value=Value + 25))
 
+GOOD_HULL_DETECTION = EffectsGroup(scope=IsSource, effects=SetDetection(value=Value + 50))
+
 WEAK_VISION = EffectsGroup(scope=IsSource, accountinglabel="WEAK_VISION_LABEL", effects=SetDetection(value=Value + 10))
 
 MODERATE_VISION = EffectsGroup(
