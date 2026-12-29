@@ -11,6 +11,7 @@ from focs._conditions import (
     OwnedBy,
     Planet,
     Random,
+    Ship,
     Stationary,
     Stealth,
     System,
@@ -89,6 +90,29 @@ HUNT_BUILDINGS = EffectsGroup(
             & Contains(IsBuilding() & Stealth(high=Source.Detection))
         )
         & WithinDistance(distance=Source.Detection, condition=IsSource)
+    ),
+)
+
+HUNT_SHIPS = EffectsGroup(
+    scope=Object(id=Source.FleetID)
+    & Fleet
+    & Number(
+        low=1,
+        condition=Ship
+        & OwnedBy(affiliation=AnyEmpire)
+        & Stealth(high=Source.Detection)
+        & WithinDistance(distance=Source.Detection, condition=IsSource),
+    ),
+    activation=Unowned,
+    stackinggroup="MONSTER_FLEET_MOVE_STACK",
+    effects=SetDestination(
+        destination=System
+        & Contains(
+            Ship
+            & OwnedBy(affiliation=AnyEmpire)
+            & Stealth(high=Source.Detection)
+            & WithinDistance(distance=Source.Detection, condition=IsSource)
+        )
     ),
 )
 
