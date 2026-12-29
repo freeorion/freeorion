@@ -2,6 +2,7 @@ from focs._conditions import (
     ContainedBy,
     Contains,
     Fleet,
+    HasSpecies,
     InSystem,
     IsBuilding,
     IsSource,
@@ -62,6 +63,34 @@ def MONSTER_MOVE(probability: float, not_owned: bool):
         effects=SetDestination(destination=destination),
     )
 
+
+HUNT_BUILDINGS = EffectsGroup(
+    scope=Object(id=Source.FleetID)
+    & Fleet
+    & Number(
+        low=1,
+        condition=System
+        & Contains(
+            Planet()
+            & HasSpecies()
+            & OwnedBy(affiliation=AnyEmpire)
+            & Contains(IsBuilding() & Stealth(high=Source.Detection))
+        )
+        & WithinDistance(distance=Source.Detection, condition=IsSource),
+    ),
+    activation=Unowned,
+    stackinggroup="MONSTER_FLEET_MOVE_STACK",
+    effects=SetDestination(
+        destination=System
+        & Contains(
+            Planet()
+            & HasSpecies()
+            & OwnedBy(affiliation=AnyEmpire)
+            & Contains(IsBuilding() & Stealth(high=Source.Detection))
+        )
+        & WithinDistance(distance=Source.Detection, condition=IsSource)
+    ),
+)
 
 HUNT_PLANETS = EffectsGroup(
     scope=Object(id=Source.FleetID)
