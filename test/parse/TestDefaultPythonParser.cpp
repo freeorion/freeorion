@@ -79,15 +79,13 @@ BOOST_AUTO_TEST_CASE(parse_techs_full) {
 
     BOOST_REQUIRE(techs_opt);
 
-    auto [techs, tech_categories, categories_seen] = *std::move(techs_opt);
+    auto [techs, tech_categories] = *std::move(techs_opt);
 
     BOOST_CHECK(!techs.empty());
     BOOST_CHECK(!tech_categories.empty());
-    BOOST_CHECK(!categories_seen.empty());
 
     BOOST_REQUIRE_EQUAL(213, techs.size());
     BOOST_REQUIRE_EQUAL(9, tech_categories.size());
-    BOOST_REQUIRE_EQUAL(9, categories_seen.size());
 
     // validate tags for having only underscore or uppercase latin letters
     for (const auto& tech : techs) {

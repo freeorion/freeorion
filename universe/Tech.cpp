@@ -513,8 +513,7 @@ void TechManager::CheckPendingTechs() const {
     if (!parsed)
         return;
 
-    std::set<std::string> categories_seen_in_techs;
-    std::tie(m_techs, m_categories, categories_seen_in_techs) = std::move(*parsed);
+    std::tie(m_techs, m_categories) = std::move(*parsed);
 
     // check for missing prerequisites
     for (const auto& [tech_name, tech] : m_techs) {
@@ -541,6 +540,11 @@ void TechManager::CheckPendingTechs() const {
             prereq_it->second.m_unlocked_techs.push_back(tech_name);
         }
     }
+
+    // fill in categories seen in techs
+    std::set<std::string> categories_seen_in_techs;
+    for (const auto& tech : m_techs | range_values)
+        categories_seen_in_techs.insert(tech.Category());
 
     // check for empty categories
     std::vector<std::string> empty_defined_categories;

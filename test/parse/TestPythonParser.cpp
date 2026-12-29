@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(parse_techs) {
 
     BOOST_REQUIRE(techs_opt);
 
-    auto [techs, tech_categories, categories_seen] = *std::move(techs_opt);
+    auto [techs, tech_categories] = *std::move(techs_opt);
     BOOST_REQUIRE(!tech_categories.empty());
 
     BOOST_REQUIRE(tech_categories.contains("PRODUCTION_CATEGORY"));
@@ -104,10 +104,6 @@ BOOST_AUTO_TEST_CASE(parse_techs) {
     BOOST_REQUIRE(test_colour == cat_it->second.colour);
 
     BOOST_REQUIRE(!techs.empty());
-    BOOST_REQUIRE(!categories_seen.empty());
-
-    BOOST_REQUIRE(!categories_seen.contains("PRODUCTION_CATEGORY"));
-    BOOST_REQUIRE(categories_seen.contains("GROWTH_CATEGORY"));
 
     {
         const auto tech_it = techs.find("LRN_ALGO_ELEGANCE");
@@ -270,7 +266,6 @@ BOOST_AUTO_TEST_CASE(parse_techs) {
     // test it last
     BOOST_REQUIRE_EQUAL(2, techs.size());
     BOOST_REQUIRE_EQUAL(9, tech_categories.size());
-    BOOST_REQUIRE_EQUAL(2, categories_seen.size());
 }
 
 BOOST_AUTO_TEST_CASE(parse_species) {

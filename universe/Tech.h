@@ -193,8 +193,7 @@ public:
 
     using TechParseTuple = std::tuple<
         TechContainer,          // techs
-        TechCategoryContainer,  // tech_categories,
-        std::set<std::string>   // categories_seen
+        TechCategoryContainer   // tech_categories
         >;
     /** Sets types to the value of \p future. */
     FO_COMMON_API void SetTechs(Pending::Pending<TechParseTuple>&& future);
