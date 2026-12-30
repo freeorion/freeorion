@@ -44,7 +44,7 @@ namespace parse {
 namespace {
     const boost::phoenix::function<parse::detail::is_unique> is_unique_;
 
-    void insert_shippart(std::map<std::string, std::unique_ptr<ShipPart>, std::less<>>& ship_parts,
+    void insert_shippart(ContentMap<ShipPart>& ship_parts,
                          ShipPartClass part_class,
                          const parse::detail::OptCap_OptStat2_OptMovTargets_OptMovFighterDam_OptMovShipDam& capacity__stat2__targets__fighterdam__shipdam,
                          parse::detail::MovableEnvelope<CommonParams>& common_params,
@@ -61,28 +61,27 @@ namespace {
         std::tie(capacity, stat2, combat_targets, total_fighter_damage, total_ship_damage) = capacity__stat2__targets__fighterdam__shipdam;
 
 
-        auto ship_part = std::make_unique<ShipPart>(
-            part_class,
-            (capacity ? *capacity : 0.0),
-            (stat2 ? *stat2 : 1.0),
-            std::move(*common_params.OpenEnvelope(pass)),
-            std::move(more_common_params.name),
-            std::move(more_common_params.description),
-            std::move(more_common_params.exclusions),
-            (mountable_slot_types ? std::move(*mountable_slot_types) : std::vector<ShipSlotType>{}),
-            std::move(icon),
-            !no_default_capacity_effect,
-            (combat_targets ? (*combat_targets).OpenEnvelope(pass) : nullptr),
-            (total_fighter_damage ? (*total_fighter_damage).OpenEnvelope(pass) : nullptr),
-            (total_ship_damage ? (*total_ship_damage).OpenEnvelope(pass) : nullptr));
-
-        auto& part_name{ship_part->Name()};
-        ship_parts.emplace(part_name, std::move(ship_part));
+        auto part_name{more_common_params.name};
+        ship_parts.emplace(std::piecewise_construct,
+            std::forward_as_tuple(std::move(part_name)),
+            std::forward_as_tuple(part_class,
+                (capacity ? *capacity : 0.0),
+                (stat2 ? *stat2 : 1.0),
+                std::move(*common_params.OpenEnvelope(pass)),
+                std::move(more_common_params.name),
+                std::move(more_common_params.description),
+                std::move(more_common_params.exclusions),
+                (mountable_slot_types ? std::move(*mountable_slot_types) : std::vector<ShipSlotType>{}),
+                std::move(icon),
+                !no_default_capacity_effect,
+                (combat_targets ? (*combat_targets).OpenEnvelope(pass) : nullptr),
+                (total_fighter_damage ? (*total_fighter_damage).OpenEnvelope(pass) : nullptr),
+                (total_ship_damage ? (*total_ship_damage).OpenEnvelope(pass) : nullptr)));
     }
 
     BOOST_PHOENIX_ADAPT_FUNCTION(void, insert_shippart_, insert_shippart, 9)
 
-    using start_rule_payload = std::map<std::string, std::unique_ptr<ShipPart>, std::less<>>;
+    using start_rule_payload = ContentMap<ShipPart>;
     using start_rule_signature = void(start_rule_payload&);
 
     struct grammar : public parse::detail::grammar<start_rule_signature> {

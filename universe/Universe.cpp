@@ -1852,7 +1852,7 @@ void Universe::GetEffectsAndTargets(std::map<int, Effect::SourcesEffectsTargetsA
             continue;
 
         DispatchEffectsGroupScopeEvaluations(EffectsCauseType::ECT_SHIP_PART, ship_part_name,
-                                             source_objects, ship_part->Effects(),
+                                             source_objects, ship_part.Effects(),
                                              only_meter_effects,
                                              context, potential_targets,
                                              potential_ids_set,

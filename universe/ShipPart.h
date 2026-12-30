@@ -4,6 +4,7 @@
 
 #include "CommonParams.h"
 #include "ConstantsFwd.h"
+#include "../util/ContentMap.h"
 #include "../util/Enum.h"
 #include "../util/Pending.h"
 
@@ -154,7 +155,7 @@ private:
 //! Holds FreeOrion available ShipParts
 class FO_COMMON_API ShipPartManager {
 public:
-    using ShipPartMap = std::map<std::string, std::unique_ptr<ShipPart>, std::less<>>;
+    using ShipPartMap = ContentMap<ShipPart>;
     using iterator = ShipPartMap::const_iterator;
     using const_iterator = iterator;
 
