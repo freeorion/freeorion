@@ -58,7 +58,7 @@ namespace parse {
     std::vector<UnlockableItem> starting_buildings(const std::filesystem::path& path)
     { return {}; }
 
-    std::map<std::string, std::unique_ptr<ShipPart>, std::less<>> ship_parts(const std::filesystem::path& path)
+    ContentMap<ShipPart> ship_parts(const std::filesystem::path& path)
     { return {}; }
 
     ContentMap<ShipHull> ship_hulls(const PythonParser& parser, const std::filesystem::path& path, bool& success)

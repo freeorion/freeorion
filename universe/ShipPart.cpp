@@ -573,7 +573,7 @@ ShipPartManager::ShipPartManager() {
 const ShipPart* ShipPartManager::GetShipPart(std::string_view name) const {
     CheckPendingShipParts();
     auto it = m_parts.find(name);
-    return it != m_parts.end() ? it->second.get() : nullptr;
+    return it != m_parts.end() ? std::addressof(it->second) : nullptr;
 }
 
 ShipPartManager& ShipPartManager::GetShipPartManager() {
@@ -620,7 +620,7 @@ void ShipPartManager::CheckPendingShipParts() const {
     TraceLogger() << [this]() {
         std::string retval("Part Types:");
         for (const auto& [part_name, part] : m_parts)
-            retval.append("\n\t").append(part_name).append(" class: ").append(to_string(part->Class()));
+            retval.append("\n\t").append(part_name).append(" class: ").append(to_string(part.Class()));
         return retval;
     }();
 }

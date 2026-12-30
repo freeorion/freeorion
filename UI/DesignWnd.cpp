@@ -1471,11 +1471,11 @@ PartGroupsType PartsListBox::GroupAvailableDisplayableParts(const Empire*) const
 
     // loop through all possible parts
     for (const auto& [part_name, part] : GetShipPartManager()) {
-        if (!part->Producible())
+        if (!part.Producible())
             continue;
 
         // check whether this part should be shown in list
-        ShipPartClass part_class = part->Class();
+        ShipPartClass part_class = part.Class();
         if (!m_part_classes_shown.contains(part_class))
             continue;   // part of this class is not requested to be shown
 
@@ -1484,8 +1484,8 @@ PartGroupsType PartsListBox::GroupAvailableDisplayableParts(const Empire*) const
         if (!shown)
             continue;
 
-        for (ShipSlotType slot_type : part->MountableSlotTypes())
-            part_groups[{part_class, slot_type}].push_back(part.get());
+        for (ShipSlotType slot_type : part.MountableSlotTypes())
+            part_groups[{part_class, slot_type}].push_back(std::addressof(part));
     }
     return part_groups;
 }
@@ -1815,7 +1815,7 @@ void DesignWnd::PartPalette::CompleteConstruction() {
     {
         // are there any parts of this class?
         const auto is_name_and_class = [part_class](auto& name_part)
-        { return name_part.second && name_part.second->Class() == part_class; };
+        { return name_part.second.Class() == part_class; };
         if (range_none_of(part_manager, is_name_and_class))
             continue;
 

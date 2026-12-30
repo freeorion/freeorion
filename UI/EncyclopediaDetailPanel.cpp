@@ -315,7 +315,7 @@ namespace {
         else if (dir_name == "ENC_SHIP_PART") {
             for (auto& [part_name, part] : GetShipPartManager()) {
                 if (!exclude_custom_categories_from_dir_name ||
-                    part->PediaTags().empty())
+                    part.PediaTags().empty())
                 {
                     auto& us_name{UserString(part_name)};
                     retval.emplace_back(std::piecewise_construct,
@@ -721,7 +721,7 @@ namespace {
 
             // part types
             for (auto& [part_name, part_type] : GetShipPartManager())
-                if (HasCustomCategoryNoPrefixCheck(part_type->PediaTags(), dir_name))
+                if (HasCustomCategoryNoPrefixCheck(part_type.PediaTags(), dir_name))
                     dir_entries.emplace_back(std::piecewise_construct,
                                              std::forward_as_tuple(UserString(part_name)),
                                              std::forward_as_tuple(VarText::SHIP_PART_TAG, part_name));
