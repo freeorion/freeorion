@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://cmev1o4xqk6yo"]
+[gd_scene load_steps=10 format=3 uid="uid://cmev1o4xqk6yo"]
 
 [ext_resource type="Script" uid="uid://bbugbipdgat1a" path="res://ServerConnectWnd.gd" id="1_feyjp"]
 [ext_resource type="StyleBox" uid="uid://mo35a1kan85v" path="res://assets/resources/WndInner.tres" id="1_pmgsy"]
@@ -7,33 +7,51 @@
 [ext_resource type="StyleBox" uid="uid://b4jh7tjgkkiip" path="res://assets/resources/EditNormal.tres" id="2_van7o"]
 [ext_resource type="PackedScene" uid="uid://def30geg53eqr" path="res://CUIRadioStateButton.tscn" id="5_bw724"]
 [ext_resource type="PackedScene" uid="uid://8t752v3txjos" path="res://CUIDropDownList.tscn" id="7_jxfo2"]
+[ext_resource type="Script" uid="uid://ccpmt78nfnf51" path="res://CUIWndPanelContainer.gd" id="8_kuen1"]
+[ext_resource type="StyleBox" uid="uid://bc0mda4jt0w3s" path="res://assets/resources/WndOuter.tres" id="8_sslll"]
 
-[node name="ServerConnectWnd" type="VBoxContainer"]
+[node name="ServerConnectWnd" type="Control"]
 auto_translate_mode = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_feyjp")
 
-[node name="Label" type="Label" parent="."]
+[node name="Popup" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_styles/panel = ExtResource("8_sslll")
+script = ExtResource("8_kuen1")
+
+[node name="Content" type="VBoxContainer" parent="Popup"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Popup/Content"]
 layout_mode = 2
 text = "SCONNECT_WINDOW_TITLE"
 
-[node name="Inner" type="PanelContainer" parent="."]
+[node name="Inner" type="PanelContainer" parent="Popup/Content"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = ExtResource("1_pmgsy")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Inner"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Popup/Content/Inner"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="PlayerNameHBoxContainer" type="HBoxContainer" parent="Inner/VBoxContainer"]
+[node name="PlayerNameHBoxContainer" type="HBoxContainer" parent="Popup/Content/Inner/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="PlayerNameLabel" type="Label" parent="Inner/VBoxContainer/PlayerNameHBoxContainer"]
+[node name="PlayerNameLabel" type="Label" parent="Popup/Content/Inner/VBoxContainer/PlayerNameHBoxContainer"]
 layout_mode = 2
 text = "PLAYER_NAME_LABEL"
 
-[node name="PlayerNameEdit" type="LineEdit" parent="Inner/VBoxContainer/PlayerNameHBoxContainer"]
+[node name="PlayerNameEdit" type="LineEdit" parent="Popup/Content/Inner/VBoxContainer/PlayerNameHBoxContainer"]
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
@@ -41,25 +59,25 @@ theme_override_styles/focus = ExtResource("2_qj1oa")
 theme_override_styles/read_only = ExtResource("2_p1mh8")
 theme_override_styles/normal = ExtResource("2_van7o")
 
-[node name="GridContainer" type="GridContainer" parent="Inner/VBoxContainer"]
+[node name="GridContainer" type="GridContainer" parent="Popup/Content/Inner/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/h_separation = 5
 theme_override_constants/v_separation = 4
 columns = 2
 
-[node name="HostRadioStateButton" parent="Inner/VBoxContainer/GridContainer" instance=ExtResource("5_bw724")]
+[node name="HostRadioStateButton" parent="Popup/Content/Inner/VBoxContainer/GridContainer" instance=ExtResource("5_bw724")]
 layout_mode = 2
 text = "HOST_GAME_BN"
 
-[node name="Control" type="Control" parent="Inner/VBoxContainer/GridContainer"]
+[node name="Control" type="Control" parent="Popup/Content/Inner/VBoxContainer/GridContainer"]
 layout_mode = 2
 
-[node name="JoinRadioStateButton" parent="Inner/VBoxContainer/GridContainer" instance=ExtResource("5_bw724")]
+[node name="JoinRadioStateButton" parent="Popup/Content/Inner/VBoxContainer/GridContainer" instance=ExtResource("5_bw724")]
 layout_mode = 2
 text = "JOIN_GAME_BN"
 
-[node name="ClientTypeList" parent="Inner/VBoxContainer/GridContainer" instance=ExtResource("7_jxfo2")]
+[node name="ClientTypeList" parent="Popup/Content/Inner/VBoxContainer/GridContainer" instance=ExtResource("7_jxfo2")]
 layout_mode = 2
 
-[connection signal="pressed" from="Inner/VBoxContainer/GridContainer/HostRadioStateButton" to="." method="_on_host_pressed"]
-[connection signal="pressed" from="Inner/VBoxContainer/GridContainer/JoinRadioStateButton" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="Popup/Content/Inner/VBoxContainer/GridContainer/HostRadioStateButton" to="." method="_on_host_pressed"]
+[connection signal="pressed" from="Popup/Content/Inner/VBoxContainer/GridContainer/JoinRadioStateButton" to="." method="_on_join_pressed"]
