@@ -297,10 +297,11 @@ find_package(Boost ${MINIMUM_BOOST_VERSION}
     REQUIRED)
 
 if(APPLE)
-find_package(Boost ${MINIMUM_BOOST_VERSION}
-    COMPONENTS
-        random
-    REQUIRED)
+    find_package(Boost ${MINIMUM_BOOST_VERSION}
+        COMPONENTS
+            charconv
+            random
+        REQUIRED)
 endif()
 
 message(STATUS "Boost version detected ${Boost_MAJOR_VERSION}.${Boost_MINOR_VERSION}")
@@ -881,6 +882,8 @@ if(APPLE AND BUILD_CLIENT_GG)
             ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:GiGi>" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_ATOMIC_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
+        COMMAND
+           ${CMAKE_COMMAND} -E copy_if_different "${Boost_CHARCONV_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_CHRONO_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
