@@ -260,8 +260,73 @@ namespace {
     };
 
     boost::python::object py_insert_policy_(boost::python::object scope,
-                                          const boost::python::dict& kw)
-    { return boost::python::object(); }
+                                            const boost::python::dict& kw)
+    {
+        auto name = boost::python::extract<std::string>(kw["name"])();
+
+        auto description = boost::python::extract<std::string>(kw["description"])();
+        auto short_description = boost::python::extract<std::string>(kw["short_description"])();
+        auto category = boost::python::extract<std::string>(kw["category"])();
+
+        auto adoption_cost = pyobject_to_vref_or_cast<double, int>(kw["adoptioncost"]);
+
+        std::set<std::string> prerequisites;
+        if (kw.has_key("prerequisites")) {
+            auto prerequisites_args = boost::python::extract<boost::python::list>(kw["prerequisites"])();
+            prerequisites.insert(boost::python::stl_input_iterator<std::string>(prerequisites_args),
+                                 boost::python::stl_input_iterator<std::string>());
+        }
+
+        std::set<std::string> exclusions;
+        if (kw.has_key("exclusions")) {
+            auto exclusions_args = boost::python::extract<boost::python::list>(kw["exclusions"])();
+            exclusions.insert(boost::python::stl_input_iterator<std::string>(exclusions_args),
+                              boost::python::stl_input_iterator<std::string>());
+        }
+
+        std::vector<UnlockableItem> unlock;
+        if (kw.has_key("unlock")) {
+            auto unlock_args = boost::python::extract<boost::python::list>(kw["unlock"])();
+            boost::python::stl_input_iterator<unlockable_item_wrapper> unlock_begin(unlock_args), unlock_end;
+            for (auto it = unlock_begin; it != unlock_end; ++it)
+                unlock.push_back(it->item);
+        }
+
+        std::vector<std::unique_ptr<Effect::EffectsGroup>> effectsgroups;
+        if (kw.has_key("effectsgroups")) {
+            auto effectsgroups_args = boost::python::extract<boost::python::list>(kw["effectsgroups"])();
+            boost::python::stl_input_iterator<effect_group_wrapper> effectsgroups_begin(effectsgroups_args), effectsgroups_end;
+            for (auto it = effectsgroups_begin; it != effectsgroups_end; ++it) {
+                const auto& effects_group = *it->effects_group;
+                effectsgroups.push_back(std::make_unique<Effect::EffectsGroup>(
+                    ValueRef::CloneUnique(effects_group.Scope()),
+                    ValueRef::CloneUnique(effects_group.Activation()),
+                    ValueRef::CloneUnique(effects_group.Effects()),
+                    effects_group.AccountingLabel(),
+                    effects_group.StackingGroup(),
+                    effects_group.Priority(),
+                    effects_group.GetDescription(),
+                    effects_group.TopLevelContent()
+                ));
+            }
+        }
+
+        auto graphic = boost::python::extract<std::string>(kw["graphic"])();
+
+        py_grammar& p = boost::python::extract<py_grammar&>(scope.attr("__grammar"))();
+
+        auto name_copy{name};
+        p.policies.emplace(std::piecewise_construct,
+                           std::forward_as_tuple(std::move(name_copy)),
+                           std::forward_as_tuple(std::move(name), std::move(description),
+                                                 std::move(short_description), std::move(category),
+                                                 std::move(adoption_cost),
+                                                 std::move(prerequisites), std::move(exclusions),
+                                                 std::move(effectsgroups), std::move(unlock),
+                                                 std::move(graphic)));
+
+        return boost::python::object();
+    }
 }
 
 BOOST_PYTHON_MODULE(_policies) {
