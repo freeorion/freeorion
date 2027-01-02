@@ -99,3 +99,43 @@ func _show_menu() -> void:
 
 func _on_btn_menu_pressed() -> void:
 	_show_menu()
+
+
+func _on_btn_pedia_pressed() -> void:
+	pass
+
+
+func _on_btn_graphs_pressed() -> void:
+	pass
+
+
+func _on_btn_government_pressed() -> void:
+	pass
+
+
+func _on_btn_design_pressed() -> void:
+	pass
+
+
+func _on_btn_production_pressed() -> void:
+	pass
+
+
+func _on_btn_research_pressed() -> void:
+	pass
+
+
+func _on_btn_objects_pressed() -> void:
+	pass
+
+
+func _on_btn_empires_pressed() -> void:
+	pass
+
+
+func _on_btn_sit_rep_pressed() -> void:
+	pass
+
+
+func _on_btn_messages_pressed() -> void:
+	pass
