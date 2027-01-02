@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://s1no7obmrv87"]
+[gd_scene load_steps=3 format=3 uid="uid://s1no7obmrv87"]
 
 [ext_resource type="Script" uid="uid://ccpmt78nfnf51" path="res://CUIWndPanelContainer.gd" id="1_okm3a"]
+[ext_resource type="StyleBox" uid="uid://mo35a1kan85v" path="res://assets/resources/WndInner.tres" id="2_722th"]
 
 [node name="InGameMenu" type="Control"]
 layout_mode = 3
@@ -32,3 +33,7 @@ theme_override_constants/separation = 0
 [node name="Title" type="Label" parent="CUIWndPanelContainer/VBoxContainer"]
 layout_mode = 2
 text = "GAME_MENU_WINDOW_TITLE"
+
+[node name="Inner" type="PanelContainer" parent="CUIWndPanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("2_722th")
