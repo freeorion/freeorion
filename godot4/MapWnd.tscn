@@ -189,4 +189,14 @@ texture_hover = ExtResource("7_6bhq7")
 texture_disabled = ExtResource("5_lbyv2")
 
 [connection signal="pressed" from="ToolBar/BtnTurn" to="." method="_on_btn_turn_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnMessages" to="." method="_on_btn_messages_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnSitRep" to="." method="_on_btn_sit_rep_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnEmpires" to="." method="_on_btn_empires_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnObjects" to="." method="_on_btn_objects_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnResearch" to="." method="_on_btn_research_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnProduction" to="." method="_on_btn_production_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnDesign" to="." method="_on_btn_design_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnGovernment" to="." method="_on_btn_government_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnGraphs" to="." method="_on_btn_graphs_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnPedia" to="." method="_on_btn_pedia_pressed"]
 [connection signal="pressed" from="ToolBar/IconButtons/BtnMenu" to="." method="_on_btn_menu_pressed"]
